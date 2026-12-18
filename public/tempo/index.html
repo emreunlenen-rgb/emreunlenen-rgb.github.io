@@ -73,6 +73,45 @@ summary{padding-block:10px}
 .tempo-meet .daily-toolbar{display:flex;justify-content:space-between;gap:8px}
 .tempo-meet .daily-toolbar button{flex:1;color:#163e34;background:#e2ede7}
 .tempo-meet .daily-toolbar .primary{background:#166453;color:white}
+
+/* Compact day grid */
+#tasks{display:block;min-width:0}
+#tasks .day-group{margin:14px 0;padding:0;border:none;background:none;box-shadow:none;--tone:#8150b9}
+#tasks .day-group:nth-child(1){--tone:#b76a22}
+#tasks .day-group:nth-child(2){--tone:#137566}
+#tasks .day-group:nth-child(3){--tone:#2768b1}
+#tasks .day-group:nth-child(4){--tone:#af4562}
+#tasks .day-group:not(:has(.task:not([hidden]))){display:none}
+#tasks .day-group>h3{display:flex;gap:10px;align-items:center;margin:0 0 7px;font-size:15px;color:var(--ink)}
+#tasks .day-group>h3:after{content:'';height:1px;background:var(--line);flex:1}
+#tasks .day-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(142px,100%),1fr));gap:8px;align-items:start}
+#tasks .task{box-sizing:border-box;position:relative;display:block;padding:0;margin:0;min-width:0;min-height:0;border:1px solid color-mix(in srgb,var(--tone) 27%,white);border-radius:14px;background:color-mix(in srgb,var(--tone) 7%,white);box-shadow:none;overflow:hidden}
+#tasks .task[hidden],#tasks .task>time,#tasks .task:not(.expanded)>:not(.day-tile,.drag-handle){display:none!important}
+#tasks .task .day-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:3px;background:none;color:#242134;text-align:left;white-space:normal;width:100%;height:98px;min-width:0;padding:9px 10px;border:0;border-radius:12px;box-shadow:none;line-height:1.2;touch-action:pan-y}
+#tasks .day-tile b{color:var(--tone);font-size:14px;font-variant-numeric:tabular-nums}
+#tasks .day-tile span{font-size:14px;line-height:1.2;font-weight:650;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+#tasks .day-tile small{font-size:12px;color:#615b69}
+#tasks .task .drag-handle{display:grid;place-items:center;position:absolute;inset:0 0 auto auto;width:36px;height:33px;min-height:0;min-width:0;touch-action:none;user-select:none;cursor:grab;background:transparent;color:var(--tone);padding:0;margin:0;font-size:22px;line-height:1;border:none;box-shadow:none;z-index:1}
+#tasks .task.expanded{grid-column:1/-1;padding:10px;background:white}
+#tasks .expanded .day-tile{height:auto;min-height:38px;flex-direction:row;justify-content:flex-start;align-items:center;gap:12px;padding:0 38px 0 0}
+#tasks .expanded .day-tile:after{content:'Kapat ×';margin-left:auto;font-size:13px}
+#tasks .expanded .day-tile span{display:none}
+#tasks .expanded .actions{display:flex;flex-wrap:wrap;gap:6px}
+#tasks .expanded button:not(.day-tile,.drag-handle){width:auto;max-width:100%;padding:8px 11px;min-height:38px;font-size:14px}
+#tasks .moving{opacity:.42}
+#tasks .receiving{outline:3px solid #25876f;outline-offset:1px}
+#tasks .pinned.receiving{outline-color:#b74852}
+.swap-ghost,.swap-notice{position:fixed;z-index:1000;pointer-events:none;box-shadow:0 6px 20px #12052e33;background:#292039;color:white;font-size:14px;padding:12px;border-radius:13px}
+.swap-ghost{top:0;left:0;width:145px;overflow:hidden;max-height:78px}
+.swap-notice{bottom:86px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw}
+@media(max-width:760px){
+ #tasks .day-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #tasks .task .day-tile{padding:8px 6px;height:100px}
+ #tasks .day-tile span{font-size:13px}
+ #tasks .day-tile b{font-size:13px}
+ #tasks .task.expanded .day-tile{height:36px;padding:0 30px 0 0}
+}
+@media(max-width:365px){#tasks .day-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body>﻿<style>
 #tempo-film{box-sizing:border-box;margin:16px auto 22px;width:min(1120px,94%);display:grid;grid-template-columns:2fr 3fr;align-items:center;gap:clamp(16px,3vw,40px);padding:clamp(16px,3vw,36px);border-radius:28px;background:radial-gradient(ellipse at 0 100%,#553385,transparent 68%),#20142f;color:#fff;box-shadow:0 12px 30px #24143618}
 #tempo-film strong{display:block;font-size:clamp(28px,4vw,50px);line-height:1.06;letter-spacing:-.045em;margin:16px 0 22px;color:white}
@@ -324,6 +363,25 @@ function interpretLocalCommand(text,tasks){
  const {t,i}=matches[0];let patch={};
  if(/iptal|vazgeç/.test(lower))patch.status='cancel';else if(/tamam|bitir/.test(lower))patch.status='done';else if(/küçült|kısalt/.test(lower))patch.minutes=duration?Number(duration[1]):Math.max(1,Math.floor(t.minutes/2));else if(start)patch.start=start;else if(duration)patch.minutes=Number(duration[1]);else throw Error('Saat, süre veya tamamla / küçült / iptal kararını belirt.');
  return {index:i,patch,description:`${t.title}: ${patch.start||''} ${patch.minutes?patch.minutes+' dakika':''} ${{cancel:'iptal et',done:'tamamlandı olarak işaretle'}[patch.status]||''}`.trim()};
+}
+
+function canSwapCard(t,profile){
+ if(!t||!occupiesTime(t)||t.status==='done'||t.kind==='fixed'||t.category==='sleep'||t.title==='Uyku')return false;
+ const s=minutes(t.start);
+ return !lifestyleConstraints(profile).protected.some(p=>s<p.end&&s+t.minutes>p.start);
+}
+function swapCards(tasks,a,b,profile){
+ if(a===b||!canSwapCard(tasks[a],profile)||!canSwapCard(tasks[b],profile))throw Error('Sabit, korunan veya tamamlanan kartlar taşınamaz.');
+ const [early,late]=[tasks[a],tasks[b]].sort((x,y)=>minutes(x.start)-minutes(y.start));
+ const start=minutes(early.start),end=minutes(late.start)+late.minutes;
+ // Keep both original start times when possible. Otherwise preserve the outer boundaries.
+ const options=start+early.minutes===minutes(late.start)?[[start+late.minutes,start]]:[[minutes(late.start),start],[end-early.minutes,start],[minutes(late.start),start+early.minutes-late.minutes]];
+ for(const [x,y] of options){
+  if(y<0||y+late.minutes>x||x+early.minutes>1440)continue;
+  const next=tasks.map(t=>t===early?{...t,start:clock(x)}:t===late?{...t,start:clock(y)}:{...t});
+  try{return checkDailyTasks(next,profile).sort((a,b)=>minutes(a.start)-minutes(b.start))}catch{}
+ }
+ throw Error('Süreler bu aralıklara sığmıyor. Başka bir kart seç.');
 }
 
 function routineDay(profile,date){return buildPersonalDay({...profile,date,goals:''});}
@@ -824,6 +882,7 @@ let editingIndex=null;
 function openActivityEditor(index,prefill={}){if(!state.plan&&index!==null)return;editingIndex=index;const t=index===null?{title:'',start:'18:00',minutes:30,category:'personal',...prefill}:state.plan.tasks[index];editTitle.value=t.title;editTime.value=t.start;editDuration.value=t.minutes;editCategory.value=t.category||(t.kind==='focus'||t.kind==='fixed'?'work':'rest');editorError.textContent='';editorDialog.showModal();editTitle.focus();}
 editForm.onsubmit=event=>{event.preventDefault();try{const tasks=changeActivity(state.plan?.tasks||[],editingIndex,{title:editTitle.value.trim(),start:editTime.value,minutes:Number(editDuration.value),category:editCategory.value},state.profile);commitCards(tasks);editorDialog.close();}catch(error){editorError.textContent=error.message;}};
 
+const moveGuide=el('p','⠿ simgesinden tutup başka bir kartın üzerine bırak. Ayrıntılar için karta dokun.','hint');toolbar.after(moveGuide);
 const dropDetails=el('details',undefined,'drop-details');dropDetails.append(el('summary','Kartı başka saate taşı'));const dropHint=el('p','Kartın tutamacını sürükleyip bir saate bırak. Dokunmatik ekranda tutamacı kullanabilirsin. Çakışan bir değişiklik uygulanmaz.','hint');const dropGrid=el('div',undefined,'time-drop-grid');dropDetails.append(dropHint,dropGrid);originalPlan.append(dropDetails);
 let selectedMoveIndex=null;
 const closeDrop=el('button','Saat seçimini kapat','close-drop');closeDrop.type='button';closeDrop.onclick=()=>{dropDetails.open=false;selectedMoveIndex=null;dropHint.textContent='Önce taşımak istediğin kartın tutamacını seç.';};dropGrid.append(closeDrop);
@@ -840,11 +899,7 @@ function decorateCards(){
   row.onclick=event=>{if(!event.target.closest('button,input,select,summary,a'))openActivityEditor(index);};row.onkeydown=e=>{if(e.target===row&&e.key==='Enter')openActivityEditor(index);};
   const handle=el('button','⠿','drag-handle');handle.type='button';handle.setAttribute('aria-label',t.title+' kartını sürükle');handle.draggable=false;
   handle.onclick=()=>{selectedMoveIndex=index;dropDetails.open=true;dropHint.textContent=t.title+' için yeni saati seç.';dropDetails.scrollIntoView({block:'center'});};
-  handle.ondragstart=e=>{selectedMoveIndex=index;e.dataTransfer.setData('text/tempo-index',String(index));dropDetails.open=true;};
-  handle.onpointerdown=e=>{e.preventDefault();selectedMoveIndex=index;dropDetails.open=true;handle.setPointerCapture(e.pointerId);};
-  handle.onpointermove=e=>{if(!handle.hasPointerCapture(e.pointerId))return;dropGrid.querySelectorAll('.drag-over').forEach(t=>t.classList.remove('drag-over'));document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop-time]')?.classList.add('drag-over');};
-  handle.onpointercancel=e=>{dropGrid.querySelectorAll('.drag-over').forEach(t=>t.classList.remove('drag-over'));};
-  handle.onpointerup=e=>{const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop-time]');dropGrid.querySelectorAll('.drag-over').forEach(t=>t.classList.remove('drag-over'));if(target){try{moveCard(index,target.dataset.dropTime);}catch(error){$('message').textContent=error.message;}}};row.prepend(handle);
+  row.prepend(handle);
  });
 }
 const oldRender=render;
@@ -940,7 +995,7 @@ previewCommand.onclick=()=>{
 
 
 const dailyClock=setInterval(()=>{if(!document.hidden&&!pages.daily.hidden){decorateCardsVisibility();refreshDaily();}},60000);
-function decorateCardsVisibility(){const currentMinute=minutes(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()));$('tasks').querySelectorAll('.task').forEach((row,i)=>{const t=state.plan?.tasks[i];if(t)row.hidden=dailyFilter==='remaining'&&(!occupiesTime(t)||(state.planDate===today()&&minutes(t.start)+t.minutes<=currentMinute));});}
+function decorateCardsVisibility(){const currentMinute=minutes(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()));$('tasks').querySelectorAll('.task').forEach((row,i)=>{const t=state.plan?.tasks[Number(row.dataset.index??i)];if(t)row.hidden=dailyFilter==='remaining'&&(!occupiesTime(t)||(state.planDate===today()&&minutes(t.start)+t.minutes<=currentMinute));});}
 document.addEventListener('input',event=>{if(['energy','goals','date'].includes(event.target.id))refreshSuggestions();});
 $('planner').addEventListener('invalid',()=>goPage('setup'),true);
 if(state.planDate)$('date').value=state.planDate;
@@ -1227,6 +1282,89 @@ if(tempoDemoRole && matchMedia('(max-width:760px)').matches){
  render=function(){beforeCalendar();$('tasks').querySelectorAll('.task').forEach((row,i)=>{
   const t=state.plan?.tasks[i];if(t&&occupiesTime(t))(row.querySelector('.actions')||row.querySelector('div')||row).append(btn('Google Takvim',()=>calendarDraft(t)));
  });};
+ if(state.plan)render();
+}
+
+{
+ const host=$('tasks'),note=el('div',undefined,'swap-notice');
+ note.setAttribute('role','status');note.hidden=true;document.body.append(note);
+ const periods=['Sabah','Öğle','Öğleden sonra','Akşam','Gece'];
+ let timer,drag;
+ function inform(message){
+  note.textContent=message;note.hidden=false;clearTimeout(timer);timer=setTimeout(()=>note.hidden=true,3500);
+ }
+ function endDrag(){
+  if(!drag)return;
+  cancelAnimationFrame(drag.frame);drag.ghost.remove();drag.row.classList.remove('moving');
+  drag.target?.classList.remove('receiving');drag=null;
+ }
+ function track(){
+  if(!drag)return;
+  const {x,y,ghost,row}=drag;
+  const speed=y<65?-10:y>innerHeight-95?10:0;
+  if(speed)window.scrollBy(0,speed);
+  ghost.style.transform='translate('+Math.max(0,Math.min(innerWidth-148,x-70))+'px,'+Math.max(0,y-60)+'px)';
+  const hit=document.elementFromPoint(x,y)?.closest('#tasks .task');
+  drag.target?.classList.remove('receiving');drag.target=hit===row?null:hit;
+  drag.target?.classList.add('receiving');drag.frame=requestAnimationFrame(track);
+ }
+ function bindDrag(control,row,i,mouseOnly=false){
+  let origin=null,suppress=false;
+  control.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0||drag||(mouseOnly&&e.pointerType!=='mouse'))return;
+   suppress=false;origin={x:e.clientX,y:e.clientY};control.setPointerCapture(e.pointerId);
+  };
+  control.onpointermove=e=>{
+   if(!origin||!control.hasPointerCapture(e.pointerId))return;
+   if(!drag&&Math.hypot(e.clientX-origin.x,e.clientY-origin.y)>6){
+    const t=state.plan.tasks[i],ghost=el('div',t.start+' · '+t.title,'swap-ghost');
+    document.body.append(ghost);row.classList.add('moving');suppress=true;
+    drag={row,ghost,x:e.clientX,y:e.clientY};track();
+   }
+   if(drag){drag.x=e.clientX;drag.y=e.clientY;}
+  };
+  control.onpointerup=e=>{
+   if(!origin)return;origin=null;if(!drag)return;
+   const dest=document.elementFromPoint(e.clientX,e.clientY)?.closest('#tasks .task');
+   endDrag();if(!dest||dest===row)return;
+   const j=Number(dest.dataset.index),tasks=state.plan.tasks;
+   try{
+    const next=swapCards(tasks,i,j,state.profile);
+    commitCards(next,'Kartların saatleri güncellendi.');
+    inform('Saatler güncellendi.'); 
+   }catch(err){inform(err.message)}
+  };
+  control.onlostpointercapture=control.onpointercancel=()=>{origin=null;endDrag()};
+  control.addEventListener('click',e=>{if(suppress&&e.detail){e.preventDefault();e.stopImmediatePropagation();suppress=false;}},true);
+ }
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag){const row=drag.row;endDrag();row.querySelectorAll('button').forEach(b=>b.onpointercancel?.())}});
+ function groupCards(){
+  endDrag();
+  const rows=[...host.querySelectorAll('.task')];if(!rows.length)return;
+  const groups=periods.map(label=>{
+   const group=el('section',undefined,'day-group'),heading=el('h3',label),grid=el('div',undefined,'day-grid');
+   group.append(heading,grid);host.append(group);return grid;
+  });
+  rows.forEach((row,i)=>{
+   const t=state.plan.tasks[i],m=minutes(t.start),group=m<300||m>=1320?4:m<720?0:m<840?1:m<1080?2:3;
+   row.dataset.index=i;row.removeAttribute('tabindex');row.removeAttribute('aria-label');
+   const tile=el('button',undefined,'day-tile');tile.type='button';tile.setAttribute('aria-expanded','false');
+   const status={cancel:'İptal',pause:'Askıda',deferred:'Ertelendi',done:'Bitti'}[t.status];
+   tile.append(el('b',t.start),el('span',t.title),el('small',status||t.minutes+' dk'));
+   tile.title=t.title;row.prepend(tile);
+   tile.onclick=()=>{
+    const expand=!row.classList.contains('expanded');
+    host.querySelectorAll('.expanded').forEach(r=>{r.classList.remove('expanded');r.querySelector('.day-tile').setAttribute('aria-expanded','false')});
+    row.classList.toggle('expanded',expand);tile.setAttribute('aria-expanded',String(expand));row.scrollIntoView({block:'nearest'});
+   };
+   const handle=row.querySelector('.drag-handle');
+   if(handle&&canSwapCard(t,state.profile)){bindDrag(handle,row,i);bindDrag(tile,row,i,true)}
+   else{handle?.remove();row.classList.add('pinned')}
+   if(m<300)row.style.order='1';
+   groups[group].append(row);
+  });
+ }
+ const previous=render;render=function(){previous();groupCards()};
  if(state.plan)render();
 }
 
