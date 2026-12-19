@@ -615,7 +615,7 @@ window.TALAS.uygulama = (function(){
       title: 'Şimdi bunu yap: Kuru provada +' + state.p + ' mm tutkal payını onayla',
       hint: 'İki yüzün eş merkez hizasını ve omuz kapanışını tek tıkla doğrula.',
       action: '⚡ Kuru Provayı Onayla (' + state.p + ' mm)',
-      target: '#kutu-dryfit',
+      target: '#kutu-verify-dry',
       run: () => { const r = adapter.verifyDryFit(state, state.p, true); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
      };
     }
@@ -625,7 +625,7 @@ window.TALAS.uygulama = (function(){
       title: 'Şimdi bunu yap: Profesyonel kavela raporunu onayla',
       hint: 'Delik derinlikleri ve eş merkez kanıtını onayla.',
       action: '⚡ Raporu Onayla',
-      target: '#kutu-pro',
+      target: '#kutu-pro-rep',
       run: () => { state.proReportConfirmed = true; setMsg('Rapor onaylandı.', 'ok'); refresh(); }
      };
     }
@@ -730,7 +730,7 @@ window.TALAS.uygulama = (function(){
       title: 'Şimdi bunu yap: Ray boşluklarını (' + state.r + ' mm), ön parçayı (' + state.targetFrontW + ' mm) ve paralelliği ayarla',
       hint: 'Tek tek sayı girmene gerek yok — tek tıkla paralel hizala.',
       action: '⚡ Ray & Ön Parçayı Hizala',
-      target: '#cek-front',
+      target: '#cek-fw',
       run: () => {
        state.leftGap = state.r; state.rightGap = state.r; state.frontWidth = state.targetFrontW; state.parallelSkew = 0;
        setMsg('Raylar ' + state.r + ' mm paralel ve ön parça ' + state.targetFrontW + ' mm olarak ayarlandı.', 'ok');
@@ -806,7 +806,7 @@ window.TALAS.uygulama = (function(){
       title: 'Şimdi bunu yap: Güvenlik ve düz referans yüzü kontrollerini onayla',
       hint: 'Üç hazırlık onayını tek tıkla tamamlayıp kesime geç.',
       action: '⚡ Tezgâhı Hazırla →',
-      target: '#masa-step',
+      target: '#m-step',
       run: () => { state.ppe = true; state.guard = true; state.ref = true; const r = adapter.stepAction(state); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
      };
     }
@@ -817,7 +817,7 @@ window.TALAS.uygulama = (function(){
       title: 'Şimdi bunu yap: ' + curItem[0] + ' (' + curItem[1] + ' mm) parçasını 90° kes',
       hint: 'Ölçü, 90° dik açı ve fire tarafı izini tek tıkla hizalayıp kes.',
       action: '🪚 Hizala & Kes (' + curItem[1] + ' mm)',
-      target: '#masa-step',
+      target: '#m-step',
       run: () => {
        state.pos = curItem[1]; state.side = 'sag'; state.square = 90; state.secure = true;
        const r = adapter.stepAction(state);
@@ -834,7 +834,7 @@ window.TALAS.uygulama = (function(){
        title: 'Şimdi bunu yap: Doğrulanan kavela şablonunu sıradaki birleşime aktar',
        hint: 'Aynı delik koordinatlarını tekrar yazmadan şablonla devam et.',
        action: '⚡ Şablonla 4 Delik Aktar',
-       target: '#masa-tpl',
+       target: '#m-repeat',
        run: () => { const r = adapter.repeatJointTemplate(state); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
       };
      }
@@ -847,7 +847,7 @@ window.TALAS.uygulama = (function(){
       title: 'Şimdi bunu yap: Ø8 delik merkezini (' + exX + '×' + exY + ' mm) ve ' + exD + ' mm stoperi del',
       hint: 'Numlock ile sayı girmene gerek yok — tek tıkla hizalayıp del.',
       action: '🔩 Hizala & Del (' + (state.holeIdx + 1) + '/32)',
-      target: '#masa-step',
+      target: '#m-step',
       run: () => {
        state.hx = exX; state.hy = exY; state.hbit = 8; state.hdepth = exD; state.hclamp = true;
        const r = adapter.stepAction(state);
@@ -862,7 +862,7 @@ window.TALAS.uygulama = (function(){
       title: 'Şimdi bunu yap: 2 mm dip tutkal payını ve omuz kapanışını onayla',
       hint: '22 + 20 − 40 = 2 mm hesabını tek tıkla doğrula.',
       action: '⚡ Kuru Provayı Onayla',
-      target: '#masa-step',
+      target: '#m-step',
       run: () => { state.gap = '2'; state.flush = true; const r = adapter.stepAction(state); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
      };
     }
@@ -872,7 +872,7 @@ window.TALAS.uygulama = (function(){
       title: 'Şimdi bunu yap: Çerçeve kaçıklığını 0 mm yap ve düzlemi onayla',
       hint: 'Tek tıkla çaprazları eşitleyip gönyeyi sıfırla.',
       action: '⚡ Gönye & Düzlemi Sıfırla',
-      target: '#masa-step',
+      target: '#m-step',
       run: () => { state.skew = 0; state.plane = true; const r = adapter.stepAction(state); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
      };
     }
@@ -882,7 +882,7 @@ window.TALAS.uygulama = (function(){
       title: 'Şimdi bunu yap: Tutkallama sırası ve kür süresini onayla',
       hint: 'Önce ayır, temizle, tutkalla, sık ve gönyeyi tekrar kontrol et.',
       action: '⚡ Yapıştırmayı Tamamla',
-      target: '#masa-step',
+      target: '#m-step',
       run: () => { state.glue = 'dogru'; state.cure = true; const r = adapter.stepAction(state); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
      };
     }
@@ -892,7 +892,7 @@ window.TALAS.uygulama = (function(){
       title: 'Şimdi bunu yap: ' + state.e + ' mm eşit taşma ve 8-klips bağlantısını uygula',
       hint: 'Masif ahşap çalışmasına izin veren 8-klips donanımıyla tablayı bağla.',
       action: '⚡ Tablayı Bağla (' + state.e + ' mm taşma)',
-      target: '#masa-step',
+      target: '#m-step',
       run: () => { state.edge = state.e; state.fix = 'sekiz'; state.hardware = true; const r = adapter.stepAction(state); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
      };
     }
@@ -902,7 +902,7 @@ window.TALAS.uygulama = (function(){
       title: 'Şimdi bunu yap: Profesyonel teslimat raporunu onayla',
       hint: 'Raporu onaylayıp masayı teslim et.',
       action: '⚡ Raporu Onayla',
-      target: '#masa-pro',
+      target: '#m-pro',
       run: () => { state.proReportConfirmed = true; setMsg('Rapor onaylandı.', 'ok'); refresh(); }
      };
     }

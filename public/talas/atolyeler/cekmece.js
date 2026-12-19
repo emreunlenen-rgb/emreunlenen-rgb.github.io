@@ -304,6 +304,11 @@ window.TALAS.atolyeler.cekmece = (function(){
 
   if(!state.faultySample || state.faultySample.resolved){
    html += '<div class="panel-block"><h3>1 · Sağ/Sol Ray Açıklığı ve Ön Parça</h3>' +
+    '<div class="quick-preset-row">' +
+     '<button type="button" class="quick-preset-btn'+(Math.abs(Number(state.leftGap)-state.r)<EPS && Math.abs(Number(state.rightGap)-state.r)<EPS?' is-active':'')+'" id="cek-snap-rays">🎯 Raylar: '+fmt(state.r)+' mm</button>' +
+     '<button type="button" class="quick-preset-btn'+(Math.abs(Number(state.frontWidth)-state.targetFrontW)<EPS?' is-active':'')+'" id="cek-snap-fw">🎯 Ön: '+fmt(state.targetFrontW)+' mm</button>' +
+     '<button type="button" class="quick-preset-btn'+(Math.abs(Number(state.parallelSkew))<EPS?' is-active':'')+'" id="cek-snap-par">🎯 Paralel: 0 mm</button>' +
+    '</div>' +
     '<div class="pair">' +
      '<label>Sol ray açıklığı (mm)<input id="cek-lg" inputmode="decimal" value="'+fmt(state.leftGap)+'"></label>' +
      '<label>Sağ ray açıklığı (mm)<input id="cek-rg" inputmode="decimal" value="'+fmt(state.rightGap)+'"></label>' +
@@ -374,6 +379,13 @@ window.TALAS.atolyeler.cekmece = (function(){
   if(rgEl) rgEl.addEventListener('change', () => { const v = parseNum(rgEl.value); if(Number.isFinite(v)){ state.rightGap = v; onParamChange(); ctx.refresh(); } });
   if(fwEl) fwEl.addEventListener('change', () => { const v = parseNum(fwEl.value); if(Number.isFinite(v)){ state.frontWidth = v; onParamChange(); ctx.refresh(); } });
   if(parEl) parEl.addEventListener('input', () => { state.parallelSkew = Number(parEl.value); onParamChange(); ctx.refresh(); });
+
+  const sRays = panelEl.querySelector('#cek-snap-rays');
+  const sFw = panelEl.querySelector('#cek-snap-fw');
+  const sPar = panelEl.querySelector('#cek-snap-par');
+  if(sRays) sRays.addEventListener('click', () => { state.leftGap = state.r; state.rightGap = state.r; onParamChange(); ctx.refresh(); });
+  if(sFw) sFw.addEventListener('click', () => { state.frontWidth = state.targetFrontW; onParamChange(); ctx.refresh(); });
+  if(sPar) sPar.addEventListener('click', () => { state.parallelSkew = 0; onParamChange(); ctx.refresh(); });
 
   const applySlide = val => {
    if(lgEl){ const v = parseNum(lgEl.value); if(Number.isFinite(v)) state.leftGap = v; }

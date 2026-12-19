@@ -399,7 +399,8 @@ window.TALAS.sahne3d = (function(){
    warn: new T.MeshStandardMaterial({ color: 0xf5bc55, roughness: 0.45 }),
    bad: new T.MeshStandardMaterial({ color: 0xe24d2b, roughness: 0.45 }),
    ruler: new T.MeshStandardMaterial({ color: 0xf6ce52, roughness: 0.38, metalness: 0.25 }),
-   datum: new T.MeshStandardMaterial({ color: 0x2ea072, roughness: 0.42 })
+   datum: new T.MeshStandardMaterial({ color: 0x2ea072, roughness: 0.42 }),
+   grabZone: new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.0, depthWrite: false })
   };
 
   const colorCache = {};
@@ -720,8 +721,14 @@ window.TALAS.sahne3d = (function(){
 
   function makeDraggable(obj, cfg){
    if(!obj) return;
-   obj.userData.dragCfg = cfg || {};
-   draggables.push({ obj, cfg: cfg || {} });
+   const c = cfg || {};
+   obj.userData.dragCfg = c;
+   const entry = { obj, cfg: c };
+   draggables.push(entry);
+   // Eger sahne redraw sirasinda ayni kimlikli surukleme aktifse baglantiyi kesmeden surdur!
+   if(activeDrag && c.id && activeDrag.entry && activeDrag.entry.cfg && activeDrag.entry.cfg.id === c.id){
+    activeDrag.entry = entry;
+   }
   }
 
   function pointerToRay(clientX, clientY){
@@ -811,7 +818,10 @@ window.TALAS.sahne3d = (function(){
 
   function clearStage(){
    draggables.length = 0;
-   activeDrag = null;
+   // Surukleme sirasinda sahne yeniden cizilirse aktif suruklemeyi koparma (sadece pointerup'ta biter)!
+   if(activeDrag && (!activeDrag.entry || !activeDrag.entry.cfg || !activeDrag.entry.cfg.id)){
+    activeDrag = null;
+   }
    stage.traverse(obj => {
     if(obj.geometry) obj.geometry.dispose();
     if(obj.material && obj.material.isLineBasicMaterial && obj.material !== mats.edgeLine){

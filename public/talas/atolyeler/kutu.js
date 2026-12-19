@@ -461,6 +461,9 @@ window.TALAS.atolyeler.kutu = (function(){
    const showGuide = state.levelIdx === 0 || (state.levelIdx === 1 && state.currentHoleIdx < 2);
    html += '<div class="panel-block"><h3>'+hole.pairLabel+' · '+hole.faceLabel+'</h3>' +
     (showGuide ? '<p class="muted">Referans: Üst kenardan '+hole.targetY+' mm, yüz ortası '+fmt(hole.targetX)+' mm, stoper '+fmt(hole.targetDepth)+' mm.</p>' : '<p class="muted">Üst referans kenardan '+hole.targetY+' mm hizasında eş merkezli delik aç.</p>') +
+    '<div class="quick-preset-row">' +
+     '<button type="button" class="quick-preset-btn" id="kutu-snap-hole" style="width:100%">🎯 Bu Deliği Hizala (Ø8 · x='+fmt(hole.targetX)+' · y='+hole.targetY+' · stoper '+fmt(hole.targetDepth)+' mm)</button>' +
+    '</div>' +
     '<div class="diagram-box">'+sectionSvg(state)+'</div>' +
     '<label>Hedef yüz seçimi<select id="kutu-face">' +
      '<option value="">Seç…</option>' +
@@ -489,7 +492,10 @@ window.TALAS.atolyeler.kutu = (function(){
 
   if(state.currentHoleIdx >= state.holes.length){
    html += '<div class="panel-block"><h3>Kuru Prova ve Eş Merkez Kontrolü</h3>' +
-    '<p>Tüm '+state.holes.length+' kör delik açıldı. İki yüzü tutkalsız birleştir; kavela '+state.l+' mm iken deliğin dibinde kalan toplam boşluğu gir.</p>' +
+    '<p>Tüm '+state.holes.length+' kör delik açıldı. İki yüzü tutkalsız birleştir; kavela '+state.l+' mm iken deliğin dibinde kalan toplam boşluğu seç:</p>' +
+    '<div class="quick-preset-row">' +
+     [1, 2, 3, 4].map(v => '<button type="button" class="quick-preset-btn'+(String(state.dryFitGapInput)===String(v)?' is-active':'')+'" data-kgap="'+v+'">'+(v===state.p?'🎯 ':'')+v+' mm</button>').join('') +
+    '</div>' +
     '<label>Dip tutkal boşluğu (mm)<input id="kutu-gap" inputmode="decimal" value="'+state.dryFitGapInput+'"></label>' +
     '<label class="chk"><input type="checkbox" id="kutu-conc"'+(state.concentricChecked?' checked':'')+'> İki yüzde eş merkez hizasını ve omuzların tam kapandığını doğruladım</label>' +
     '<button type="button" class="btn-ok" id="kutu-verify-dry">Kuru provayı doğrula</button>' +
@@ -533,7 +539,20 @@ window.TALAS.atolyeler.kutu = (function(){
   if(yEl) yEl.addEventListener('input', () => { const v = parseNum(yEl.value); if(Number.isFinite(v)){ state.y = v; updateDiagram(); } });
   if(bitEl) bitEl.addEventListener('change', () => { state.bit = Number(bitEl.value); });
   if(depthEl) depthEl.addEventListener('input', () => { const v = parseNum(depthEl.value); if(Number.isFinite(v)){ state.depth = v; updateDiagram(); } });
-  if(clampEl) clampEl.addEventListener('change', () => { state.clamped = clampEl.checked; });
+  if(clampEl) clampEl.addEventListener('change', () => { state.clamped = clampEl.checked; ctx.refresh(); });
+
+  const snapHole = panelEl.querySelector('#kutu-snap-hole');
+  if(snapHole){
+   snapHole.addEventListener('click', () => {
+    const h = getCurrentHole(state);
+    if(!h) return;
+    state.face = h.face; state.bit = 8; state.x = h.targetX; state.y = h.targetY; state.depth = h.targetDepth; state.clamped = true;
+    ctx.refresh();
+   });
+  }
+  panelEl.querySelectorAll('[data-kgap]').forEach(btn => {
+   btn.addEventListener('click', () => { state.dryFitGapInput = btn.dataset.kgap; ctx.refresh(); });
+  });
 
   const resolveBtn = panelEl.querySelector('#kutu-resolve');
   if(resolveBtn){

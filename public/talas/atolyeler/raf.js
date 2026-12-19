@@ -392,9 +392,7 @@ window.TALAS.atolyeler.raf = (function(){
    const pos = Number(state.markPos);
    if(Number.isFinite(pos) && pos > 0 && pos <= activeLen){
     const markX = x0 + pos * S;
-    // Isaret cizgisi (kalem cizgisi)
-    sceneApi.box(markX, benchY + h + 0.12, 16, 0.22, 0.16, w + 2.5, sceneApi.mats.cutLine, stage);
-
+    // Isaret cizgisi (kalem cizgisi — surukleme sirasinda sawGroup ile birlikte akar!)
     const prev = getCutPreview(state);
     const k3d = Math.max(0.35, state.kerf * S);
     const bladeCenterX = prev ? x0 + (prev.net + state.kerf / 2) * S : markX;
@@ -402,37 +400,16 @@ window.TALAS.atolyeler.raf = (function(){
     const sawGroup = new THREE.Group();
     sawGroup.position.set(bladeCenterX, benchY + h / 2, 16);
     sawGroup.rotation.y = (ang - 90) * Math.PI / 180;
-    // Kerf bandi (kesim kaybi bolgesi)
+    // Kirmizi kesim isareti + kerf bandi
+    sceneApi.box(markX - bladeCenterX, h / 2 + 0.14, 0, 0.45, 0.35, w + 3.0, sceneApi.mats.cutLine, sawGroup);
     sceneApi.box(0, 0.2, 0, k3d, h + 0.6, w + 1.4, sceneApi.mats.kerf, sawGroup);
-    // Testere diski (celik)
+    // Testere diski (celik) + ust pirinc tutamac + genis gorunmez yakalama alani (14 birim)
     const disc = sceneApi.cyl(0, 5.2, 0, 6.5, 6.5, Math.max(0.22, k3d * 0.7), sceneApi.mats.steel, sawGroup, 24);
     disc.rotation.z = Math.PI / 2;
     sceneApi.box(0, 8.8, 0, 1.4, 4.2, 14, sceneApi.mats.darkMetal, sawGroup);
+    sceneApi.box(0, 11.4, 0, 3.6, 1.6, 8.0, sceneApi.mats.ruler, sawGroup);
+    sceneApi.box(0, 4.5, 0, 14, 15, w + 12, sceneApi.mats.grabZone || sceneApi.mats.ghost, sawGroup);
     stage.add(sawGroup);
-
-    // Oyuncu gibi dogrudan testereyi tahta uzerinde saga-sola surukle!
-    if(sceneApi.makeDraggable){
-     sceneApi.makeDraggable(sawGroup, {
-      id: 'raf-saw',
-      plane: 'xz',
-      planeConst: benchY + h / 2,
-      cursor: 'ew-resize',
-      onDrag: worldPt => {
-       const rawMm = (worldPt.x - x0) / S;
-       const clamped = Math.max(10, Math.min(activeLen, Math.round(rawMm)));
-       // Baslangic kademesinde hedefe 2 mm yaklasinca hafif manyetik tutunma
-       state.markPos = (state.levelIdx === 0 && Math.abs(clamped - state.targetLen) <= 2) ? state.targetLen : clamped;
-       const posEl = document.getElementById('raf-pos');
-       const rngEl = document.getElementById('raf-range');
-       if(posEl) posEl.value = fmt(state.markPos);
-       if(rngEl) rngEl.value = String(state.markPos);
-       if(ctx) ctx.redraw3D();
-      },
-      onDragEnd: () => {
-       if(ctx) ctx.refresh();
-      }
-     });
-    }
 
     // Kesim noktasinda canli aci + mm + kerf popup'i
     const angleBad = ang !== 90;
@@ -451,12 +428,52 @@ window.TALAS.atolyeler.raf = (function(){
      kerfSub = '⚠ Sol iz (−' + fmt(state.kerf) + ' mm netten)';
      cutTone = 'err';
     }
-    callouts.push({
-     pos: [bladeCenterX, benchY + 13.5, 16],
-     title: 'Kesim ' + fmt(pos) + ' mm · ' + ang + '°',
+    const rafCutCallout = {
+     pos: [bladeCenterX, benchY + 14.5, 16],
+     title: '↔ Kesim ' + fmt(pos) + ' mm · ' + ang + '°',
      sub: kerfSub,
      tone: cutTone
-    });
+    };
+    callouts.push(rafCutCallout);
+
+    // Oyuncu gibi dogrudan testereyi tahta uzerinde 60 FPS akici saga-sola surukle!
+    if(sceneApi.makeDraggable){
+     let dragOffsetX = 0;
+     sceneApi.makeDraggable(sawGroup, {
+      id: 'raf-saw',
+      plane: 'xz',
+      planeConst: benchY + h / 2,
+      cursor: 'ew-resize',
+      onDragStart: worldPt => {
+       dragOffsetX = sawGroup.position.x - worldPt.x;
+      },
+      onDrag: worldPt => {
+       const nextX = worldPt.x + dragOffsetX;
+       const rawMm = (nextX - x0) / S;
+       const clamped = Math.max(10, Math.min(activeLen, Math.round(rawMm)));
+       // Hedefe +-4 mm yaklasinca yumusak manyetik tutunma
+       const snapped = Math.abs(clamped - state.targetLen) <= 4 ? state.targetLen : clamped;
+       state.markPos = snapped;
+       const nextPrev = getCutPreview(state);
+       const dispX = nextPrev ? x0 + (nextPrev.net + state.kerf / 2) * S : (x0 + snapped * S);
+       sawGroup.position.x = dispX;
+       rafCutCallout.pos[0] = dispX;
+       rafCutCallout.title = '↔ Kesim ' + fmt(snapped) + ' mm · ' + ang + '°';
+       sceneApi.setCallouts(callouts);
+       const posEl = document.getElementById('raf-pos');
+       const rngEl = document.getElementById('raf-range');
+       if(posEl) posEl.value = fmt(snapped);
+       if(rngEl) rngEl.value = String(snapped);
+       sceneApi.render();
+      },
+      onDragEnd: () => {
+       if(Math.abs(state.markPos - state.targetLen) < 1e-4 && ctx && ctx.fx){
+        ctx.fx.play('snap');
+       }
+       if(ctx) ctx.refresh();
+      }
+     });
+    }
 
     // Baslangic & Orta: net parca ve kalan stok uzerinde canli mm popup'lari
     if(state.tier.liveMeasure && prev){

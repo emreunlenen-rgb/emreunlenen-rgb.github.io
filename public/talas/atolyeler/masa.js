@@ -313,35 +313,79 @@ window.TALAS.atolyeler.masa = (function(){
    const sLen3 = stockLen / 10;
    sceneApi.box(0, benchY + thick / 20, 0, sLen3, thick / 10, Math.min(90, width / 10), wood, stage);
    callouts.push({ pos: [-sLen3 / 2, benchY + thick / 10 + 4, 0], title: '0 mm REF', sub: pName + ' (' + len + ' mm)', tone: 'ref' });
-   const p = Number(state.pos);
+    const p = Number(state.pos);
    if(state.phase === 1 && Number.isFinite(p) && p > 0 && p <= stockLen){
     const offset = state.side === 'sag' ? 1.5 : (state.side === 'sol' ? -1.5 : 0);
     const mx = ((p + offset) - stockLen / 2) / 10;
     const ang = Number(state.square) || 90;
-    const sawBar = sceneApi.box(mx, benchY + thick / 10 + 0.6, 0, 1.2, 1.4, Math.min(94, width / 10 + 4), sceneApi.mats.cutLine, stage);
-    sawBar.rotation.y = (ang - 90) * Math.PI / 180;
+    const boardD = Math.min(90, width / 10);
+    const sawY = benchY + thick / 10;
+
+    const sawGrp = new THREE.Group();
+    sawGrp.position.set(mx, sawY, 0);
+    sawGrp.rotation.y = (ang - 90) * Math.PI / 180;
+    // Net kirmizi lazer kesim cizgisi + yari saydam 3 mm kerf izi
+    sceneApi.box(0, 0.55, 0, 0.9, 1.2, boardD + 6, sceneApi.mats.cutLine, sawGrp);
+    sceneApi.box(0, 0.35, 0, 2.2, 0.9, boardD + 4, sceneApi.mats.kerf, sawGrp);
+    // Ustte rahat tutulan altin/pirinc surukleme tutamaci (↔)
+    sceneApi.box(0, 3.6, boardD / 2 + 2.5, 4.6, 4.2, 4.6, sceneApi.mats.ruler, sawGrp);
+    sceneApi.box(0, 3.6, -boardD / 2 - 2.5, 4.6, 4.2, 4.6, sceneApi.mats.ruler, sawGrp);
+    sceneApi.box(0, 5.2, 0, 1.8, 1.4, boardD + 8, sceneApi.mats.ruler, sawGrp);
+    // Genis gorunmez tutma alani (16 birim genisliginde — mouse ile tek seferde kusursuz yakalanir!)
+    sceneApi.box(0, 3.2, 0, 16, 12, boardD + 16, sceneApi.mats.grabZone || sceneApi.mats.ghost, sawGrp);
+    stage.add(sawGrp);
+
+    const isOk = Math.abs(p - len) < EPS && state.side === 'sag' && ang === 90;
+    const cutCallout = {
+     pos: [mx, sawY + 10.5, 0],
+     title: '↔ Kesim ' + fmt(p) + ' mm · ' + ang + '°',
+     sub: ang !== 90 ? '⚠ 90° dik olmalı' : (state.side === 'sag' ? (Math.abs(p - len) < EPS ? '✓ Tam hedef (' + len + ' mm)' : 'Hedef: ' + len + ' mm · Sürükle') : (state.side === 'orta' ? '⚠ Çizgi ortası (−1,5 mm)' : 'İz tarafı seç')),
+     tone: isOk ? 'ok' : (ang !== 90 || state.side === 'orta' || state.side === 'sol' ? 'err' : 'warn')
+    };
+    callouts.push(cutCallout);
+
     if(sceneApi.makeDraggable){
-     sceneApi.makeDraggable(sawBar, {
+     let dragOffsetX = 0;
+     sceneApi.makeDraggable(sawGrp, {
       id: 'masa-saw-drag',
       plane: 'xz',
-      planeConst: benchY + thick / 10 + 0.6,
+      planeConst: sawY + 1.0,
       cursor: 'ew-resize',
-      onDrag: worldPt => {
-       const rawMm = Math.round(worldPt.x * 10 + stockLen / 2);
-       const cl = Math.max(20, Math.min(stockLen - 5, rawMm));
-       state.pos = Math.abs(cl - len) <= 6 ? len : cl;
-       if(ctx) ctx.redraw3D();
+      onDragStart: worldPt => {
+       dragOffsetX = sawGrp.position.x - worldPt.x;
       },
-      onDragEnd: () => { if(ctx) ctx.refresh(); }
+      onDrag: worldPt => {
+       const nextX = worldPt.x + dragOffsetX;
+       const curOff = state.side === 'sag' ? 1.5 : (state.side === 'sol' ? -1.5 : 0);
+       const rawMm = Math.round(nextX * 10 + stockLen / 2 - curOff);
+       const cl = Math.max(20, Math.min(stockLen - 5, rawMm));
+       // Hedefe +-5 mm yaklasinca yumusak manyetik tutunma!
+       const snapped = Math.abs(cl - len) <= 5 ? len : cl;
+       state.pos = snapped;
+       const dispX = ((snapped + curOff) - stockLen / 2) / 10;
+       // Sahneyi yikip yeniden kurmadan 60 FPS dogrudan tasi!
+       sawGrp.position.x = dispX;
+       cutCallout.pos[0] = dispX;
+       cutCallout.title = '↔ Kesim ' + fmt(snapped) + ' mm · ' + ang + '°';
+       cutCallout.sub = Math.abs(snapped - len) < EPS ? '✓ Tam hedef (' + len + ' mm)' : ('Hedef: ' + len + ' mm · Fark: ' + fmt(snapped - len) + ' mm');
+       cutCallout.tone = (Math.abs(snapped - len) < EPS && state.side === 'sag' && ang === 90) ? 'ok' : 'warn';
+       sceneApi.setCallouts(callouts);
+       const posEl = document.getElementById('m-pos');
+       const rngEl = document.getElementById('m-range');
+       const lblEl = document.getElementById('m-pos-live');
+       if(posEl) posEl.value = fmt(snapped);
+       if(rngEl) rngEl.value = String(snapped);
+       if(lblEl) lblEl.textContent = fmt(snapped) + ' mm';
+       sceneApi.render();
+      },
+      onDragEnd: () => {
+       if(Math.abs(state.pos - len) < EPS && ctx && ctx.fx){
+        ctx.fx.play('snap');
+       }
+       if(ctx) ctx.refresh();
+      }
      });
     }
-    const isOk = Math.abs(p - len) < EPS && state.side === 'sag' && ang === 90;
-    callouts.push({
-     pos: [mx, benchY + thick / 10 + 9, 0],
-     title: 'Kesim ' + fmt(p) + ' mm · ' + ang + '°',
-     sub: ang !== 90 ? '⚠ 90° dik olmalı' : (state.side === 'sag' ? 'İz 3 mm → Sağ (fire)' : (state.side === 'orta' ? '⚠ Çizgi ortası (−1,5 mm)' : 'İz tarafı seç')),
-     tone: isOk ? 'ok' : (ang !== 90 || state.side === 'orta' || state.side === 'sol' ? 'err' : 'warn')
-    });
    }
   }else{
    const explode = state.phase === 2 ? 5 : 0;
@@ -519,8 +563,25 @@ window.TALAS.atolyeler.masa = (function(){
      '<button type="button" class="btn-primary" id="m-step">Tezgâhı hazırla</button>';
    }else if(state.phase === 1){
     const [pName, len, bW, thk, stockLen] = state.items[state.cutIdx];
+    const minSl = Math.max(20, len - 90);
+    const maxSl = Math.max(minSl + 20, stockLen - 5);
+    const curSl = Math.max(minSl, Math.min(maxSl, Math.round(Number(state.pos) || len)));
+    const atTarget = Math.abs(Number(state.pos) - len) < EPS;
     html += '<h3>Kesim ('+(state.cutIdx + 1)+' / 9) · '+pName+'</h3>' +
-     '<p>Hedef: <strong>'+len+' × '+bW+' × '+thk+' mm</strong> · Stok: '+stockLen+' mm · Testere izi: 3 mm</p>' +
+     '<p>Hedef: <strong>'+len+' × '+bW+' × '+thk+' mm</strong> · Stok: '+stockLen+' mm · İz: 3 mm</p>' +
+     '<div class="live-readout" style="margin:6px 0">Kesim Çizgisi: <strong id="m-pos-live" style="color:'+(atTarget?'#6bf0a8':'#ffd27d')+'">'+fmt(state.pos)+' mm</strong> · Fark: <b>'+fmt(Number(state.pos) - len)+' mm</b></div>' +
+     '<input type="range" id="m-range" min="'+minSl+'" max="'+maxSl+'" step="1" value="'+curSl+'">' +
+     '<div class="nudge-row">' +
+      '<button type="button" data-mnudge="-10">−10</button>' +
+      '<button type="button" data-mnudge="-1">−1</button>' +
+      '<button type="button" class="quick-preset-btn'+(atTarget?' is-active':'')+'" id="m-snap-target" style="flex:2">🎯 '+len+' mm</button>' +
+      '<button type="button" data-mnudge="1">+1</button>' +
+      '<button type="button" data-mnudge="10">+10</button>' +
+     '</div>' +
+     '<div class="quick-preset-row">' +
+      '<button type="button" class="quick-preset-btn'+(state.side==='sag'?' is-active':'')+'" id="m-snap-sag">🎯 İz: Sağ (Fire)</button>' +
+      '<button type="button" class="quick-preset-btn'+(Number(state.square)===90?' is-active':'')+'" id="m-snap-90">🎯 Açı: 90° Dik</button>' +
+     '</div>' +
      '<div class="pair">' +
       '<label>İşaret (mm)<input id="m-pos" inputmode="decimal" value="'+fmt(state.pos)+'"></label>' +
       '<label>İz konumu<select id="m-side">' +
@@ -539,9 +600,14 @@ window.TALAS.atolyeler.masa = (function(){
      '<button type="button" class="btn-primary" id="m-step">Kesimi uygula</button>';
    }else if(state.phase === 2){
     const isLeg = (state.holeIdx % 4) >= 2;
+    const exX = isLeg ? state.legCenter : 9;
+    const exY = (state.holeIdx % 2) ? 70 : 20;
+    const exD = isLeg ? 20 : 22;
     html += '<h3>Delik Şablonu ('+(state.holeIdx + 1)+' / 32)</h3>' +
      '<p><strong>'+joints[state.holeIdx >> 2]+' · '+(isLeg ? 'Ayak iç yüzü ('+state.b+' mm)' : 'Kayıt ucu (18 mm)')+' · '+(1 + state.holeIdx % 2)+'. delik</strong></p>' +
-     '<p class="muted">Ø8×40 kavela · Üstten 20 ve 70 mm · Ayak merkezi '+fmt(state.legCenter)+' mm (derinlik 20), kayıt merkezi 9 mm (derinlik 22).</p>' +
+     '<div class="quick-preset-row">' +
+      '<button type="button" class="quick-preset-btn" id="m-snap-hole" style="width:100%">🎯 Bu Deliği Hizala (Ø8 · x='+fmt(exX)+' · y='+exY+' · stoper '+exD+' mm)</button>' +
+     '</div>' +
      '<div class="diagram-box">'+drillDiagramSvg(state)+'</div>' +
      '<div class="pair">' +
       '<label>Soldan x (mm)<input id="m-hx" inputmode="decimal" value="'+fmt(state.hx)+'"></label>' +
@@ -564,6 +630,9 @@ window.TALAS.atolyeler.masa = (function(){
    }else if(state.phase === 3){
     html += '<h3>Kuru Prova</h3>' +
      '<p>8 çift yüzü tutkalsız birleştir. Kavela 40 mm, iki kör delik toplamı 22 + 20 mm. Dipte kalan toplam boşluk kaç mm?</p>' +
+     '<div class="quick-preset-row">' +
+      [1, 2, 3, 4].map(v => '<button type="button" class="quick-preset-btn'+(String(state.gap)===String(v)?' is-active':'')+'" data-mgap="'+v+'">'+(v===2?'🎯 ':'')+v+' mm</button>').join('') +
+     '</div>' +
      '<label>Toplam dip boşluğu (mm)<input id="m-gap" inputmode="decimal" value="'+state.gap+'"></label>' +
      '<label class="chk"><input type="checkbox" id="m-flush"'+(state.flush?' checked':'')+'> Üst kenarlar aynı hizada, omuzlarda açıklık yok</label>' +
      '<button type="button" class="btn-primary" id="m-step">Geçmeyi denetle</button>';
@@ -572,6 +641,9 @@ window.TALAS.atolyeler.masa = (function(){
     const ac = Math.hypot(a + k, b).toFixed(1), bd = Math.hypot(a - k, b).toFixed(1);
     html += '<h3>Gönye ve Düzlem</h3>' +
      '<p>Hedef çapraz: <strong>'+diagonalTarget(state).toFixed(1)+' mm</strong> · Mevcut: AC <b>'+ac+'</b> / BD <b>'+bd+' mm</b></p>' +
+     '<div class="quick-preset-row">' +
+      '<button type="button" class="quick-preset-btn'+(Math.abs(k)<EPS?' is-active':'')+'" id="m-zero-skew">🎯 Çaprazı Eşitle (0 mm)</button>' +
+     '</div>' +
      '<label>Üst kenar yana kaçıklığı: <b>'+fmt(k)+' mm</b> (Hedef: 0 mm)' +
       '<input type="range" id="m-skew" min="-8" max="8" step="0.5" value="'+k+'">' +
      '</label>' +
@@ -588,7 +660,12 @@ window.TALAS.atolyeler.masa = (function(){
      '<button type="button" class="btn-primary" id="m-step">Çerçeveyi birleştir</button>';
    }else if(state.phase === 6){
     html += '<h3>Tabla Bağlantısı (Mevsimsel Hareket)</h3>' +
-     '<p>Masif tabla liflere dik yönde çalışır. Bu masada dört yanda eşit tabla taşmasını ('+state.e+' mm) ve harekete izin veren bağlantıyı seç.</p>' +
+     '<p>Masif tabla liflere dik yönde çalışır. Dört yanda eşit taşmayı (<strong>'+state.e+' mm</strong>) ve harekete izin veren bağlantıyı seç.</p>' +
+     '<div class="quick-preset-row">' +
+      '<button type="button" class="quick-preset-btn'+(Math.abs(Number(state.edge)-state.e)<EPS?' is-active':'')+'" id="m-snap-edge">🎯 Taşma: '+state.e+' mm</button>' +
+      '<button type="button" class="quick-preset-btn'+(state.fix==='sekiz'?' is-active':'')+'" id="m-snap-fix">🎯 Sekiz (8) Klips</button>' +
+     '</div>' +
+     '<input type="range" id="m-edge-range" min="10" max="100" step="1" value="'+Math.max(10, Math.min(100, Number(state.edge) || state.e))+'">' +
      '<label>Tabla taşması (mm)<input id="m-edge" inputmode="decimal" value="'+fmt(state.edge)+'"></label>' +
      '<label>Bağlantı seçimi<select id="m-fix">' +
       '<option value="">Seç…</option>' +
@@ -648,11 +725,69 @@ window.TALAS.atolyeler.masa = (function(){
   bindChk('#m-pro', 'proReportConfirmed', true);
 
   const posEl = panelEl.querySelector('#m-pos');
+  const rngEl = panelEl.querySelector('#m-range');
   const sideEl = panelEl.querySelector('#m-side');
   const sqEl = panelEl.querySelector('#m-sq');
-  if(posEl) posEl.addEventListener('input', () => { const v = parseNum(posEl.value); if(Number.isFinite(v)){ state.pos = v; ctx.redraw3D(); } });
-  if(sideEl) sideEl.addEventListener('change', () => { state.side = sideEl.value; ctx.redraw3D(); });
-  if(sqEl) sqEl.addEventListener('change', () => { state.square = Number(sqEl.value); });
+  const curCutItem = state.items[state.cutIdx] || state.items[0];
+  const syncPosUI = v => {
+   state.pos = v;
+   if(posEl) posEl.value = fmt(v);
+   if(rngEl) rngEl.value = String(v);
+   const liveEl = panelEl.querySelector('#m-pos-live');
+   if(liveEl) liveEl.textContent = fmt(v) + ' mm';
+   ctx.redraw3D();
+  };
+  if(posEl) posEl.addEventListener('input', () => { const v = parseNum(posEl.value); if(Number.isFinite(v)) syncPosUI(v); });
+  if(rngEl) rngEl.addEventListener('input', () => { syncPosUI(Number(rngEl.value)); });
+  panelEl.querySelectorAll('[data-mnudge]').forEach(btn => {
+   btn.addEventListener('click', () => {
+    const d = Number(btn.dataset.mnudge);
+    const stockLen = curCutItem[4];
+    const nextV = Math.max(20, Math.min(stockLen - 5, Math.round((Number(state.pos) || curCutItem[1]) + d)));
+    state.pos = nextV;
+    ctx.refresh();
+   });
+  });
+  const mSnapT = panelEl.querySelector('#m-snap-target');
+  const mSnapS = panelEl.querySelector('#m-snap-sag');
+  const mSnap90 = panelEl.querySelector('#m-snap-90');
+  if(mSnapT) mSnapT.addEventListener('click', () => { state.pos = curCutItem[1]; ctx.refresh(); });
+  if(mSnapS) mSnapS.addEventListener('click', () => { state.side = 'sag'; ctx.refresh(); });
+  if(mSnap90) mSnap90.addEventListener('click', () => { state.square = 90; ctx.refresh(); });
+  if(sideEl) sideEl.addEventListener('change', () => { state.side = sideEl.value; ctx.refresh(); });
+  if(sqEl) sqEl.addEventListener('change', () => { state.square = Number(sqEl.value); ctx.refresh(); });
+
+  const mSnapHole = panelEl.querySelector('#m-snap-hole');
+  if(mSnapHole){
+   mSnapHole.addEventListener('click', () => {
+    const isLeg = (state.holeIdx % 4) >= 2;
+    state.hx = isLeg ? state.legCenter : 9;
+    state.hy = (state.holeIdx % 2) ? 70 : 20;
+    state.hbit = 8;
+    state.hdepth = isLeg ? 20 : 22;
+    state.hclamp = true;
+    ctx.refresh();
+   });
+  }
+
+  panelEl.querySelectorAll('[data-mgap]').forEach(btn => {
+   btn.addEventListener('click', () => { state.gap = btn.dataset.mgap; ctx.refresh(); });
+  });
+
+  const mZeroSkew = panelEl.querySelector('#m-zero-skew');
+  if(mZeroSkew) mZeroSkew.addEventListener('click', () => { state.skew = 0; ctx.refresh(); });
+
+  const mSnapEdge = panelEl.querySelector('#m-snap-edge');
+  const mSnapFix = panelEl.querySelector('#m-snap-fix');
+  const mEdgeRng = panelEl.querySelector('#m-edge-range');
+  if(mSnapEdge) mSnapEdge.addEventListener('click', () => { state.edge = state.e; ctx.refresh(); });
+  if(mSnapFix) mSnapFix.addEventListener('click', () => { state.fix = 'sekiz'; ctx.refresh(); });
+  if(mEdgeRng) mEdgeRng.addEventListener('input', () => {
+   state.edge = Number(mEdgeRng.value);
+   const eInp = panelEl.querySelector('#m-edge');
+   if(eInp) eInp.value = fmt(state.edge);
+   ctx.redraw3D();
+  });
 
   const hxEl = panelEl.querySelector('#m-hx');
   const hyEl = panelEl.querySelector('#m-hy');
