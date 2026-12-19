@@ -110,7 +110,7 @@ window.TALAS.uygulama = (function(){
    ['egitim', '⚡ Alet Eğitimi'],
    ['aletler', '🧰 Aletler & Güvenlik'],
    ['ekipman', '⚙ Ekipmanım'],
-   ['pdf', '📄 PDF’ten Model Üret']
+   ['pdf', '📷 Fotoğraf / PDF’ten Model Üret']
   ];
 
   const headerHtml =

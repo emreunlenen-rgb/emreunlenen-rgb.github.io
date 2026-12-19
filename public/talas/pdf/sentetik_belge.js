@@ -89,7 +89,7 @@ window.TALAS.pdf.sentetik = (function(){
    ctx.fillStyle = '#a32c19'; ctx.font = 'bold 22px system-ui';
    ctx.fillText('⚠ GÜVENLİK: DUVARA SABİTLE', 64, 412);
    ctx.font = '14px system-ui';
-   ctx.fillText('Devrilme riskine karşı L-braket (100789) ile duvara sabitle.', 64, 446);
+   ctx.fillText('Devrilme riskine karşı L-braket ile duvara sabitle.', 64, 446);
   }
 
   // Metin satirlarini ciz (taranmis sayfada raster piksellere donusur!)
@@ -156,17 +156,17 @@ window.TALAS.pdf.sentetik = (function(){
    { text: 'Derinlik: 280 mm', bbox: [0.50, 0.31, 0.42, 0.06] },
    { text: '2× Yan panel (P01) · Panel kalınlığı: 18 mm', bbox: [0.50, 0.40, 0.46, 0.06] },
    { text: '3× Raf tablası (P02) · yanların arasında · Toplam boşluk: 2 mm', bbox: [0.50, 0.47, 0.46, 0.06] },
-   { text: '12× Ø8×40 kavela (100123)', bbox: [0.50, 0.56, 0.42, 0.06] },
-   { text: '8× M6×35 vida (100456)', bbox: [0.50, 0.63, 0.42, 0.06] },
-   { text: '2× Duvar sabitleme braketi (100789)', bbox: [0.50, 0.70, 0.44, 0.06] }
+   { text: '12× Ø8×40 kavela (D01)', bbox: [0.50, 0.56, 0.42, 0.06] },
+   { text: '8× M6×35 vida (D02)', bbox: [0.50, 0.63, 0.42, 0.06] },
+   { text: '2× Duvar sabitleme braketi (G01)', bbox: [0.50, 0.70, 0.44, 0.06] }
   ];
   const p2Lines = [
-   { text: 'Adım 1: 2× Yan panel (P01) kavela deliklerine 12× Ø8×40 kavela (100123) yerleştir →', bbox: [0.05, 0.74, 0.88, 0.07] },
+   { text: 'Adım 1: 2× Yan panel (P01) kavela deliklerine 12× Ø8×40 kavela (D01) yerleştir →', bbox: [0.05, 0.74, 0.88, 0.07] },
    { text: 'Adım 2: 3× Raf tablası (P02) yanların arasında kavelalara oturt ↔', bbox: [0.05, 0.83, 0.88, 0.07] }
   ];
   const p3Lines = [
-   { text: 'Adım 3: 8× M6×35 vida (100456) ile yan panelleri sık ve gönyeyi kontrol et', bbox: [0.05, 0.65, 0.88, 0.06] },
-   { text: 'Adım 4: Güvenlik — 2× Duvar sabitleme braketi (100789) ile duvara sabitle (devrilme önleme)', bbox: [0.05, 0.75, 0.88, 0.12] }
+   { text: 'Adım 3: 8× M6×35 vida (D02) ile yan panelleri sık ve gönyeyi kontrol et', bbox: [0.05, 0.65, 0.88, 0.06] },
+   { text: 'Adım 4: Güvenlik — 2× Duvar sabitleme braketi (G01) ile duvara sabitle (devrilme önleme)', bbox: [0.05, 0.75, 0.88, 0.12] }
   ];
 
   if(id === 'iki_yanli_raf_metin'){
@@ -259,12 +259,12 @@ window.TALAS.pdf.sentetik = (function(){
    { text: 'Derinlik: 280 mm', bbox: [0.50, 0.32, 0.42, 0.06] },
    { text: '2× Yan panel (P01) · Panel kalınlığı: 18 mm', bbox: [0.50, 0.41, 0.46, 0.06] },
    { text: '3× Raf tablası (P02) · yanların arasında · Toplam boşluk: 2 mm', bbox: [0.50, 0.48, 0.46, 0.06] },
-   { text: '12× Ø8×40 kavela (100123)', bbox: [0.50, 0.57, 0.42, 0.06] }
+   { text: '12× Ø8×40 kavela (D01)', bbox: [0.50, 0.57, 0.42, 0.06] }
   ];
   const confP2 = [
    { text: 'Not: Dış en: 82 cm (revizyon farkı)', bbox: [0.06, 0.72, 0.86, 0.06] },
-   { text: '10× Ø8×40 kavela (100123) — parça listesi ile çelişkili adet', bbox: [0.06, 0.80, 0.86, 0.06] },
-   { text: 'Adım 1: Güvenlik — Duvara sabitleme braketi (100789) tak', bbox: [0.06, 0.88, 0.86, 0.06] }
+   { text: '10× Ø8×40 kavela (D01) — parça listesi ile çelişkili adet', bbox: [0.06, 0.80, 0.86, 0.06] },
+   { text: 'Adım 1: Güvenlik — Duvara sabitleme braketi (G01) tak', bbox: [0.06, 0.88, 0.86, 0.06] }
   ];
   const cc1 = makeCanvasPage({ header: 'Çelişkili Kılavuz · Sayfa 1 (800 mm / 12×)', pageType: 'bom', outerWidthText: '800 mm', lines: confP1 });
   const cc2 = makeCanvasPage({ header: 'Çelişkili Kılavuz · Sayfa 2 (82 cm / 10×)', pageType: 'step1', lines: confP2 });

@@ -294,6 +294,32 @@ window.TALAS.kutuphaneUI = (function(){
     '<polygon points="79,56 137,56 137,65 79,65" fill="'+p.side+'" '+st+'/>' +
     '<polygon points="68,50 86,41 134,41 148,50" fill="'+p.top+'" '+st+'/>' +
     '<polygon points="68,50 148,50 148,57 68,57" fill="'+p.front+'" '+st+'/>';
+  }else if(id === 'ceviz_kanepe'){
+   // TK-01 · Ceviz Iskeletli Modern Kanepe (on-capraz ceviz cerceve + bej keten minderler + cikintili kolcak barlari)
+   const cw = '#6b4226', cwTop = '#8d5b37', cwDark = '#4a2b16';
+   const cushTop = '#e5ddd0', cushFront = '#d4cab9', cushSide = '#c3b6a2';
+   const pilA = '#8c6b4d', pilB = '#cbbba5';
+   body =
+    '<ellipse cx="110" cy="119" rx="88" ry="11" fill="rgba(0,0,0,.35)"/>' +
+    '<polygon points="108,95 114,95 113,111 109,111" fill="'+cwDark+'" '+st+'/>' +
+    '<polygon points="182,82 189,82 187,114 182,114" fill="'+cwDark+'" '+st+'/>' +
+    '<polygon points="36,46 184,46 186,74 34,74" fill="'+cushSide+'" '+st+'/>' +
+    '<polygon points="34,46 110,46 110,74 34,74" fill="'+cushTop+'" '+st+'/>' +
+    '<polygon points="112,46 186,46 186,74 112,74" fill="'+cushTop+'" '+st+'/>' +
+    '<polygon points="40,36 62,38 66,68 42,68" fill="'+pilB+'" '+st+'/>' +
+    '<polygon points="62,40 84,42 86,69 62,69" fill="'+pilA+'" '+st+'/>' +
+    '<polygon points="146,42 168,40 166,69 144,69" fill="'+pilA+'" '+st+'/>' +
+    '<polygon points="128,44 150,43 152,69 128,69" fill="'+pilB+'" '+st+'/>' +
+    '<polygon points="34,70 110,70 110,92 34,92" fill="'+cushFront+'" '+st+'/>' +
+    '<polygon points="111,70 186,70 186,92 111,92" fill="'+cushFront+'" '+st+'/>' +
+    '<polygon points="34,70 46,62 174,62 186,70" fill="'+cushTop+'" '+st+'/>' +
+    '<polygon points="22,56 38,56 38,92 22,92" fill="'+cushSide+'" '+st+'/>' +
+    '<polygon points="182,56 198,56 198,92 182,92" fill="'+cushSide+'" '+st+'/>' +
+    '<polygon points="22,91 198,91 198,99 22,99" fill="'+cw+'" '+st+'/>' +
+    '<polygon points="19,58 26,58 25,118 20,118" fill="'+cwTop+'" '+st+'/>' +
+    '<polygon points="194,58 201,58 200,118 195,118" fill="'+cwTop+'" '+st+'/>' +
+    '<polygon points="14,70 30,70 30,76 14,76" fill="'+cwTop+'" '+st+'/>' +
+    '<polygon points="190,70 206,70 206,76 190,76" fill="'+cwTop+'" '+st+'/>';
   }else{
    body =
     '<ellipse cx="110" cy="121" rx="50" ry="9" fill="rgba(0,0,0,.35)"/>' +
@@ -633,11 +659,104 @@ window.TALAS.kutuphaneUI = (function(){
   const topLift = (activeStep === 8 && !topSolid) ? 16 : exp;
   const frameExp = (activeStep === 6 && !frameSolid) ? 10 : exp;
 
-  const S = item.category === 'masa' ? (d.w > 1800 ? 0.082 : 0.098) : 0.138;
+  const S = item.category === 'kanepe' ? 0.088 : (item.category === 'masa' ? (d.w > 1800 ? 0.082 : 0.098) : 0.138);
   const W = d.w * S, D = d.d * S, H = d.h * S;
   const callouts = [];
 
-  if(item.category === 'masa'){
+  if(item.id === 'ceviz_kanepe'){
+   // TK-01 · Ceviz Iskeletli Modern Kanepe (on & arka gorunume sadik gercekci 3D kurgu)
+   const legH = 180 * S;         // yerden taban kirisi altina yukseklik
+   const railH = 56 * S;         // alt uzun/yan ceviz kiris yuksekligi
+   const railY = benchY + legH + railH / 2;
+   const postH = 585 * S;        // kose dikmeleri (A01) ve arka orta dikme (A02) yuksekligi
+   const postT = 42 * S;
+   const lx = W / 2 - postT / 2;
+   const lz = D / 2 - postT / 2;
+   const armBarY = benchY + 415 * S; // cikintili yan kolcak bari (K03) yuksekligi
+   const backBotY = benchY + 275 * S;
+   const backTopY = benchY + 565 * S;
+   const backH = backTopY - backBotY;
+
+   const linenMat = new THREE.MeshStandardMaterial({ color: 0xd8cfc2, roughness: 0.88, metalness: 0.0 });
+   const linenLightMat = new THREE.MeshStandardMaterial({ color: 0xe3dbd0, roughness: 0.86, metalness: 0.0 });
+   const pillowDarkMat = new THREE.MeshStandardMaterial({ color: 0x8a694c, roughness: 0.90, metalness: 0.0 });
+   const pillowWarmMat = new THREE.MeshStandardMaterial({ color: 0xb79b7e, roughness: 0.88, metalness: 0.0 });
+
+   // ADIM 6: Yan cerceve & taban iskeleti (4 kose dikmesi A01, 5. arka orta ayak A02, taban kirisleri K01/K02, cikintili kolcak bari K03)
+   if(showFrame){
+    for(const sx of [-1, 1]){
+     const xSide = sx * (lx + frameExp * 0.45);
+     for(const sz of [-1, 1]){
+      const zCorner = sz * (lz + frameExp * 0.25);
+      addBeamBetween([xSide, benchY, zCorner], [xSide, benchY + legH + 2, zCorner], postT * 0.68, postT * 0.72, fMat, stage);
+      activeScene.box(xSide, benchY + legH + (postH - legH) / 2, zCorner, postT * 0.92, postH - legH, postT * 0.95, fMat, stage);
+     }
+     activeScene.box(xSide, railY, 0, postT * 0.78, railH, D - postT * 0.8, fMat, stage);
+     // Imza cikintili kolcak bari (K03 — onden ve arkadan +45 mm cikintili!)
+     activeScene.box(xSide + sx * (postT * 0.45), armBarY, 0, postT * 0.65, 36 * S, D + 90 * S, fBraceMat, stage);
+    }
+    // 5. Orta Arka Destek Ayagi & Dikmesi (A02 — arka panelleri ikiye bolen orta dikme!)
+    addBeamBetween([0, benchY, -lz - frameExp * 0.25], [0, benchY + legH + 2, -lz - frameExp * 0.25], postT * 0.72, postT * 0.72, fMat, stage);
+    activeScene.box(0, benchY + legH + (postH - legH) / 2, -lz - frameExp * 0.25, postT * 0.86, postH - legH, postT * 0.92, fMat, stage);
+    // On ve arka uzun ceviz taban kirisleri (K01)
+    activeScene.box(0, railY, lz + frameExp * 0.25, W - postT * 0.8, railH, postT * 0.78, fMat, stage);
+    activeScene.box(0, railY, -lz - frameExp * 0.25, W - postT * 0.8, railH, postT * 0.78, fMat, stage);
+   }
+
+   // ADIM 7: Ic oturma destek latalari (K05) + Arka ust baglanti kirisleri (K04) + 2 Arka masif ceviz paneli (P01)
+   if(showBrace){
+    for(const fx of [-0.34, -0.17, 0, 0.17, 0.34]){
+     activeScene.box(fx * (W - postT * 2), railY + 0.3, 0, 38 * S, 42 * S, D - postT * 2.2, bMat, stage);
+    }
+    const bayW = (W - postT * 3) / 2 - 0.5;
+    for(const sx of [-1, 1]){
+     const bx = sx * (bayW / 2 + postT * 0.52);
+     activeScene.box(bx, backTopY - 1.2, -lz - frameExp * 0.15, bayW, 32 * S, 28 * S, bMat, stage);
+     activeScene.box(bx, (backBotY + backTopY) / 2, -lz - frameExp * 0.15, bayW, backH - 1.0, 22 * S, bWoodMat, stage);
+    }
+   }
+
+   // ADIM 8: Keten oturma, kolcak & sirt minderleri + kirlentler (tamamlanmis gorunum!)
+   if(showTop){
+    const cMat = topSolid ? linenMat : ghostMat;
+    const cLight = topSolid ? linenLightMat : ghostMat;
+    const pDark = topSolid ? pillowDarkMat : ghostMat;
+    const pWarm = topSolid ? pillowWarmMat : ghostMat;
+    const armCushW = 165 * S;
+    const armCushH = 380 * S;
+    const innerSpanW = W - postT * 2 - armCushW * 2 - 1.2;
+    const seatBaseY = benchY + legH + railH + topLift * 0.55;
+    const seatH = 185 * S;
+    const seatD = D - postT * 2 - 16 * S;
+
+    for(const sx of [-1, 1]){
+     const ax = sx * (W / 2 - postT - armCushW / 2 - 0.4);
+     activeScene.box(ax, seatBaseY + armCushH / 2 - 2.0, 1.0, armCushW, armCushH, seatD + 2.0, cMat, stage);
+    }
+    const halfSeatW = innerSpanW / 2 - 0.6;
+    for(const sx of [-1, 1]){
+     activeScene.box(sx * (halfSeatW / 2 + 0.5), seatBaseY + seatH / 2, 4.0, halfSeatW, seatH, seatD - 4.0, cLight, stage);
+    }
+    const backCushH = 340 * S;
+    const backCushD = 175 * S;
+    for(const sx of [-1, 1]){
+     activeScene.box(sx * (halfSeatW / 2 + 0.5), seatBaseY + seatH * 0.72 + backCushH / 2, -lz + postT + backCushD / 2 + 0.8, halfSeatW, backCushH, backCushD, cMat, stage);
+    }
+    if(topSolid){
+     const p1 = activeScene.box(-halfSeatW * 0.74, seatBaseY + seatH + 13.5, -lz + postT + backCushD + 5.5, 29, 27, 8.5, cLight, stage);
+     p1.rotation.y = 0.28; p1.rotation.x = -0.22;
+     const p2 = activeScene.box(-halfSeatW * 0.40, seatBaseY + seatH + 12.0, -lz + postT + backCushD + 8.5, 26, 24, 8.0, pDark, stage);
+     p2.rotation.y = 0.16; p2.rotation.x = -0.24;
+     const p3 = activeScene.box(-halfSeatW * 0.08, seatBaseY + seatH + 8.5, -lz + postT + backCushD + 11.5, 24, 15, 7.2, pWarm, stage);
+     p3.rotation.y = 0.06; p3.rotation.x = -0.20;
+     const p4 = activeScene.box(halfSeatW * 0.56, seatBaseY + seatH + 12.2, -lz + postT + backCushD + 7.5, 27, 25, 8.0, pDark, stage);
+     p4.rotation.y = -0.18; p4.rotation.x = -0.22;
+     const p5 = activeScene.box(halfSeatW * 0.34, seatBaseY + seatH + 11.5, -lz + postT + backCushD + 11.0, 25, 23, 7.6, cLight, stage);
+     p5.rotation.y = -0.12; p5.rotation.x = -0.24;
+    }
+   }
+
+  }else if(item.category === 'masa'){
    const T = (d.topT || 28) * S, B = (d.legB || 55) * S, E = (d.overhang || 45) * S;
    const legH = H - T, lx = W / 2 - E - B / 2, lz = D / 2 - E - B / 2;
    const splayDx = Math.sin((d.splayDeg || 0) * Math.PI / 180) * legH;
@@ -975,7 +1094,9 @@ window.TALAS.kutuphaneUI = (function(){
     // Plaka kesimi ve iki duzlemli cetvel olcumunde ust-egimli net tezgah acisina gec!
     activeScene.focus({ x: 0, y: 84, z: 0, dist: 235, angle: 0.08, elev: 1.02 });
    }else{
-    activeScene.focus({ x: 0, y: item.category === 'masa' ? 112 : 110, z: 0, dist: item.category === 'masa' ? 235 : 175, angle: 0.56, elev: 0.36 });
+    const camDist = item.category === 'kanepe' ? 255 : (item.category === 'masa' ? 235 : 175);
+    const camY = item.category === 'kanepe' ? 106 : (item.category === 'masa' ? 112 : 110);
+    activeScene.focus({ x: 0, y: camY, z: 0, dist: camDist, angle: 0.52, elev: 0.32 });
    }
   }
   updateLegoCardDom(item);
@@ -1033,6 +1154,14 @@ window.TALAS.kutuphaneUI = (function(){
         '<p class="box-alert" style="margin-top:8px"><strong>⚠ Güvenlik:</strong> ' + esc(item.safety) + '</p>' +
        '</div>' +
       '</details>' +
+      (item.photoUrl
+       ? '<details class="lego-details">' +
+          '<summary>📷 Referans Fotoğrafı Gör</summary>' +
+          '<div style="margin-top:8px">' +
+           '<img src="' + esc(item.photoUrl) + '" alt="' + esc(item.name) + '" style="width:100%;border-radius:8px;display:block;border:1px solid #3c544a">' +
+          '</div>' +
+         '</details>'
+       : '') +
      '</aside>' +
     '</div>' +
    '</div>';
@@ -1040,7 +1169,9 @@ window.TALAS.kutuphaneUI = (function(){
   destroyScene();
   const viewEl = document.getElementById('lib-3d-view');
   activeScene = window.TALAS.sahne3d.create(viewEl);
-  activeScene.focus({ x: 0, y: item.category === 'masa' ? 112 : 110, z: 0, dist: item.category === 'masa' ? 235 : 175, angle: 0.56, elev: 0.36 });
+  const initDist = item.category === 'kanepe' ? 255 : (item.category === 'masa' ? 235 : 175);
+  const initY = item.category === 'kanepe' ? 106 : (item.category === 'masa' ? 112 : 110);
+  activeScene.focus({ x: 0, y: initY, z: 0, dist: initDist, angle: 0.52, elev: 0.32 });
   updateLegoCardDom(item);
   renderFurniture3D(item);
 
@@ -1107,6 +1238,7 @@ window.TALAS.kutuphaneUI = (function(){
 
   const cats = [
    ['tumu', 'Tümü (' + all.length + ')'],
+   ['kanepe', 'Kanepeler (' + K.getByCategory('kanepe').length + ')'],
    ['masa', 'Masalar (' + K.getByCategory('masa').length + ')'],
    ['sandalye', 'Sandalyeler (' + K.getByCategory('sandalye').length + ')'],
    ['tabure', 'Tabureler (' + K.getByCategory('tabure').length + ')']
@@ -1115,7 +1247,7 @@ window.TALAS.kutuphaneUI = (function(){
   hostEl.innerHTML =
    '<div class="paper" style="max-width:1120px">' +
     '<h1>Mobilya Kütüphanesi</h1>' +
-    '<p class="lead" style="margin:4px 0 12px">12 özgün ahşap planı · Büyük plakadan kesim, iki düzlemli cm/mm tezgâh cetvelinde ölçüm ve adım adım 3D montaj.</p>' +
+    '<p class="lead" style="margin:4px 0 12px">' + all.length + ' özgün ahşap planı · Büyük plakadan kesim, iki düzlemli cm/mm tezgâh cetvelinde ölçüm ve adım adım 3D montaj.</p>' +
     '<div class="line" style="justify-content:space-between;margin:10px 0">' +
      '<div class="line">' +
       cats.map(([cid, lbl]) => '<button type="button" class="'+(activeCat===cid?'go':'')+'" data-lib-cat="'+cid+'">'+lbl+'</button>').join('') +

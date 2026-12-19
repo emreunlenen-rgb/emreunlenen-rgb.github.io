@@ -221,7 +221,7 @@ window.TALAS.ekipman = (function(){
    stock.push({ kod: 'P02', item: 'Raf tablası', spec: n + '× ' + (rn || 'Bilinmiyor') + ' × ' + (der || '?') + ' × ' + (kal || '?') + ' mm', note: opts.model.shelfMount === 'gecmeli' ? 'Geçmeli' : 'Arada' });
    (opts.model.hardwareList || []).forEach((hw, idx) => {
     const c = /sabitleme|braket/i.test(hw.ad) ? 'G01' : ('D0' + (idx + 1));
-    hardware.push({ kod: c, item: hw.ad + ' (' + hw.kod + ')', spec: (hw.bomAdet || hw.kullanilanAdet || '?') + '×' + (hw.cap ? ' ' + hw.cap : '') + (hw.boy ? '×' + hw.boy : ''), note: 'Belge' });
+    hardware.push({ kod: c, item: hw.ad, spec: (hw.bomAdet || hw.kullanilanAdet || '?') + '×' + (hw.cap ? ' ' + hw.cap : '') + (hw.boy ? '×' + hw.boy : ''), note: 'Belge' });
    });
    consumables.push('Kenar bandı (' + (boy && rn ? ((2 * boy + n * rn) / 1000).toFixed(1) : '?') + ' m)');
   }

@@ -380,6 +380,44 @@ window.TALAS.kutuphane = (function(){
     'Düz zeminde 4 ayağı eşitleyip tutkallı sık; oturma tablasını (P01) alttan vidala.'
    ],
    safety: 'Yüksek bar taburesinde dört taraf alt ayak dayaması (K02) güvenlik için zorunludur; ön gergi basamağa uygun kalınlıkta (min. 22 mm) seçilmelidir.'
+  },
+
+  // ===================== KANEPELER (1 · GÖRSEL ANALİZ ÖRNEĞİ) =====================
+  {
+   id: 'ceviz_kanepe',
+   category: 'kanepe',
+   categoryLabel: 'Kanepe',
+   code: 'TK-01',
+   name: 'Ceviz İskeletli Modern Kanepe',
+   subtitle: 'Fotoğraftan kurgulanan 5 ayaklı, çıkıntılı kolçaklı ve sırt panelli masif ceviz kanepe',
+   wood: 'Masif ceviz + keten minder (görsel)',
+   woodMat: 'dark',
+   photoUrl: 'kutuphane/ornek_kanepe.jpg',
+   dims: { w: 2240, d: 880, h: 760, seatH: 420, legH: 620, splayDeg: 5 },
+   keyAngle: 'Ayak alt konikliği 5° · Çıkıntılı kolçak ucu 15° pah · Gövde 90°',
+   joinery: 'Ø10×50 kavela + 5. orta destek ayağı + çift arka ceviz panel',
+   difficulty: 'İleri',
+   manualFile: 'kutuphane/kilavuzlar/kanepeler/tk01_ceviz_kanepe.md',
+   parts: [
+    { kod: 'A01', ad: 'Köşe dikme ayağı (5° konik)', adet: 4, boy: 620, en: 68, kalinlik: 45, aciSol: '5° alt konik', aciSag: '90° üst', egim: '0° dik', baglanti: 'Alt kiriş + kolçak kavelalı' },
+    { kod: 'A02', ad: 'Arka orta destek dikmesi & ayağı', adet: 1, boy: 620, en: 64, kalinlik: 45, aciSol: '90°', aciSag: '90°', egim: '0° merkez arka', baglanti: 'İki sırt panelini ayırır + yere basar' },
+    { kod: 'K01', ad: 'Uzun alt baza kirişi (ön / arka)', adet: 2, boy: 2150, en: 75, kalinlik: 38, aciSol: '90°', aciSag: '90°', egim: '0° yatay', baglanti: '2× Ø10×50 kavela + M8 cıvata' },
+    { kod: 'K02', ad: 'Yan alt baza kirişi (sol / sağ)', adet: 2, boy: 790, en: 75, kalinlik: 38, aciSol: '90°', aciSag: '90°', egim: '0° yatay', baglanti: 'Köşe dikmelere kavela' },
+    { kod: 'K03', ad: 'Çıkıntılı yan kolçak çıtası (+45 mm)', adet: 2, boy: 890, en: 46, kalinlik: 32, aciSol: '15° uç pah', aciSag: '15° uç pah', egim: '0° yan üst', baglanti: 'Köşe dikmelere yarı-geçme + kavela' },
+    { kod: 'K04', ad: 'Arka üst çerçeve kaydı', adet: 2, boy: 1045, en: 42, kalinlik: 32, aciSol: '90°', aciSag: '90°', egim: '0° arka üst', baglanti: 'Köşe ve orta dikmeye kavela' },
+    { kod: 'K05', ad: 'İç oturak taşıyıcı ızgara çıtası', adet: 5, boy: 790, en: 55, kalinlik: 28, aciSol: '90°', aciSag: '90°', egim: '0° iç taban', baglanti: 'Ön/arka baza kirişlerine gizli geçme' },
+    { kod: 'P01', ad: 'Arka masif ceviz sırt paneli', adet: 2, boy: 1045, en: 340, kalinlik: 22, aciSol: '90°', aciSag: '90°', egim: '0° arka dikey', baglanti: 'Köşe ve orta dikme arasına kanal/kavela' }
+   ],
+   hardware: ['36× Ø10×50 yivli kayın kavela', '12× M8×80 köşe bağlantı cıvatası', '20× 5×50 iç ızgara vidası', '4× 45° çelik/ahşap köşe takviye takozu'],
+   steps: [
+    'Ham ceviz plakadan tüm 20 ahşap parçayı 3 mm bıçak iziyle ayır ve iki düzlemli cetvelde net ölçülerini doğrula.',
+    'Yatay freze / dik matkap ile baza kirişlerine (K01, K02), dikmelere (A01, A02) ve sırt panellerine (P01) Ø10 kavela deliklerini aç.',
+    'Köşe ayakların alt uçlarına 5° konik form, yan kolçak çıtalarının (K03) taşan uçlarına 15° pah kes.',
+    'Önce sol ve sağ yan çerçeveleri (2× A01 + K02 + çıkıntılı K03) kavelalarla birleştir.',
+    'Ön/arka uzun baza kirişlerini (K01), 5. orta arka ayağı (A02) ve 5 iç taşıyıcı ızgarayı (K05) kilitle.',
+    'İki arka masif ceviz sırt panelini (P01) ve üst arka kayıtları (K04) oturt; zımpara + doğal yağ sonrası bej keten minderleri yerleştir.'
+   ],
+   safety: '2,24 m açıklıkta orta arka destek ayağı (A02) ve 5 iç ızgara çıtası (K05) sarkmayı önlemek için zorunludur. Fotoğraftan alınan ölçüler eğitim amaçlı ön tasarımdır; minder boyutuna göre net iç açıklığı üretmeden önce doğrula.'
   }
  ];
 

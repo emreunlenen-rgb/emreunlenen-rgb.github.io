@@ -221,7 +221,7 @@ window.TALAS.pdf.ayristirici = (function(){
     // Parca tespiti — ortak kodlama (P01, P02...) ile 6 haneli donanim referans kodlari (100123) ayri islenir.
     // Ayni parca sonraki sayfalarda tekrar gorununce YENI STOK SAYILMAZ, kanit eklenir!
     const panelCode = tok.partCodes.find(c => /^([PAK]\d{2}|[A-ZÇĞİÖŞÜ]{2,4}-\d{2,4})$/.test(c)) || null;
-    const hwCodeFromTok = tok.partCodes.find(c => /^\d{6}$/.test(c)) || null;
+    const hwCodeFromTok = tok.partCodes.find(c => /^([DG]\d{2}|\d{5,6})$/.test(c)) || null;
     const cnt = tok.counts.length ? tok.counts[0].value : null;
 
     if(panelCode || (/(?:yan\s*panel|raf\s*tablası)/i.test(low))){
@@ -255,7 +255,7 @@ window.TALAS.pdf.ayristirici = (function(){
     // Donanim tespiti (kavela, vida, duvar sabitleme braketi) — yalnizca donanim kodu veya belirgin baglanti ozelligi ile
     if(/(?:kavela|vida|braket|sabitleme)/i.test(low) && (tok.fastenerSpecs.length || hwCodeFromTok || (!panelCode && cnt))){
      const kind = /kavela/i.test(low) ? 'Kavela' : (/vida/i.test(low) ? 'Vida' : 'Duvar sabitleme braketi');
-     const hwCode = hwCodeFromTok || (kind === 'Kavela' ? '100123' : (kind === 'Vida' ? '100456' : '100789'));
+     const hwCode = hwCodeFromTok || (kind === 'Kavela' ? 'D01' : (kind === 'Vida' ? 'D02' : 'G01'));
      const spec = tok.fastenerSpecs[0] || null;
      // Ayni satirda hem panel hem donanim adedi varsa donanim adedini son adet tokeninden al
      const hwCnt = tok.counts.length > 1 ? tok.counts[tok.counts.length - 1].value : (!panelCode ? cnt : null);
