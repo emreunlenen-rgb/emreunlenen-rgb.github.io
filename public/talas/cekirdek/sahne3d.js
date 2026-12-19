@@ -3,6 +3,140 @@ window.TALAS = window.TALAS || {};
 window.TALAS.sahne3d = (function(){
  const T = window.THREE;
 
+ // Modül düzeyinde önbellekli fotorealistik PBR ahşap doku üreticisi (map + bumpMap + roughnessMap)
+ const PBR_WOOD_CACHE = {};
+
+ function hash2(ix, iy, seed){
+  let n = Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(seed, 1442695041);
+  n = (n ^ (n >>> 13)) * 1274126177;
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+ }
+ function smoothNoise(x, y, seed){
+  const ix = Math.floor(x), iy = Math.floor(y);
+  const fx = x - ix, fy = y - iy;
+  const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+  const a = hash2(ix, iy, seed), b = hash2(ix + 1, iy, seed);
+  const c = hash2(ix, iy + 1, seed), d = hash2(ix + 1, iy + 1, seed);
+  return (a + (b - a) * ux) + ((c + (d - c) * ux) - (a + (b - a) * ux)) * uy;
+ }
+ function fbm(x, y, seed){
+  return smoothNoise(x, y, seed) * 0.56 + smoothNoise(x * 2.1, y * 2.1, seed + 17) * 0.28 + smoothNoise(x * 4.3, y * 4.3, seed + 31) * 0.16;
+ }
+
+ function buildRealisticWoodTextures(key, cfg, aniso){
+  if(PBR_WOOD_CACHE[key]) return PBR_WOOD_CACHE[key];
+  const W = 512, H = 256;
+  const cCol = document.createElement('canvas'); cCol.width = W; cCol.height = H;
+  const cBmp = document.createElement('canvas'); cBmp.width = W; cBmp.height = H;
+  const cRgh = document.createElement('canvas'); cRgh.width = W; cRgh.height = H;
+  const gCol = cCol.getContext('2d'), gBmp = cBmp.getContext('2d'), gRgh = cRgh.getContext('2d');
+  const iCol = gCol.createImageData(W, H), iBmp = gBmp.createImageData(W, H), iRgh = gRgh.createImageData(W, H);
+  const dCol = iCol.data, dBmp = iBmp.data, dRgh = iRgh.data;
+
+  const [r1, g1, b1] = cfg.early;
+  const [r2, g2, b2] = cfg.late;
+  const [rp, gp, bp] = cfg.pore;
+  const seed = cfg.seed || 11;
+  const ringFreq = cfg.freq || 11;
+  const warpAmt = cfg.warp || 2.1;
+  const poreAmp = cfg.poreAmp || 0.22;
+  const kx = cfg.knotX || 0.68, ky = cfg.knotY || 0.38, kr = cfg.knotR || 0.085;
+
+  for(let y = 0; y < H; y++){
+   const v = y / H;
+   for(let x = 0; x < W; x++){
+    const u = x / W;
+    // Katedral yillik halka kivrimi + hafif budak sapmasi
+    const dx = (u - kx) * 1.4, dy = (v - ky);
+    const kDist = Math.hypot(dx, dy);
+    const knotPull = kDist < kr * 2.6 ? Math.exp(-(kDist * kDist) / (kr * kr * 1.1)) * 1.55 : 0;
+    const knotCore = kDist < kr * 0.72 ? (1 - kDist / (kr * 0.72)) : 0;
+
+    const w1 = fbm(u * 2.2, v * 5.2, seed);
+    const fine = smoothNoise(u * 26, v * 130, seed + 53);
+    const poreN = smoothNoise(u * 18, v * 210, seed + 89);
+    const pore = poreN > (1 - poreAmp) ? (poreN - (1 - poreAmp)) / poreAmp : 0;
+    const ray = cfg.rays ? (smoothNoise(u * 48, v * 14, seed + 121) > 0.76 ? 0.14 : 0) : 0;
+
+    // Gercek ahsap halka profili (yumusak acik erken odun -> keskin koyu gec odun)
+    const phase = (v * ringFreq + w1 * warpAmt + knotPull + Math.sin(u * Math.PI * 2) * 0.35);
+    const frac = phase - Math.floor(phase);
+    const ring = Math.pow(Math.sin(frac * Math.PI), 2.1);
+    const toneVar = (fbm(u * 1.4, v * 1.6, seed + 7) - 0.5) * 20;
+
+    const mix = Math.min(1, ring * 0.85 + knotCore * 0.88 + fine * 0.14);
+    let r = r1 + (r2 - r1) * mix + toneVar + ray * 26;
+    let g = g1 + (g2 - g1) * mix + toneVar * 0.85 + ray * 20;
+    let b = b1 + (b2 - b1) * mix + toneVar * 0.65 + ray * 12;
+
+    if(pore > 0){
+     const pm = pore * 0.65;
+     r = r * (1 - pm) + rp * pm;
+     g = g * (1 - pm) + gp * pm;
+     b = b * (1 - pm) + bp * pm;
+    }
+
+    const idx = (y * W + x) * 4;
+    dCol[idx] = Math.max(0, Math.min(255, r));
+    dCol[idx + 1] = Math.max(0, Math.min(255, g));
+    dCol[idx + 2] = Math.max(0, Math.min(255, b));
+    dCol[idx + 3] = 255;
+
+    // Mikro kabartma (bumpMap): gec odun hafif yuksek, acik gozenekler cukur
+    const hVal = Math.max(0, Math.min(255, Math.round(135 + ring * 44 + (fine - 0.5) * 30 - pore * 95 - knotCore * 30)));
+    dBmp[idx] = dBmp[idx + 1] = dBmp[idx + 2] = hVal; dBmp[idx + 3] = 255;
+
+    // Saten yagli cila puruzlulugu (roughnessMap): gec odun daha ipeksi, gozenekler daha mat
+    const rghVal = Math.max(55, Math.min(240, Math.round((cfg.baseRough || 150) - ring * 34 + pore * 62 + (fine - 0.5) * 18)));
+    dRgh[idx] = dRgh[idx + 1] = dRgh[idx + 2] = rghVal; dRgh[idx + 3] = 255;
+   }
+  }
+  gCol.putImageData(iCol, 0, 0);
+  gBmp.putImageData(iBmp, 0, 0);
+  gRgh.putImageData(iRgh, 0, 0);
+
+  const map = new T.CanvasTexture(cCol); map.colorSpace = T.SRGBColorSpace; map.wrapS = map.wrapT = T.RepeatWrapping; map.anisotropy = aniso;
+  const bumpMap = new T.CanvasTexture(cBmp); bumpMap.wrapS = bumpMap.wrapT = T.RepeatWrapping; bumpMap.anisotropy = aniso;
+  const roughnessMap = new T.CanvasTexture(cRgh); roughnessMap.wrapS = roughnessMap.wrapT = T.RepeatWrapping; roughnessMap.anisotropy = aniso;
+  const pack = { map, bumpMap, roughnessMap };
+  PBR_WOOD_CACHE[key] = pack;
+  return pack;
+ }
+
+ function buildRealisticEndGrain(key, early, late, aniso){
+  if(PBR_WOOD_CACHE[key]) return PBR_WOOD_CACHE[key];
+  const S = 256;
+  const cCol = document.createElement('canvas'); cCol.width = S; cCol.height = S;
+  const cBmp = document.createElement('canvas'); cBmp.width = S; cBmp.height = S;
+  const gCol = cCol.getContext('2d'), gBmp = cBmp.getContext('2d');
+  const iCol = gCol.createImageData(S, S), iBmp = gBmp.createImageData(S, S);
+  const dCol = iCol.data, dBmp = iBmp.data;
+  for(let y = 0; y < S; y++){
+   for(let x = 0; x < S; x++){
+    const dx = (x - S * 0.5) / S, dy = (y - S * 1.05) / S;
+    const rad = Math.hypot(dx, dy) * 26 + fbm(x / 40, y / 40, 77) * 1.4;
+    const f = rad - Math.floor(rad);
+    const ring = Math.pow(Math.sin(f * Math.PI), 2.4);
+    const ang = Math.atan2(dy, dx);
+    const ray = Math.pow(0.5 + 0.5 * Math.sin(ang * 44), 6) * 0.22;
+    const mix = Math.min(1, ring * 0.85 + ray);
+    const idx = (y * S + x) * 4;
+    dCol[idx] = Math.max(0, Math.min(255, early[0] + (late[0] - early[0]) * mix));
+    dCol[idx + 1] = Math.max(0, Math.min(255, early[1] + (late[1] - early[1]) * mix));
+    dCol[idx + 2] = Math.max(0, Math.min(255, early[2] + (late[2] - early[2]) * mix));
+    dCol[idx + 3] = 255;
+    const bv = Math.max(0, Math.min(255, Math.round(128 + ring * 45 - ray * 40)));
+    dBmp[idx] = dBmp[idx + 1] = dBmp[idx + 2] = bv; dBmp[idx + 3] = 255;
+   }
+  }
+  gCol.putImageData(iCol, 0, 0); gBmp.putImageData(iBmp, 0, 0);
+  const map = new T.CanvasTexture(cCol); map.colorSpace = T.SRGBColorSpace; map.anisotropy = aniso;
+  const bumpMap = new T.CanvasTexture(cBmp); bumpMap.anisotropy = aniso;
+  const pack = { map, bumpMap };
+  PBR_WOOD_CACHE[key] = pack;
+  return pack;
+ }
+
  function create(container){
   const api = {
    ready: false,
@@ -184,90 +318,74 @@ window.TALAS.sahne3d = (function(){
   }
 
   const scene = new T.Scene();
-  scene.background = new T.Color(0x212a2f);
+  scene.background = new T.Color(0x1f272c);
   const cam = new T.PerspectiveCamera(44, 1, 0.5, 4500);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
+  if(T.ACESFilmicToneMapping) renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+  if(T.SRGBColorSpace) renderer.outputColorSpace = T.SRGBColorSpace;
+  const maxAniso = Math.min(8, renderer.capabilities ? renderer.capabilities.getMaxAnisotropy() : 4);
   const canvas = renderer.domElement;
   canvas.className = 'stage-canvas';
   container.prepend(canvas);
 
-  function makeGrain(color, streakDark, streakLight){
-   const a = document.createElement('canvas');
-   a.width = 512; a.height = 256;
-   const g = a.getContext('2d');
-   g.fillStyle = color;
-   g.fillRect(0, 0, 512, 256);
-   let seed = 1337;
-   const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-   for(let i = 0; i < 900; i++){
-    const y = rnd() * 256;
-    g.strokeStyle = i % 2 ? (streakDark || '#401d0b28') : (streakLight || '#fff6d61e');
-    g.lineWidth = 0.6 + rnd() * 1.8;
-    g.beginPath();
-    g.moveTo(0, y);
-    g.bezierCurveTo(170, y + Math.sin(y / 11) * 10, 320, y - 8, 512, y + 3);
-    g.stroke();
-   }
-   const tex = new T.CanvasTexture(a);
-   tex.colorSpace = T.SRGBColorSpace;
-   return new T.MeshStandardMaterial({ map: tex, roughness: 0.72, metalness: 0.03 });
+  function makeWoodMat(key, cfg){
+   const tex = buildRealisticWoodTextures(key, cfg, maxAniso);
+   return new T.MeshStandardMaterial({
+    map: tex.map,
+    bumpMap: tex.bumpMap,
+    bumpScale: cfg.bumpScale || 0.24,
+    roughnessMap: tex.roughnessMap,
+    roughness: 0.82,
+    metalness: 0.02
+   });
   }
 
-  // Yuksek kontrastli mat kesim mati dokusu (soguk antrasit/arduvaz + ince mm izgarasi — ahsap parcalar net secilir!)
+  function makeEndGrainMat(key, early, late){
+   const tex = buildRealisticEndGrain(key, early, late, maxAniso);
+   return new T.MeshStandardMaterial({
+    map: tex.map,
+    bumpMap: tex.bumpMap,
+    bumpScale: 0.32,
+    roughness: 0.86,
+    metalness: 0.01
+   });
+  }
+
+  // Yuksek kontrastli mat kesim mati dokusu (soguk antrasit/arduvaz + ince mm izgarasi — gercek ahsap parcalar one cikar!)
   function makeCuttingMat(){
    const a = document.createElement('canvas');
    a.width = 1024; a.height = 512;
    const g = a.getContext('2d');
    g.fillStyle = '#243137';
    g.fillRect(0, 0, 1024, 512);
-   // Ince 1 cm izgara
    g.strokeStyle = 'rgba(130, 175, 180, 0.14)';
    g.lineWidth = 1;
    for(let x = 0; x <= 1024; x += 16){ g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 512); g.stroke(); }
    for(let y = 0; y <= 512; y += 16){ g.beginPath(); g.moveTo(0, y); g.lineTo(1024, y); g.stroke(); }
-   // Kalin 5 cm ana izgara
    g.strokeStyle = 'rgba(155, 205, 205, 0.28)';
    g.lineWidth = 1.5;
    for(let x = 0; x <= 1024; x += 80){ g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 512); g.stroke(); }
    for(let y = 0; y <= 512; y += 80){ g.beginPath(); g.moveTo(0, y); g.lineTo(1024, y); g.stroke(); }
-   // Dis cerceve cizgisi
    g.strokeStyle = 'rgba(200, 225, 225, 0.42)';
    g.lineWidth = 3;
    g.strokeRect(10, 10, 1004, 492);
    const tex = new T.CanvasTexture(a);
    tex.colorSpace = T.SRGBColorSpace;
+   tex.anisotropy = maxAniso;
    return new T.MeshStandardMaterial({ map: tex, roughness: 0.92, metalness: 0.04 });
   }
 
-  // Kesilen uc damari (End-Grain) prosedurel dokusu — kesim yuzeylerini ve kavela uclarini belirginlestirir
-  function makeEndGrain(baseCol){
-   const a = document.createElement('canvas');
-   a.width = 256; a.height = 256;
-   const g = a.getContext('2d');
-   g.fillStyle = baseCol || '#a8703b';
-   g.fillRect(0, 0, 256, 256);
-   g.strokeStyle = 'rgba(42, 18, 6, 0.34)';
-   for(let r = 14; r < 240; r += 16){
-    g.lineWidth = 2.2;
-    g.beginPath();
-    g.arc(128, 250, r, Math.PI, Math.PI * 2);
-    g.stroke();
-   }
-   const tex = new T.CanvasTexture(a);
-   tex.colorSpace = T.SRGBColorSpace;
-   return new T.MeshStandardMaterial({ map: tex, roughness: 0.85, metalness: 0.02 });
-  }
-
   const mats = {
-   pine: makeGrain('#f0c684'),
-   oak: makeGrain('#d99b52'),
-   dark: makeGrain('#875034'),
-   birch: makeGrain('#f5dfb4'),
-   endGrain: makeEndGrain('#b07842'),
-   endGrainDark: makeEndGrain('#5d3420'),
-   edgeLine: new T.LineBasicMaterial({ color: 0x162127, transparent: true, opacity: 0.44 }),
+   pine: makeWoodMat('pine_pbr', { early: [232, 194, 134], late: [178, 126, 66], pore: [125, 82, 38], freq: 9, warp: 2.3, poreAmp: 0.14, bumpScale: 0.22, baseRough: 162, seed: 13, knotX: 0.72, knotY: 0.36, knotR: 0.095 }),
+   oak: makeWoodMat('oak_pbr', { early: [198, 146, 86], late: [132, 86, 42], pore: [74, 44, 18], freq: 12, warp: 2.0, poreAmp: 0.26, rays: true, bumpScale: 0.30, baseRough: 152, seed: 29, knotX: 0.28, knotY: 0.62, knotR: 0.07 }),
+   dark: makeWoodMat('walnut_pbr', { early: [122, 78, 50], late: [66, 38, 22], pore: [34, 18, 10], freq: 11, warp: 2.4, poreAmp: 0.24, bumpScale: 0.28, baseRough: 136, seed: 47, knotX: 0.64, knotY: 0.44, knotR: 0.075 }),
+   birch: makeWoodMat('birch_pbr', { early: [236, 212, 174], late: [196, 160, 114], pore: [148, 114, 76], freq: 13, warp: 1.6, poreAmp: 0.12, rays: true, bumpScale: 0.18, baseRough: 142, seed: 61, knotX: 0.82, knotY: 0.24, knotR: 0.05 }),
+   endGrain: makeEndGrainMat('eg_light', [186, 136, 78], [118, 72, 34]),
+   endGrainDark: makeEndGrainMat('eg_dark', [102, 62, 38], [52, 28, 15]),
+   edgeLine: new T.LineBasicMaterial({ color: 0x26180d, transparent: true, opacity: 0.16 }),
    floor: new T.MeshStandardMaterial({ color: 0x2c363b, roughness: 0.92, metalness: 0.05 }),
    bench: makeCuttingMat(),
    benchFrame: new T.MeshStandardMaterial({ color: 0x1b2428, roughness: 0.65, metalness: 0.35 }),
@@ -371,15 +489,18 @@ window.TALAS.sahne3d = (function(){
    return ln;
   }
 
-  // Isiklar
-  scene.add(new T.HemisphereLight(0xfff8e6, 0xffd1a2, 1.45));
-  const sun = new T.DirectionalLight(0xffedc8, 2.2);
-  sun.position.set(-260, 410, 210);
+  // Gercekci studyo aydinlatmasi (sicak ana gun isigi + soguk yan dolgu isigi — ahsap gozeneklerini vurgular)
+  scene.add(new T.HemisphereLight(0xfff9ee, 0x3b484f, 1.12));
+  const sun = new T.DirectionalLight(0xfff1d6, 2.25);
+  sun.position.set(-240, 410, 230);
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, { left: -460, right: 460, top: 460, bottom: -460, far: 1200 });
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.bias = -0.0003;
   scene.add(sun);
+  const rimLight = new T.DirectionalLight(0xd9ecff, 0.62);
+  rimLight.position.set(280, 240, -190);
+  scene.add(rimLight);
 
   // Atolye odasi (soguk mat zemin & arka plan — sicak ahsap parcalar goz yormadan one cikar)
   // Akilli duvar gizleme: kamera hangi tarafa donerse o duvar otomatik gizlenir, gorusu kesmez!

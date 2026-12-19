@@ -12,7 +12,7 @@ window.TALAS.uygulama = (function(){
  let warnEl = null;
 
  let currentScreen = 'home'; // home | series | manual | workshop | result | library | hub
- let activeHubTab = 'egitim'; // egitim | aletler | ekipman | pdf
+ let activeHubTab = 'maliyet'; // maliyet | egitim | aletler | ekipman | pdf
  let track = null;
  let index = 0;
  let task = null;
@@ -105,7 +105,8 @@ window.TALAS.uygulama = (function(){
   document.body.classList.remove('is-workshop');
 
   const tabs = [
-   ['egitim', '⚡ Alet Eğitimi & Puanım'],
+   ['maliyet', '💰 m³ Fiyat & Maliyet'],
+   ['egitim', '⚡ Alet Eğitimi'],
    ['aletler', '🧰 Aletler & Güvenlik'],
    ['ekipman', '⚙ Ekipmanım'],
    ['pdf', '📄 PDF’ten Model Üret']
@@ -129,7 +130,10 @@ window.TALAS.uygulama = (function(){
   });
 
   const bodyEl = document.getElementById('hub-body');
-  if(activeHubTab === 'egitim' && window.TALAS.egitimSeti){
+  if(activeHubTab === 'maliyet' && window.TALAS.maliyet){
+   bodyEl.innerHTML = window.TALAS.maliyet.renderHubPanel();
+   window.TALAS.maliyet.bindHubPanel(bodyEl);
+  }else if(activeHubTab === 'egitim' && window.TALAS.egitimSeti){
    bodyEl.innerHTML = window.TALAS.egitimSeti.renderPage();
    window.TALAS.egitimSeti.bind(bodyEl, () => openHub('egitim'));
   }else if(activeHubTab === 'aletler' && window.TALAS.araclar){
@@ -139,15 +143,7 @@ window.TALAS.uygulama = (function(){
     '<div class="tool-grid">' + arac.getAll().map(t => arac.renderToolCard(t, false)).join('') + '</div>';
    arac.bindEffects(bodyEl);
   }else if(activeHubTab === 'ekipman' && window.TALAS.ekipman){
-   const badges = kayit.getBadges ? kayit.getBadges() : [];
-   bodyEl.innerHTML =
-    window.TALAS.ekipman.renderInlinePanel() +
-    '<section class="badge-strip" style="margin-top:16px">' +
-     '<div class="line" style="justify-content:space-between"><strong>Ustalık Rozetleri</strong><small>'+badges.filter(b=>b.unlocked).length+' / '+badges.length+'</small></div>' +
-     '<div class="badges-row">' +
-      badges.map(b => '<span class="badge-pill'+(b.unlocked ? ' is-earned' : (b.started ? ' is-prog' : ''))+'">'+b.icon+' '+b.title+' <b>'+b.cur+'/5</b></span>').join('') +
-     '</div>' +
-    '</section>';
+   bodyEl.innerHTML = window.TALAS.ekipman.renderInlinePanel();
    window.TALAS.ekipman.bindInlinePanel(bodyEl, () => openHub('ekipman'));
   }else if(activeHubTab === 'pdf' && window.TALAS.pdf && window.TALAS.pdf.studyo){
    window.TALAS.pdf.studyo.mount(bodyEl, sheetEl);
@@ -163,10 +159,11 @@ window.TALAS.uygulama = (function(){
   currentScreen = 'home';
   track = null;
   setNavActive('home');
-  const stats = kayit.getStats ? kayit.getStats() : { hatasiz: 0 };
+  const m = window.TALAS.maliyet;
+  const pricePill = m ? ('Çam ' + m.fmtTL(m.getWoodPrice('pine')) + '/m³ · Meşe ' + m.fmtTL(m.getWoodPrice('oak')) + '/m³') : '';
   setPage(
-   '<div class="hero-bar"><small>USTALIK DEFTERİ · 3D TAMAMLANAN '+totalProof()+' / 25 · TÜM KADEMELER AÇIK</small>' +
-   '<small class="eco-pill">Hatasız: '+stats.hatasiz+'</small></div>' +
+   '<div class="hero-bar"><small>TALAŞ · MİMARİ AHŞAP PLANLAMA &amp; 3D ATÖLYE · 25 UYGULAMA AÇIK</small>' +
+   (pricePill ? '<button type="button" class="eco-pill" style="border:none" onclick="TALAS.uygulama.openHub(\'maliyet\')">💰 '+pricePill+' ✎</button>' : '') + '</div>' +
    '<h1>Üretmek istediğin modeli seç.</h1>' +
    '<section class="grid">' +
    tracks.map((t, i) => {
@@ -175,7 +172,7 @@ window.TALAS.uygulama = (function(){
      cizim.icon(t) +
      '<h2>'+t.name+'</h2>' +
      '<span class="skill">'+t.skill+'</span>' +
-     '<div class="card-stats"><b>'+k+' / 5 tamamlandı</b><small>5 kademe açık</small></div>' +
+     '<div class="card-stats"><b>5 boyut / varyant açık</b><small>'+k+'/5 çalışıldı</small></div>' +
      '<div class="bar"><div style="width:'+(20 * k)+'%"></div></div>' +
     '</button>';
    }).join('') +
@@ -251,6 +248,7 @@ window.TALAS.uygulama = (function(){
      task[2].map(([lbl, val]) => '<div class="spec-pill"><small>'+lbl+'</small><strong>'+val+'</strong></div>').join('') +
     '</div>' +
     (window.TALAS.ekipman ? window.TALAS.ekipman.renderBomAndEquipBlock(track.id, track.rows[j]) : '') +
+    (window.TALAS.maliyet ? window.TALAS.maliyet.renderCostCard(window.TALAS.maliyet.partsForTrack(track.id, track.rows[j]), { woodMat: 'pine', hardwareItems: 2, dark: false, uid: 'manual-cost' }) : '') +
     '<div class="tier-note"><strong>'+tier.name+':</strong> '+tier.proof+'</div>' +
     '<p class="safety-note">⚠ Gözlük, kulaklık, toz emişi ve sabitleme her kademede zorunludur.</p>' +
     '<div class="line">' +
@@ -261,6 +259,9 @@ window.TALAS.uygulama = (function(){
    false
   );
   if(window.TALAS.ekipman) window.TALAS.ekipman.bindBlock(appEl, () => manual(index));
+  if(window.TALAS.maliyet){
+   window.TALAS.maliyet.bindCostCard(appEl, window.TALAS.maliyet.partsForTrack(track.id, track.rows[j]), { woodMat: 'pine', hardwareItems: 2, uid: 'manual-cost' });
+  }
  }
 
  function plan(){

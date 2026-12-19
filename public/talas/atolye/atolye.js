@@ -1,30 +1,41 @@
-const money = n => n.toLocaleString('tr-TR') + ' ₺';
-const ECO_KEY = 'talas.ekonomi.1';
-let num = 0, cash = 10000, cost = 0, phase = 0, cut = 0, hole = 0, job, items, pins = [], attempts = 0;
+const money = n => Math.round(n || 0).toLocaleString('tr-TR') + ' ₺';
+let num = 0, phase = 0, cut = 0, hole = 0, job, items, pins = [], attempts = 0;
+let activeWoodId = 'pine';
 let lastBuiltKey = '';
 let drillMarker = null;
 
-try{
- const savedEco = JSON.parse(localStorage.getItem(ECO_KEY) || 'null');
- if(savedEco && Number.isFinite(savedEco.kasa)) cash = savedEco.kasa;
- if(savedEco && Number.isInteger(savedEco.siparisNo)) num = savedEco.siparisNo;
-}catch(_){}
-
-function syncEco(doneOrder){
- try{
-  const prev = JSON.parse(localStorage.getItem(ECO_KEY) || '{}');
-  localStorage.setItem(ECO_KEY, JSON.stringify({
-   kasa: Math.round(cash),
-   siparisNo: doneOrder ? num + 1 : num,
-   toplamGelir: (prev.toplamGelir || 0) + (doneOrder ? job[4] : 0),
-   toplamGider: (prev.toplamGider || 0) + (doneOrder ? cost : 0),
-   tamamlanan: (prev.tamamlanan || 0) + (doneOrder ? 1 : 0)
-  }));
- }catch(_){}
+function currentPartsForCost(){
+ return (items || []).map(([n, l, b, t]) => ({ kod: n.split(' ')[0], ad: n, adet: 1, boy: l, en: b, kalinlik: t }));
+}
+function getCostReport(){
+ if(!window.TALAS || !window.TALAS.maliyet) return null;
+ return window.TALAS.maliyet.calculate(currentPartsForCost(), { woodMat: activeWoodId, hardwareItems: 3 });
+}
+function renderCostSidebar(){
+ const host = $('cost-panel');
+ if(!host || !window.TALAS || !window.TALAS.maliyet) return;
+ const parts = currentPartsForCost();
+ const rep = getCostReport();
+ $('cash').textContent = rep ? ('Maliyet · ' + money(rep.totalCost) + ' (' + window.TALAS.maliyet.fmtM3(rep.grossM3) + ')') : '';
+ host.innerHTML = window.TALAS.maliyet.renderCostCard(parts, { woodMat: activeWoodId, hardwareItems: 3, dark: true, uid: 'atolye-cost' });
+ window.TALAS.maliyet.bindCostCard(host, parts, { woodMat: activeWoodId, hardwareItems: 3, uid: 'atolye-cost' }, woodId => {
+  activeWoodId = woodId;
+  const r2 = getCostReport();
+  if(r2) $('cash').textContent = 'Maliyet · ' + money(r2.totalCost) + ' (' + window.TALAS.maliyet.fmtM3(r2.grossM3) + ')';
+  // 3D parcalarin fotorealistik ahsap dokusunu canli guncelle
+  const mat = woodMats[activeWoodId] || pine;
+  stock.material = mat;
+  window.TALAS_PHYS.getBodies().forEach(b => { if(b.mesh) b.mesh.material = mat; });
+  render();
+ });
+ host.addEventListener('input', () => {
+  const r2 = getCostReport();
+  if(r2) $('cash').textContent = 'Maliyet · ' + money(r2.totalCost) + ' (' + window.TALAS.maliyet.fmtM3(r2.grossM3) + ')';
+ });
 }
 
-const stages = ['Hazırlık', 'Kesim', 'Delik şablonu', 'Kuru prova', 'Gönye', 'Yapıştırma', 'Tabla bağlantısı', 'Teslimat', 'Tamamlandı'];
-const labels = ['Tezgâhı hazırla', 'Kesimi uygula', 'Deliği aç', 'Geçmeyi denetle', 'Gönye kontrolü yap', 'Çerçeveyi birleştir', 'Tablayı bağla', 'Siparişi teslim et', 'Sonraki sipariş'];
+const stages = ['Hazırlık', 'Kesim', 'Delik şablonu', 'Kuru prova', 'Gönye', 'Yapıştırma', 'Tabla bağlantısı', 'Kontrol', 'Tamamlandı'];
+const labels = ['Tezgâhı hazırla', 'Kesimi uygula', 'Deliği aç', 'Geçmeyi denetle', 'Gönye kontrolü yap', 'Çerçeveyi birleştir', 'Tablayı bağla', 'Projeyi tamamla', 'Sonraki masa modeli'];
 const joints = ['Ön sol', 'Ön sağ', 'Arka sol', 'Arka sağ', 'Sol ön', 'Sol arka', 'Sağ ön', 'Sağ arka'];
 
 const field = (id, text, value) => '<label>' + text + '<input type="number" step="any" id="' + id + '" value="' + value + '"></label>';
@@ -37,25 +48,28 @@ function diagonal(){ return Math.hypot(job[1] * 10 - 100, job[2] * 10 - 100); }
 
 function setup(){
  job = jobs[num % jobs.length];
- const [name, w, d, h] = job;
+ const [name, w, d, h, woodId] = job;
+ activeWoodId = woodId || 'pine';
  items = [['P01 · Tabla', w * 10, d * 10, 40]];
  for(let i = 0; i < 4; i++) items.push(['A0' + (i + 1) + ' · Ayak ' + (i + 1), h * 10 - 40, 80, 80]);
  for(let i = 0; i < 4; i++) items.push(['K0' + (i + 1) + ' · ' + ['Ön', 'Arka', 'Sol', 'Sağ'][i] + ' kayıt', (i < 2 ? w : d) * 10 - 260, 90, 18]);
- phase = cut = hole = cost = attempts = 0;
+ phase = cut = hole = attempts = 0;
  pins = [];
  lastBuiltKey = '';
+ const rep = getCostReport();
  $('title').textContent = name;
- $('info').textContent = [w * 10, d * 10, h * 10].join(' × ') + ' mm  ·  ' + money(job[4]);
- $('order').textContent = 'SİPARİŞ ' + (num + 1) + '  /  ÖLÇÜLER mm';
+ $('info').textContent = [w * 10, d * 10, h * 10].join(' × ') + ' mm' + (rep ? '  ·  ' + window.TALAS.maliyet.fmtM3(rep.grossM3) : '');
+ $('order').textContent = 'MODEL ' + (num + 1) + ' / 3  ·  ÖLÇÜLER mm';
  const rows = items.map(([n, l, b, t]) => '<tr><td>' + n + '</td><td>' + l + '</td><td>' + b + '</td><td>' + t + '</td></tr>').join('');
  $('sheet').innerHTML =
   '<h1>TALAŞ / ' + name + '</h1>' +
-  '<p>Eğitim föyü · Bütün ölçüler mm · Bitmiş ölçü ' + $('info').textContent + '</p>' +
+  '<p>Mimari kesim &amp; maliyet föyü · Bütün ölçüler mm · ' + $('info').textContent + (rep ? ' · Tahmini Toplam: ' + money(rep.totalCost) : '') + '</p>' +
   '<table><tr><th>Parça</th><th>Boy</th><th>En</th><th>Kalınlık</th></tr>' + rows + '</table>' +
   '<h3>Referanslar ve kesim</h3><p>Net ölçüler. Her kesimde 3 mm testere izini sağdaki firede bırak. Tabla taşması her kenarda 50 mm. Ayak boyu toplam yükseklik − 40 mm. Kayıt boyu ilgili tabla ölçüsü − 2 × (50 + 80) mm.</p>' +
   '<h3>Ayak ve kayıt bağlantısı</h3><p>Yivli Ø8 × 40 kavela. 8 birleşim, 16 kavela, 32 kör delik. Üstten merkezler 20 ve 70 mm. Kayıtta yandan 9 mm, derinlik 22 mm. Ayakta yandan 40 mm, derinlik 20 mm.</p>' +
   '<h3>Kontroller</h3><p>Dıştan dışa çapraz hedefi ' + diagonal().toFixed(1) + ' mm. Masif tablada harekete izin veren sekiz biçimli bağlantı kullan.</p>' +
-  '<p>Eğitim örneğidir. Gerçek imalattan önce planı deneyimli bir marangozla doğrula.</p>';
+  '<p>Eğitim ve ön maliyet planıdır. Gerçek imalattan önce planı deneyimli bir marangozla doğrula.</p>';
+ renderCostSidebar();
  show();
 }
 
@@ -68,7 +82,8 @@ function updateSnapBadge(){
 }
 
 function buildBodies(forceScatter){
- const [name, w, d, h, price, wood] = job;
+ const [name, w, d, h] = job;
+ const wood = woodMats[activeWoodId] || pine;
  const P = window.TALAS_PHYS;
  P.clear();
  model.traverse(o => { if(o.geometry) o.geometry.dispose(); });
@@ -248,11 +263,11 @@ window.TALAS_PHYS.setSnapChangeCb(() => {
 });
 
 function show(message = '', isOk = false){
- $('cash').textContent = 'Kasa  ' + money(cash);
+ const rep = getCostReport();
+ $('cash').textContent = rep ? ('Maliyet · ' + money(rep.totalCost) + ' (' + window.TALAS.maliyet.fmtM3(rep.grossM3) + ')') : '';
  $('step').textContent = stages[phase].toLocaleUpperCase('tr');
  $('count').textContent = phase === 1 ? cut + ' / 9' : phase === 2 ? hole + ' / 32' : phase + ' / 8';
  $('parts').innerHTML = stages.slice(0, 8).map((_, i) => '<i class="' + (phase > i ? 'done' : '') + '"></i>').join('');
- $('ledger').textContent = 'Gider ' + money(cost) + '  ·  ' + (phase === 8 ? 'Kâr ' + money(job[4] - cost) : 'Satış ' + money(job[4]));
  $('action').textContent = labels[phase];
  $('msg').textContent = message;
  $('msg').className = isOk ? 'is-ok' : '';
@@ -355,8 +370,7 @@ $('action').onclick = () => {
   if(!ok('secure') || val('square') !== 1) return fail('Dik bir uç için parçayı destekle ve 90° ayarla.');
   if(!Number.isFinite(p + side)) return fail('Ölçü ve testere izinin tarafını seç.');
   if(p !== len || side !== 2) return fail('Kesim durduruldu. Net ölçüyü (' + len + ' mm) işaretle; testere izi sağdaki firede kalmalı.');
-  const fee = [200, 350, 240][num % 3] * (cut === 0 ? 3 : cut <= 4 ? 0.8 : 0.2);
-  cash -= fee; cost += fee; cut++;
+  cut++;
   if(cut === 9) phase++;
   msg = '✓ Net boy doğrulandı. Kesim tamamlandı.';
  }else if(phase === 2){
@@ -384,7 +398,7 @@ $('action').onclick = () => {
   if(val('fix') !== 1 || !ok('hardware')) return fail('Harekete izin veren sekiz biçimli tabla bağlantısını seç ve onayla.');
   phase++;
  }else if(phase === 7){
-  cash += job[4]; phase++; syncEco(true); msg = '✓ Teslimat tamamlandı.';
+  phase++; msg = '✓ Masa modeli ve maliyet özeti doğrulandı.';
  }else{
   num++; return setup();
  }

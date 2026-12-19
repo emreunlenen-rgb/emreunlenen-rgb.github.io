@@ -382,8 +382,10 @@ window.TALAS.kutuphaneUI = (function(){
  }
 
  function renderPrintableManual(item){
+  const cost = window.TALAS.maliyet ? window.TALAS.maliyet.calculate(item.parts, { woodMat: item.woodMat, hardware: item.hardware }) : null;
   return '<h1>TALAŞ Özgün Mimari Plan · ' + esc(item.code) + ' ' + esc(item.name) + '</h1>' +
-   '<p><strong>Ölçüler:</strong> ' + item.dims.w + ' × ' + item.dims.d + ' × ' + item.dims.h + ' mm · <strong>Ahşap:</strong> ' + esc(item.wood) + ' · <strong>Kritik Açılar:</strong> ' + esc(item.keyAngle) + '</p>' +
+   '<p><strong>Ölçüler:</strong> ' + item.dims.w + ' × ' + item.dims.d + ' × ' + item.dims.h + ' mm · <strong>Ahşap:</strong> ' + esc(cost ? cost.woodName : item.wood) + ' · <strong>Kritik Açılar:</strong> ' + esc(item.keyAngle) + '</p>' +
+   (cost ? '<p><strong>Hacim &amp; Maliyet:</strong> Net ' + window.TALAS.maliyet.fmtM3(cost.netM3) + ' · %' + cost.wastePct + ' fireli ' + window.TALAS.maliyet.fmtM3(cost.grossM3) + ' · Birim ' + window.TALAS.maliyet.fmtTL(cost.unitPrice) + '/m³ · <strong>Tahmini Toplam: ' + window.TALAS.maliyet.fmtTL(cost.totalCost) + '</strong> (~' + cost.weightKg + ' kg)</p>' : '') +
    '<h3>Parça ve Verev Açı Kesim Çizelgesi</h3><table><tr><th>Kod</th><th>Parça</th><th>Adet</th><th>Boy×En×Kal (mm)</th><th>Sol Uç</th><th>Sağ Uç</th><th>Eğim / Bağlantı</th></tr>' +
    item.parts.map(p => '<tr><td>'+esc(p.kod)+'</td><td>'+esc(p.ad)+'</td><td>'+p.adet+'</td><td>'+p.boy+'×'+p.en+'×'+p.kalinlik+'</td><td>'+esc(p.aciSol)+'</td><td>'+esc(p.aciSag)+'</td><td>'+esc(p.egim+' · '+p.baglanti)+'</td></tr>').join('') +
    '</table><h3>Donanım</h3><ul>' + item.hardware.map(h => '<li>'+esc(h)+'</li>').join('') + '</ul>' +
@@ -420,6 +422,7 @@ window.TALAS.kutuphaneUI = (function(){
      '</div>' +
      '<aside class="ws-aside">' +
       '<div class="tier-banner"><b>' + esc(item.code) + ' · ' + esc(item.name) + '</b><span>' + esc(item.subtitle) + '</span></div>' +
+      (window.TALAS.maliyet ? window.TALAS.maliyet.renderCostCard(item.parts, { woodMat: item.woodMat, hardware: item.hardware, dark: true, uid: 'lib-cost' }) : '') +
       '<div class="panel-block">' +
        '<label>Patlatılmış 3D görünüm: <b>%' + Math.round(exploded * 100) + '</b><input type="range" id="lib-explode" min="0" max="1" step="0.05" value="' + exploded + '"></label>' +
        renderArchSvg(item) +
@@ -451,6 +454,13 @@ window.TALAS.kutuphaneUI = (function(){
   activeScene = window.TALAS.sahne3d.create(viewEl);
   activeScene.focus({ x: 0, y: item.category === 'masa' ? 112 : 110, z: 0, dist: item.category === 'masa' ? 235 : 175, angle: 0.56, elev: 0.36 });
   renderFurniture3D(item);
+
+  if(window.TALAS.maliyet){
+   window.TALAS.maliyet.bindCostCard(hostEl, item.parts, { woodMat: item.woodMat, hardware: item.hardware, uid: 'lib-cost' }, woodId => {
+    activeScene.setWoodOverride(woodId);
+    renderFurniture3D(item);
+   });
+  }
 
   document.getElementById('lib-back').addEventListener('click', () => { selectedId = null; render(); });
   document.getElementById('lib-print').addEventListener('click', () => {
