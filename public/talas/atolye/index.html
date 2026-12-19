@@ -94,6 +94,7 @@ td,th{padding:5px;border-bottom:1px solid #999;text-align:left}
   <button type="button" id="btn-walls" title="Kamera görüşünü kapatan duvarları otomatik gizle">🧱 Duvar: Oto</button>
   <button type="button" id="btn-reset-cam" title="Kamerayı sıfırla">↺ Kamera</button>
   <button type="button" id="btn-reset-parts" title="Parçaları tezgâha düzgünce diz">↺ Parçaları Diz</button>
+  <button type="button" id="btn-audio" title="Akustik atölye sesleri">🔊 Ses</button>
  </nav>
  <b id="cash"></b>
 </header>
@@ -140,6 +141,7 @@ td,th{padding:5px;border-bottom:1px solid #999;text-align:left}
  <article id="sheet"></article>
 </main>
 <script src="three.min.js"></script>
+<script src="../cekirdek/ses.js"></script>
 <script src="../cekirdek/maliyet.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -341,40 +343,9 @@ liftHandle.add(liftShaft, liftConeUp, liftConeDn, liftHitbox);
 liftHandle.visible = false;
 guideGroup.add(liftHandle);
 
-// Hafif prosedurel ahsap carpma sesi (harici dosya yok)
-let audioCtx = null;
+// Ultra-luks akustik ahsap ses motoru baglantisi (cekirdek/ses.js)
 function playWoodSound(kind, intensity = 0.6){
- try{
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if(!AC) return;
-  if(!audioCtx) audioCtx = new AC();
-  if(audioCtx.state === 'suspended') audioCtx.resume();
-  const now = audioCtx.currentTime;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  if(kind === 'snap'){
-   osc.type = 'triangle';
-   osc.frequency.setValueAtTime(520, now);
-   osc.frequency.exponentialRampToValueAtTime(840, now + 0.08);
-   gain.gain.setValueAtTime(0.11, now);
-   gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-  }else if(kind === 'pick'){
-   osc.type = 'sine';
-   osc.frequency.setValueAtTime(240, now);
-   osc.frequency.exponentialRampToValueAtTime(340, now + 0.05);
-   gain.gain.setValueAtTime(0.06, now);
-   gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-  }else{
-   // Ahsap carpma (thud)
-   osc.type = 'triangle';
-   osc.frequency.setValueAtTime(145 + intensity * 40, now);
-   osc.frequency.exponentialRampToValueAtTime(52, now + 0.09);
-   gain.gain.setValueAtTime(Math.min(0.18, 0.05 + intensity * 0.12), now);
-   gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-  }
-  osc.connect(gain); gain.connect(audioCtx.destination);
-  osc.start(now); osc.stop(now + 0.15);
- }catch(_){}
+ if(window.TALAS && window.TALAS.ses) window.TALAS.ses.play(kind, intensity);
 }
 
 // =========================================================================
@@ -794,6 +765,11 @@ $('btn-reset-cam').onclick = () => {
 $('btn-reset-parts').onclick = () => {
  if(typeof window.resetWorkshopParts === 'function') window.resetWorkshopParts();
 };
+if($('btn-audio') && window.TALAS && window.TALAS.ses){
+ const syncAudioBtn = () => { $('btn-audio').textContent = window.TALAS.ses.isEnabled() ? '🔊 Ses' : '🔇 Sessiz'; };
+ syncAudioBtn();
+ $('btn-audio').onclick = () => { window.TALAS.ses.toggle(); syncAudioBtn(); };
+}
 
 $('mode-move').onclick = () => window.TALAS_PHYS.setDragMode('move');
 $('mode-lift').onclick = () => window.TALAS_PHYS.setDragMode('lift');
