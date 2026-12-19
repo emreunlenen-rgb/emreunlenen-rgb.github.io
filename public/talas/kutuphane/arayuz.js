@@ -117,14 +117,239 @@ window.TALAS.kutuphaneUI = (function(){
   ];
  }
 
- function silhouetteSvg(cat){
-  if(cat === 'masa'){
-   return '<svg class="icon-svg" aria-hidden="true" viewBox="0 0 200 130" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M22 44l106-22 50 22-106 24z M22 44v9l50 24 106-24v-9 M34 58v48h9V62 M76 75v48h10V73 M164 56v46h9V54 M43 72l33 16 M86 86l78-19"/></svg>';
+ // Her 12 model icin gercek 3D geometrisine ve ahsap turune birebir benzeyen izometrik thumbnail
+ function woodPalette(woodMat){
+  if(woodMat === 'birch') return { top: '#f0d8af', front: '#d7b47c', side: '#b28b52', dark: '#7c5d32' };
+  if(woodMat === 'oak')   return { top: '#d6a05e', front: '#b77d3e', side: '#8d5926', dark: '#5e3916' };
+  if(woodMat === 'dark')  return { top: '#945f3e', front: '#714328', side: '#522e19', dark: '#361c0e' };
+  return { top: '#ecc481', front: '#d29e54', side: '#ac7835', dark: '#754d1e' }; // pine
+ }
+
+ function modelThumbnailSvg(item){
+  const p = woodPalette(item.woodMat);
+  const id = item.id;
+  const st = 'stroke="#23160b" stroke-width="1.35" stroke-linejoin="round"';
+  let body = '';
+
+  if(id === 'kuzey_masa'){
+   // TM-01: Dik ayakli masif cam calisma masasi + kayitlar
+   body =
+    '<ellipse cx="110" cy="118" rx="74" ry="12" fill="rgba(0,0,0,.35)"/>' +
+    // Arka ayaklar & arka kayit
+    '<polygon points="48,54 55,54 55,104 48,104" fill="'+p.dark+'" '+st+'/>' +
+    '<polygon points="164,54 171,54 171,104 164,104" fill="'+p.dark+'" '+st+'/>' +
+    '<polygon points="55,56 164,56 164,66 55,66" fill="'+p.side+'" '+st+'/>' +
+    // Yan kayitlar
+    '<polygon points="36,66 52,54 52,64 36,76" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="184,66 168,54 168,64 184,76" fill="'+p.side+'" '+st+'/>' +
+    // On kayit + on ayaklar
+    '<polygon points="42,66 178,66 178,77 42,77" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="36,64 45,64 45,118 36,118" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="175,64 184,64 184,118 175,118" fill="'+p.front+'" '+st+'/>' +
+    // Tabla
+    '<polygon points="22,56 48,38 176,38 198,56" fill="'+p.top+'" '+st+'/>' +
+    '<polygon points="22,56 198,56 198,64 22,64" fill="'+p.front+'" '+st+'/>';
+
+  }else if(id === 'acili_masa'){
+   // TM-02: 8° disa acili konik hus ayaklar + pahli tabla
+   body =
+    '<ellipse cx="110" cy="119" rx="78" ry="12" fill="rgba(0,0,0,.35)"/>' +
+    '<polygon points="56,56 62,56 46,105 40,105" fill="'+p.dark+'" '+st+'/>' +
+    '<polygon points="158,56 164,56 180,105 174,105" fill="'+p.dark+'" '+st+'/>' +
+    '<polygon points="48,63 172,63 172,72 48,72" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="44,62 52,62 34,119 26,119" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="168,62 176,62 194,119 186,119" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="20,54 48,36 174,36 200,54" fill="'+p.top+'" '+st+'/>' +
+    '<polygon points="20,54 200,54 196,62 24,62" fill="'+p.front+'" '+st+'/>';
+
+  }else if(id === 'atolye_masa'){
+   // TM-03: Kalin mese masa + alt H-kiris gergisi
+   body =
+    '<ellipse cx="110" cy="119" rx="78" ry="12" fill="rgba(0,0,0,.35)"/>' +
+    '<polygon points="50,55 59,55 59,106 50,106" fill="'+p.dark+'" '+st+'/>' +
+    '<polygon points="161,55 170,55 170,106 161,106" fill="'+p.dark+'" '+st+'/>' +
+    // Alt H-kiris yan & orta
+    '<polygon points="40,94 55,84 55,92 40,102" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="180,94 165,84 165,92 180,102" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="47,89 173,89 173,97 47,97" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="42,64 178,64 178,76 42,76" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="35,62 46,62 46,119 35,119" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="174,62 185,62 185,119 174,119" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="20,54 48,36 174,36 200,54" fill="'+p.top+'" '+st+'/>' +
+    '<polygon points="20,54 200,54 200,63 20,63" fill="'+p.front+'" '+st+'/>';
+
+  }else if(id === 'banket_masa'){
+   // TM-04: Uzun ceviz banket masasi + 12° A-cerceve ayaklar + boyuna kiris
+   body =
+    '<ellipse cx="110" cy="119" rx="86" ry="12" fill="rgba(0,0,0,.35)"/>' +
+    // Sol ve sag A-cerceve arka bacaklar
+    '<polygon points="48,58 56,58 64,106 56,106" fill="'+p.dark+'" '+st+'/>' +
+    '<polygon points="164,58 172,58 164,106 156,106" fill="'+p.dark+'" '+st+'/>' +
+    // Boyuna alt orta kiris
+    '<polygon points="46,91 174,91 174,100 46,100" fill="'+p.side+'" '+st+'/>' +
+    // Sol ve sag A-cerceve on bacaklar + yan traversler
+    '<polygon points="40,58 49,58 32,118 23,118" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="171,58 180,58 197,118 188,118" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="34,92 61,92 61,99 34,99" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="159,92 186,92 186,99 159,99" fill="'+p.front+'" '+st+'/>' +
+    // Kalin ceviz tabla
+    '<polygon points="14,50 40,34 180,34 206,50" fill="'+p.top+'" '+st+'/>' +
+    '<polygon points="14,50 206,50 206,60 14,60" fill="'+p.front+'" '+st+'/>';
+
+  }else if(id === 'citali_sandalye'){
+   // TS-01: 2 genis yatay sirt citali + 6° egimli kayin sandalye + 4 alt gergi
+   body =
+    '<ellipse cx="110" cy="122" rx="46" ry="9" fill="rgba(0,0,0,.35)"/>' +
+    // Arka dikmeler (6° geriye)
+    '<polygon points="78,16 86,16 92,114 84,114" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="128,16 136,16 142,114 134,114" fill="'+p.side+'" '+st+'/>' +
+    // 2 yatay sirt citasi
+    '<polygon points="84,22 130,22 131,34 85,34" fill="'+p.top+'" '+st+'/>' +
+    '<polygon points="86,42 132,42 133,54 87,54" fill="'+p.top+'" '+st+'/>' +
+    // Alt gergiler
+    '<polygon points="75,98 88,92 88,98 75,104" fill="'+p.dark+'" '+st+'/>' +
+    '<polygon points="135,98 148,92 148,98 135,104" fill="'+p.dark+'" '+st+'/>' +
+    '<polygon points="76,100 138,100 138,106 76,106" fill="'+p.side+'" '+st+'/>' +
+    // On ayaklar & oturak kaydi
+    '<polygon points="70,76 78,76 78,122 70,122" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="136,76 144,76 144,122 136,122" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="76,75 138,75 138,84 76,84" fill="'+p.side+'" '+st+'/>' +
+    // Oturma tablasi
+    '<polygon points="65,70 84,59 138,59 149,70" fill="'+p.top+'" '+st+'/>' +
+    '<polygon points="65,70 149,70 149,76 65,76" fill="'+p.front+'" '+st+'/>';
+
+  }else if(id === 'capraz_sandalye'){
+   // TS-02: 32° X-capraz sirtli sandalye + alt gergiler
+   body =
+    '<ellipse cx="110" cy="122" rx="46" ry="9" fill="rgba(0,0,0,.35)"/>' +
+    '<polygon points="78,16 86,16 92,114 84,114" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="128,16 136,16 142,114 134,114" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="84,18 130,18 130,25 84,25" fill="'+p.top+'" '+st+'/>' +
+    '<polygon points="86,52 132,52 132,58 86,58" fill="'+p.front+'" '+st+'/>' +
+    // X-capraz sirt (32°)
+    '<polygon points="85,24 92,24 131,53 124,53" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="123,24 130,24 91,53 84,53" fill="'+p.top+'" '+st+'/>' +
+    // Alt gergiler + on ayaklar
+    '<polygon points="76,100 138,100 138,106 76,106" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="70,76 78,76 78,122 70,122" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="136,76 144,76 144,122 136,122" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="76,75 138,75 138,84 76,84" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="65,70 84,59 138,59 149,70" fill="'+p.top+'" '+st+'/>' +
+    '<polygon points="65,70 149,70 149,76 65,76" fill="'+p.front+'" '+st+'/>';
+
+  }else if(id === 'hafif_sandalye'){
+   // TS-03: 3 ince yatay sirt citali hafif atolye sandalyesi
+   body =
+    '<ellipse cx="110" cy="122" rx="44" ry="9" fill="rgba(0,0,0,.35)"/>' +
+    '<polygon points="80,20 87,20 92,114 85,114" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="127,20 134,20 139,114 132,114" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="85,24 129,24 129,31 85,31" fill="'+p.top+'" '+st+'/>' +
+    '<polygon points="86,36 130,36 130,43 86,43" fill="'+p.top+'" '+st+'/>' +
+    '<polygon points="87,48 131,48 131,55 87,55" fill="'+p.top+'" '+st+'/>' +
+    '<polygon points="78,99 136,99 136,105 78,105" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="72,76 79,76 79,122 72,122" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="135,76 142,76 142,122 135,122" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="67,70 85,60 136,60 147,70" fill="'+p.top+'" '+st+'/>' +
+    '<polygon points="67,70 147,70 147,76 67,76" fill="'+p.front+'" '+st+'/>';
+
+  }else if(id === 'yuksek_sandalye'){
+   // TS-04: Yuksek sirtli 3 dikey citali mese yemek sandalyesi
+   body =
+    '<ellipse cx="110" cy="122" rx="46" ry="9" fill="rgba(0,0,0,.35)"/>' +
+    '<polygon points="77,11 85,11 92,114 84,114" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="129,11 137,11 144,114 136,114" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="83,14 131,14 131,22 83,22" fill="'+p.top+'" '+st+'/>' +
+    '<polygon points="86,52 132,52 132,58 86,58" fill="'+p.front+'" '+st+'/>' +
+    // 3 dikey sirt citasi
+    '<polygon points="93,22 99,22 101,53 95,53" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="105,22 111,22 113,53 107,53" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="117,22 123,22 125,53 119,53" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="76,100 138,100 138,106 76,106" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="70,76 78,76 78,122 70,122" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="136,76 144,76 144,122 136,122" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="65,70 84,59 138,59 149,70" fill="'+p.top+'" '+st+'/>' +
+    '<polygon points="65,70 149,70 149,76 65,76" fill="'+p.front+'" '+st+'/>';
+
+  }else if(id === 'basamakli_tabure'){
+   // TT-01: Iki basamakli 7° A-ayakli mutfak taburesi (tam yan ve arka kayitli!)
+   body =
+    '<ellipse cx="110" cy="121" rx="58" ry="10" fill="rgba(0,0,0,.35)"/>' +
+    // Arka 7° ayaklar + arka alt kiris
+    '<polygon points="78,42 86,42 74,112 66,112" fill="'+p.dark+'" '+st+'/>' +
+    '<polygon points="146,42 154,42 162,112 154,112" fill="'+p.dark+'" '+st+'/>' +
+    '<polygon points="72,96 156,96 156,104 72,104" fill="'+p.side+'" '+st+'/>' +
+    // Ust yan kayitlar (K01) + orta yan basamak tasiyicilari (K02)
+    '<polygon points="64,46 84,38 84,47 64,55" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="134,46 152,38 152,47 134,55" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="50,82 78,72 78,81 50,91" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="130,82 158,72 158,81 130,91" fill="'+p.side+'" '+st+'/>' +
+    // On 7° ayaklar
+    '<polygon points="64,46 73,46 58,121 49,121" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="132,46 141,46 152,121 143,121" fill="'+p.front+'" '+st+'/>' +
+    // Alt basamak (P02)
+    '<polygon points="44,80 68,71 148,71 132,82" fill="'+p.top+'" '+st+'/>' +
+    '<polygon points="44,80 132,82 132,89 44,87" fill="'+p.front+'" '+st+'/>' +
+    // Ust basamak (P01) + el tutma yarigi
+    '<polygon points="58,40 82,28 160,28 140,42" fill="'+p.top+'" '+st+'/>' +
+    '<ellipse cx="109" cy="34" rx="10" ry="2.6" fill="#202a2e" stroke="#452d14" stroke-width="1"/>' +
+    '<polygon points="58,40 140,42 140,49 58,47" fill="'+p.front+'" '+st+'/>';
+
+  }else if(id === 'ucgen_tabure'){
+   // TT-02: Yuvarlak oturakli 3 ayakli (120°) 8° egimli ucgen kilitli tabure
+   body =
+    '<ellipse cx="110" cy="120" rx="50" ry="10" fill="rgba(0,0,0,.35)"/>' +
+    // Arka 3. ayak
+    '<polygon points="106,48 114,48 114,108 106,108" fill="'+p.dark+'" '+st+'/>' +
+    // Alt ucgen kilit gergisi (60°)
+    '<polygon points="74,94 110,84 146,94 146,100 110,91 74,100" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="74,94 146,94 146,101 74,101" fill="'+p.front+'" '+st+'/>' +
+    // On sol & sag 8° egimli ayaklar
+    '<polygon points="82,52 90,52 72,120 64,120" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="130,52 138,52 156,120 148,120" fill="'+p.front+'" '+st+'/>' +
+    // Yuvarlak oturak tablasi
+    '<path d="M62,46 A48,14 0 0,0 158,46 L158,54 A48,14 0 0,1 62,54 Z" fill="'+p.front+'" '+st+'/>' +
+    '<ellipse cx="110" cy="46" rx="48" ry="14" fill="'+p.top+'" '+st+'/>';
+
+  }else if(id === 'bar_tabure'){
+   // TT-04: Yuksek bar taburesi (kisa sirt + 4 kademeli ayak dayamasi)
+   body =
+    '<ellipse cx="110" cy="123" rx="42" ry="8" fill="rgba(0,0,0,.35)"/>' +
+    '<polygon points="82,14 89,14 94,116 87,116" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="126,14 133,14 138,116 131,116" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="87,18 128,18 128,27 87,27" fill="'+p.top+'" '+st+'/>' +
+    '<polygon points="88,32 129,32 129,40 88,40" fill="'+p.top+'" '+st+'/>' +
+    // Alt ayak dayama gergileri (kademeli)
+    '<polygon points="77,94 90,88 90,94 77,100" fill="'+p.dark+'" '+st+'/>' +
+    '<polygon points="132,94 144,88 144,94 132,100" fill="'+p.dark+'" '+st+'/>' +
+    '<polygon points="76,102 140,102 140,109 76,109" fill="'+p.front+'" '+st+'/>' +
+    // Uzun on ayaklar + yuksek oturak
+    '<polygon points="74,56 81,56 81,123 74,123" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="135,56 142,56 142,123 135,123" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="79,56 137,56 137,65 79,65" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="68,50 86,41 134,41 148,50" fill="'+p.top+'" '+st+'/>' +
+    '<polygon points="68,50 148,50 148,57 68,57" fill="'+p.front+'" '+st+'/>';
+
+  }else{
+   // TT-03: Kare 4 ayakli atolye taburesi (4° disa acili + 4 ust kayit + 4 alt gergi)
+   body =
+    '<ellipse cx="110" cy="121" rx="50" ry="9" fill="rgba(0,0,0,.35)"/>' +
+    '<polygon points="80,48 88,48 78,112 70,112" fill="'+p.dark+'" '+st+'/>' +
+    '<polygon points="132,48 140,48 150,112 142,112" fill="'+p.dark+'" '+st+'/>' +
+    '<polygon points="74,94 146,94 146,100 74,100" fill="'+p.dark+'" '+st+'/>' +
+    '<polygon points="68,98 80,90 80,96 68,104" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="140,90 152,98 152,104 140,96" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="70,100 150,100 150,107 70,107" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="72,54 148,54 148,63 72,63" fill="'+p.side+'" '+st+'/>' +
+    '<polygon points="70,50 79,50 66,121 57,121" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="141,50 150,50 163,121 154,121" fill="'+p.front+'" '+st+'/>' +
+    '<polygon points="62,46 84,33 136,33 158,46" fill="'+p.top+'" '+st+'/>' +
+    '<polygon points="62,46 158,46 158,54 62,54" fill="'+p.front+'" '+st+'/>';
   }
-  if(cat === 'sandalye'){
-   return '<svg class="icon-svg" aria-hidden="true" viewBox="0 0 200 130" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M68 18v52 M122 14v52 M68 26l54-4 M68 44l54-4 M62 68l66-6 22 14-66 8z M66 76v42 M84 84v38 M146 76v38 M126 68v38 M66 96l18 6 M84 102l62-8"/></svg>';
-  }
-  return '<svg class="icon-svg" aria-hidden="true" viewBox="0 0 200 130" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M56 46l48-12 40 14-48 12z M56 46v8l40 14 48-12v-8 M64 58l-8 56 M96 68v50 M136 58l8 54 M60 90l36 8 M96 98l44-8"/></svg>';
+
+  return '<svg class="icon-svg" aria-hidden="true" viewBox="0 0 220 136" style="background:linear-gradient(180deg,#243137 0%,#192226 100%);border-radius:8px;margin:6px 0">' +
+   '<g stroke="rgba(160,205,205,.12)" stroke-width="1"><line x1="0" y1="108" x2="220" y2="108"/><line x1="0" y1="122" x2="220" y2="122"/></g>' +
+   body +
+  '</svg>';
  }
 
  function addBeamBetween(p1, p2, w, h, mat, parent){
@@ -728,7 +953,7 @@ window.TALAS.kutuphaneUI = (function(){
      filtered.map(it =>
       '<div class="lib-card">' +
        '<div class="line" style="justify-content:space-between"><span class="tag tag-doc">'+esc(it.categoryLabel)+'</span><small>'+esc(it.code)+'</small></div>' +
-       silhouetteSvg(it.category) +
+       modelThumbnailSvg(it) +
        '<h2>'+esc(it.name)+'</h2>' +
        '<p style="margin:0;font:bold 12.5px monospace">'+it.dims.w+' × '+it.dims.d+' × '+it.dims.h+' mm</p>' +
        '<p class="muted" style="margin:4px 0 10px">🪵 '+esc(it.wood)+' · '+it.parts.reduce((s,p)=>s+p.adet,0)+' parça</p>' +
