@@ -1,8 +1,8 @@
 window.TALAS = window.TALAS || {};
 
-// TALAŞ Özgün Mimari Mobilya Kütüphanesi — LEGO / Görsel Kılavuz Tarzı Etkileşimli 3D Yapım Akışı
-// Her ürün önce Tam Gösterim (0) açılır; ardından gerçek marangozluk sırasıyla adım adım yaptırılır:
-// 1·Boy Kesimi → 2·Yatay Freze & Delikler → 3·Kavela Takma → 4·Açı & Verev Kesimi → 5·Yan Çerçeve → 6·Gergiler → 7·Tabla/Son Montaj
+// TALAŞ Özgün Mimari Mobilya Kütüphanesi — Gerçek Atölye Sırası (9 Aşama: 0..8)
+// 0·Tam → 1·Büyük Plakadan Kesim (atlanabilir) → 2·İki Düzlemli cm/mm Cetvelde Ölçüm →
+// 3·Yatay Freze/Delik → 4·Kavela Takma → 5·Açı/Verev Kesimi → 6·Yan Çerçeve → 7·Gergi Kilidi → 8·Tabla/Basamak Montajı
 window.TALAS.kutuphaneUI = (function(){
  let hostEl = null;
  let sheetEl = null;
@@ -10,13 +10,19 @@ window.TALAS.kutuphaneUI = (function(){
  let activeCat = 'tumu';
  let searchQuery = '';
  let selectedId = null;
- let activeStep = 0; // 0..7
- let stepDone = {};  // stepIdx -> true (kullanici bu adimi 3D'de uyguladi)
+ let activeStep = 0; // 0..8
+ let measuredPartIdx = 0; // Adim 2'de cetvel uzerine yatirilan aktif parca indeksi
+ let stepDone = {};  // stepIdx -> true
  let exploded = 0.0;
 
  function esc(s){
   return String(s === null || s === undefined ? '' : s)
    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+ }
+
+ function fmtCmMm(mm){
+  const cm = (mm / 10).toFixed(mm % 10 === 0 ? 0 : 1).replace('.', ',');
+  return cm + ' cm (' + mm + ' mm)';
  }
 
  function destroyScene(){
@@ -37,37 +43,46 @@ window.TALAS.kutuphaneUI = (function(){
    {
     id: 0, short: 'Tam', icon: '👁️',
     title: 'Bitmiş Ürün (Tam Gösterim)',
-    instruction: 'Önce bitmiş ürünü 360° incele. Hazır olduğunda alttaki düğmeyle adım adım yapıma başla.',
-    actionLabel: '▶ Yapıma Başla (1 · Boy Kesimi)',
+    instruction: 'Önce bitmiş ürünü 360° incele. İstersen büyük plakadan keserek başla, istersen kesik parçaları doğrudan cetvele yatır.',
+    actionLabel: '▶ Başla (1 · Büyük Plakadan Kesim)',
     doneLabel: '▶ 1. Adıma Geç →',
     sound: 'tick',
-    chips: item.parts.map(p => ({ qty: p.adet + '×', name: p.ad, size: p.boy + ' mm' }))
+    chips: item.parts.map(p => ({ qty: p.adet + '×', name: p.ad, size: fmtCmMm(p.boy) }))
    },
    {
-    id: 1, short: '1·Boy', icon: '🪚',
-    title: 'Ahşapları Boylara Kes',
-    instruction: 'Ham ahşap parçaları 3 mm testere izini fire tarafında bırakarak net boylarına kes.',
-    actionLabel: '🪚 Tüm Parçaları Boylarına Kes (' + totalPcs + ' parça)',
-    doneLabel: '✓ Parçalar Boya Kesildi · Sonraki Adım →',
+    id: 1, short: '1·Plaka', icon: '🪚',
+    title: 'Büyük Plakadan Parçaları Kes',
+    instruction: 'Ham ahşap plakadan tüm parçaları 3 mm tezgâh testere iziyle ayır. Hazır kesik malzemen varsa bu adımı atlayıp doğrudan cetvele geçebilirsin.',
+    actionLabel: '🪚 Büyük Plakadan Parçaları Kes (' + totalPcs + ' parça)',
+    doneLabel: '✓ Parçalar Plakadan Kesildi · Cetvele Geç →',
     sound: 'cut',
     chips: item.parts.map(p => ({ qty: p.adet + '×', name: p.ad, size: p.boy + '×' + p.en + ' mm' }))
    },
    {
-    id: 2, short: '2·Delik', icon: '🔩',
+    id: 2, short: '2·Cetvel', icon: '📏',
+    title: 'Tezgâh Cetvelinde Parçaları Yatır & Ölç',
+    instruction: 'İki düzlemli cm / mm cetvelinde görmek istediğin parçaya tıkla (veya 3D sahnede seç); her parçanın boyunu ve enini santimetre/milimetre olarak doğrula.',
+    actionLabel: '✓ Tüm Ölçüleri Doğruladım · Deliklere Geç →',
+    doneLabel: '✓ Ölçüler Doğrulandı · 3 · Deliklere Geç →',
+    sound: 'ok',
+    chips: item.parts.map((p, i) => ({ qty: p.kod, name: p.ad, size: fmtCmMm(p.boy) + ' × ' + fmtCmMm(p.en), partIdx: i }))
+   },
+   {
+    id: 3, short: '3·Delik', icon: '🔩',
     title: 'Yatay Freze / Kavela Deliklerini Aç',
-    instruction: 'Her birleşim ucuna Ø8 mm uç ve derinlik stoperiyle karşılıklı kavela deliklerini aç.',
+    instruction: 'Ölçülen parçaların birleşim uçlarına Ø8 mm uç ve derinlik stoperiyle karşılıklı kavela deliklerini aç.',
     actionLabel: '🔩 Yatay Freze ile Delikleri Aç',
     doneLabel: '✓ Tüm Delikler Açıldı · Sonraki Adım →',
     sound: 'router',
     chips: [
-     { qty: 'Ø8', name: 'Freze / Matkap Ucu', size: '20–22 mm derinlik' },
-     ...frameParts.slice(0, 3).map(p => ({ qty: p.adet + '×', name: p.ad, size: 'Uç & yan delik' }))
+     { qty: 'Ø8', name: 'Yatay Freze / Matkap Ucu', size: '20–22 mm derinlik' },
+     ...frameParts.slice(0, 3).map(p => ({ qty: p.adet + '×', name: p.ad, size: 'Karşılıklı yuva' }))
     ]
    },
    {
-    id: 3, short: '3·Kavela', icon: '🪵',
+    id: 4, short: '4·Kavela', icon: '🪵',
     title: 'Kavelaları Yerine Tak',
-    instruction: 'Açılan deliklere az tutkal damlatıp yivli Ø8×40 ahşap kavelaları hafifçe oturt.',
+    instruction: 'Açılan deliklere az tutkal damlatıp yivli Ø8×40 ahşap kavelaları yuvalarına oturt.',
     actionLabel: '🪵 Kavelaları Yuvalara Tak',
     doneLabel: '✓ Kavelalar Takıldı · Sonraki Adım →',
     sound: 'snap',
@@ -77,7 +92,7 @@ window.TALAS.kutuphaneUI = (function(){
     ]
    },
    {
-    id: 4, short: '4·Açı', icon: '📐',
+    id: 5, short: '5·Açı', icon: '📐',
     title: 'Uçları Düzgün Açıla & Tek Tek Kes',
     instruction: angledParts.length
      ? 'Eğimli ayak ve kayıt uçlarını paralel verev açısında (' + item.keyAngle + ') tek tek keserek zemine tam basmasını sağla.'
@@ -88,25 +103,25 @@ window.TALAS.kutuphaneUI = (function(){
     chips: (angledParts.length ? angledParts : item.parts.slice(0, 3)).map(p => ({ qty: p.adet + '×', name: p.ad, size: p.aciSol }))
    },
    {
-    id: 5, short: '5·Çerçeve', icon: '🧩',
+    id: 6, short: '6·Çerçeve', icon: '🧩',
     title: 'Ayak ve Yan Çerçeveleri Birleştir',
     instruction: 'Kavelalı ayakları ve ana yan kayıtları birbirine geçirip gönyeyi kontrol et.',
     actionLabel: '🧩 Yan Çerçeveleri Birleştir',
     doneLabel: '✓ Ana Çerçeve Kuruldu · Sonraki Adım →',
     sound: 'snap',
-    chips: frameParts.map(p => ({ qty: p.adet + '×', name: p.ad, size: p.boy + ' mm' }))
+    chips: frameParts.map(p => ({ qty: p.adet + '×', name: p.ad, size: fmtCmMm(p.boy) }))
    },
    {
-    id: 6, short: '6·Gergi', icon: '🔗',
+    id: 7, short: '7·Gergi', icon: '🔗',
     title: 'Alt Gergi, Kiriş ve Köşeleri Kilitle',
     instruction: 'İki yan çerçeveyi alt yatay kirişler, gergiler ve köşe destekleriyle bağlayıp iskeleti sağlamlaştır.',
     actionLabel: '🔗 Gergi & Kirişleri Kilitle',
     doneLabel: '✓ İskelet Kilitlendi · Son Adım →',
     sound: 'snap',
-    chips: (braceParts.length ? braceParts : item.parts.slice(-2)).map(p => ({ qty: p.adet + '×', name: p.ad, size: p.boy + ' mm' }))
+    chips: (braceParts.length ? braceParts : item.parts.slice(-2)).map(p => ({ qty: p.adet + '×', name: p.ad, size: fmtCmMm(p.boy) }))
    },
    {
-    id: 7, short: '7·Tabla', icon: '✨',
+    id: 8, short: '8·Tabla', icon: '✨',
     title: 'Tabla / Basamakları Oturt & Bitir',
     instruction: 'Üst tabla, oturak veya basamakları iskeletin üstüne hizalayıp alttan sabitle; düz zeminde dengeyi kontrol et.',
     actionLabel: '✨ Tablayı / Basamakları Yerleştir',
@@ -122,7 +137,7 @@ window.TALAS.kutuphaneUI = (function(){
   if(woodMat === 'birch') return { top: '#f0d8af', front: '#d7b47c', side: '#b28b52', dark: '#7c5d32' };
   if(woodMat === 'oak')   return { top: '#d6a05e', front: '#b77d3e', side: '#8d5926', dark: '#5e3916' };
   if(woodMat === 'dark')  return { top: '#945f3e', front: '#714328', side: '#522e19', dark: '#361c0e' };
-  return { top: '#ecc481', front: '#d29e54', side: '#ac7835', dark: '#754d1e' }; // pine
+  return { top: '#ecc481', front: '#d29e54', side: '#ac7835', dark: '#754d1e' };
  }
 
  function modelThumbnailSvg(item){
@@ -132,26 +147,19 @@ window.TALAS.kutuphaneUI = (function(){
   let body = '';
 
   if(id === 'kuzey_masa'){
-   // TM-01: Dik ayakli masif cam calisma masasi + kayitlar
    body =
     '<ellipse cx="110" cy="118" rx="74" ry="12" fill="rgba(0,0,0,.35)"/>' +
-    // Arka ayaklar & arka kayit
     '<polygon points="48,54 55,54 55,104 48,104" fill="'+p.dark+'" '+st+'/>' +
     '<polygon points="164,54 171,54 171,104 164,104" fill="'+p.dark+'" '+st+'/>' +
     '<polygon points="55,56 164,56 164,66 55,66" fill="'+p.side+'" '+st+'/>' +
-    // Yan kayitlar
     '<polygon points="36,66 52,54 52,64 36,76" fill="'+p.side+'" '+st+'/>' +
     '<polygon points="184,66 168,54 168,64 184,76" fill="'+p.side+'" '+st+'/>' +
-    // On kayit + on ayaklar
     '<polygon points="42,66 178,66 178,77 42,77" fill="'+p.front+'" '+st+'/>' +
     '<polygon points="36,64 45,64 45,118 36,118" fill="'+p.front+'" '+st+'/>' +
     '<polygon points="175,64 184,64 184,118 175,118" fill="'+p.front+'" '+st+'/>' +
-    // Tabla
     '<polygon points="22,56 48,38 176,38 198,56" fill="'+p.top+'" '+st+'/>' +
     '<polygon points="22,56 198,56 198,64 22,64" fill="'+p.front+'" '+st+'/>';
-
   }else if(id === 'acili_masa'){
-   // TM-02: 8° disa acili konik hus ayaklar + pahli tabla
    body =
     '<ellipse cx="110" cy="119" rx="78" ry="12" fill="rgba(0,0,0,.35)"/>' +
     '<polygon points="56,56 62,56 46,105 40,105" fill="'+p.dark+'" '+st+'/>' +
@@ -161,14 +169,11 @@ window.TALAS.kutuphaneUI = (function(){
     '<polygon points="168,62 176,62 194,119 186,119" fill="'+p.front+'" '+st+'/>' +
     '<polygon points="20,54 48,36 174,36 200,54" fill="'+p.top+'" '+st+'/>' +
     '<polygon points="20,54 200,54 196,62 24,62" fill="'+p.front+'" '+st+'/>';
-
   }else if(id === 'atolye_masa'){
-   // TM-03: Kalin mese masa + alt H-kiris gergisi
    body =
     '<ellipse cx="110" cy="119" rx="78" ry="12" fill="rgba(0,0,0,.35)"/>' +
     '<polygon points="50,55 59,55 59,106 50,106" fill="'+p.dark+'" '+st+'/>' +
     '<polygon points="161,55 170,55 170,106 161,106" fill="'+p.dark+'" '+st+'/>' +
-    // Alt H-kiris yan & orta
     '<polygon points="40,94 55,84 55,92 40,102" fill="'+p.side+'" '+st+'/>' +
     '<polygon points="180,94 165,84 165,92 180,102" fill="'+p.side+'" '+st+'/>' +
     '<polygon points="47,89 173,89 173,97 47,97" fill="'+p.front+'" '+st+'/>' +
@@ -177,68 +182,49 @@ window.TALAS.kutuphaneUI = (function(){
     '<polygon points="174,62 185,62 185,119 174,119" fill="'+p.front+'" '+st+'/>' +
     '<polygon points="20,54 48,36 174,36 200,54" fill="'+p.top+'" '+st+'/>' +
     '<polygon points="20,54 200,54 200,63 20,63" fill="'+p.front+'" '+st+'/>';
-
   }else if(id === 'banket_masa'){
-   // TM-04: Uzun ceviz banket masasi + 12° A-cerceve ayaklar + boyuna kiris
    body =
     '<ellipse cx="110" cy="119" rx="86" ry="12" fill="rgba(0,0,0,.35)"/>' +
-    // Sol ve sag A-cerceve arka bacaklar
     '<polygon points="48,58 56,58 64,106 56,106" fill="'+p.dark+'" '+st+'/>' +
     '<polygon points="164,58 172,58 164,106 156,106" fill="'+p.dark+'" '+st+'/>' +
-    // Boyuna alt orta kiris
     '<polygon points="46,91 174,91 174,100 46,100" fill="'+p.side+'" '+st+'/>' +
-    // Sol ve sag A-cerceve on bacaklar + yan traversler
     '<polygon points="40,58 49,58 32,118 23,118" fill="'+p.front+'" '+st+'/>' +
     '<polygon points="171,58 180,58 197,118 188,118" fill="'+p.front+'" '+st+'/>' +
     '<polygon points="34,92 61,92 61,99 34,99" fill="'+p.front+'" '+st+'/>' +
     '<polygon points="159,92 186,92 186,99 159,99" fill="'+p.front+'" '+st+'/>' +
-    // Kalin ceviz tabla
     '<polygon points="14,50 40,34 180,34 206,50" fill="'+p.top+'" '+st+'/>' +
     '<polygon points="14,50 206,50 206,60 14,60" fill="'+p.front+'" '+st+'/>';
-
   }else if(id === 'citali_sandalye'){
-   // TS-01: 2 genis yatay sirt citali + 6° egimli kayin sandalye + 4 alt gergi
    body =
     '<ellipse cx="110" cy="122" rx="46" ry="9" fill="rgba(0,0,0,.35)"/>' +
-    // Arka dikmeler (6° geriye)
     '<polygon points="78,16 86,16 92,114 84,114" fill="'+p.side+'" '+st+'/>' +
     '<polygon points="128,16 136,16 142,114 134,114" fill="'+p.side+'" '+st+'/>' +
-    // 2 yatay sirt citasi
     '<polygon points="84,22 130,22 131,34 85,34" fill="'+p.top+'" '+st+'/>' +
     '<polygon points="86,42 132,42 133,54 87,54" fill="'+p.top+'" '+st+'/>' +
-    // Alt gergiler
     '<polygon points="75,98 88,92 88,98 75,104" fill="'+p.dark+'" '+st+'/>' +
     '<polygon points="135,98 148,92 148,98 135,104" fill="'+p.dark+'" '+st+'/>' +
     '<polygon points="76,100 138,100 138,106 76,106" fill="'+p.side+'" '+st+'/>' +
-    // On ayaklar & oturak kaydi
     '<polygon points="70,76 78,76 78,122 70,122" fill="'+p.front+'" '+st+'/>' +
     '<polygon points="136,76 144,76 144,122 136,122" fill="'+p.front+'" '+st+'/>' +
     '<polygon points="76,75 138,75 138,84 76,84" fill="'+p.side+'" '+st+'/>' +
-    // Oturma tablasi
     '<polygon points="65,70 84,59 138,59 149,70" fill="'+p.top+'" '+st+'/>' +
     '<polygon points="65,70 149,70 149,76 65,76" fill="'+p.front+'" '+st+'/>';
-
   }else if(id === 'capraz_sandalye'){
-   // TS-02: 32° X-capraz sirtli sandalye + alt gergiler
    body =
     '<ellipse cx="110" cy="122" rx="46" ry="9" fill="rgba(0,0,0,.35)"/>' +
     '<polygon points="78,16 86,16 92,114 84,114" fill="'+p.side+'" '+st+'/>' +
     '<polygon points="128,16 136,16 142,114 134,114" fill="'+p.side+'" '+st+'/>' +
     '<polygon points="84,18 130,18 130,25 84,25" fill="'+p.top+'" '+st+'/>' +
     '<polygon points="86,52 132,52 132,58 86,58" fill="'+p.front+'" '+st+'/>' +
-    // X-capraz sirt (32°)
     '<polygon points="85,24 92,24 131,53 124,53" fill="'+p.front+'" '+st+'/>' +
     '<polygon points="123,24 130,24 91,53 84,53" fill="'+p.top+'" '+st+'/>' +
-    // Alt gergiler + on ayaklar
     '<polygon points="76,100 138,100 138,106 76,106" fill="'+p.side+'" '+st+'/>' +
     '<polygon points="70,76 78,76 78,122 70,122" fill="'+p.front+'" '+st+'/>' +
     '<polygon points="136,76 144,76 144,122 136,122" fill="'+p.front+'" '+st+'/>' +
     '<polygon points="76,75 138,75 138,84 76,84" fill="'+p.side+'" '+st+'/>' +
     '<polygon points="65,70 84,59 138,59 149,70" fill="'+p.top+'" '+st+'/>' +
     '<polygon points="65,70 149,70 149,76 65,76" fill="'+p.front+'" '+st+'/>';
-
   }else if(id === 'hafif_sandalye'){
-   // TS-03: 3 ince yatay sirt citali hafif atolye sandalyesi
    body =
     '<ellipse cx="110" cy="122" rx="44" ry="9" fill="rgba(0,0,0,.35)"/>' +
     '<polygon points="80,20 87,20 92,114 85,114" fill="'+p.side+'" '+st+'/>' +
@@ -251,16 +237,13 @@ window.TALAS.kutuphaneUI = (function(){
     '<polygon points="135,76 142,76 142,122 135,122" fill="'+p.front+'" '+st+'/>' +
     '<polygon points="67,70 85,60 136,60 147,70" fill="'+p.top+'" '+st+'/>' +
     '<polygon points="67,70 147,70 147,76 67,76" fill="'+p.front+'" '+st+'/>';
-
   }else if(id === 'yuksek_sandalye'){
-   // TS-04: Yuksek sirtli 3 dikey citali mese yemek sandalyesi
    body =
     '<ellipse cx="110" cy="122" rx="46" ry="9" fill="rgba(0,0,0,.35)"/>' +
     '<polygon points="77,11 85,11 92,114 84,114" fill="'+p.side+'" '+st+'/>' +
     '<polygon points="129,11 137,11 144,114 136,114" fill="'+p.side+'" '+st+'/>' +
     '<polygon points="83,14 131,14 131,22 83,22" fill="'+p.top+'" '+st+'/>' +
     '<polygon points="86,52 132,52 132,58 86,58" fill="'+p.front+'" '+st+'/>' +
-    // 3 dikey sirt citasi
     '<polygon points="93,22 99,22 101,53 95,53" fill="'+p.front+'" '+st+'/>' +
     '<polygon points="105,22 111,22 113,53 107,53" fill="'+p.front+'" '+st+'/>' +
     '<polygon points="117,22 123,22 125,53 119,53" fill="'+p.front+'" '+st+'/>' +
@@ -269,68 +252,49 @@ window.TALAS.kutuphaneUI = (function(){
     '<polygon points="136,76 144,76 144,122 136,122" fill="'+p.front+'" '+st+'/>' +
     '<polygon points="65,70 84,59 138,59 149,70" fill="'+p.top+'" '+st+'/>' +
     '<polygon points="65,70 149,70 149,76 65,76" fill="'+p.front+'" '+st+'/>';
-
   }else if(id === 'basamakli_tabure'){
-   // TT-01: Iki basamakli 7° A-ayakli mutfak taburesi (tam yan ve arka kayitli!)
    body =
     '<ellipse cx="110" cy="121" rx="58" ry="10" fill="rgba(0,0,0,.35)"/>' +
-    // Arka 7° ayaklar + arka alt kiris
     '<polygon points="78,42 86,42 74,112 66,112" fill="'+p.dark+'" '+st+'/>' +
     '<polygon points="146,42 154,42 162,112 154,112" fill="'+p.dark+'" '+st+'/>' +
     '<polygon points="72,96 156,96 156,104 72,104" fill="'+p.side+'" '+st+'/>' +
-    // Ust yan kayitlar (K01) + orta yan basamak tasiyicilari (K02)
     '<polygon points="64,46 84,38 84,47 64,55" fill="'+p.side+'" '+st+'/>' +
     '<polygon points="134,46 152,38 152,47 134,55" fill="'+p.side+'" '+st+'/>' +
     '<polygon points="50,82 78,72 78,81 50,91" fill="'+p.side+'" '+st+'/>' +
     '<polygon points="130,82 158,72 158,81 130,91" fill="'+p.side+'" '+st+'/>' +
-    // On 7° ayaklar
     '<polygon points="64,46 73,46 58,121 49,121" fill="'+p.front+'" '+st+'/>' +
     '<polygon points="132,46 141,46 152,121 143,121" fill="'+p.front+'" '+st+'/>' +
-    // Alt basamak (P02)
     '<polygon points="44,80 68,71 148,71 132,82" fill="'+p.top+'" '+st+'/>' +
     '<polygon points="44,80 132,82 132,89 44,87" fill="'+p.front+'" '+st+'/>' +
-    // Ust basamak (P01) + el tutma yarigi
     '<polygon points="58,40 82,28 160,28 140,42" fill="'+p.top+'" '+st+'/>' +
     '<ellipse cx="109" cy="34" rx="10" ry="2.6" fill="#202a2e" stroke="#452d14" stroke-width="1"/>' +
     '<polygon points="58,40 140,42 140,49 58,47" fill="'+p.front+'" '+st+'/>';
-
   }else if(id === 'ucgen_tabure'){
-   // TT-02: Yuvarlak oturakli 3 ayakli (120°) 8° egimli ucgen kilitli tabure
    body =
     '<ellipse cx="110" cy="120" rx="50" ry="10" fill="rgba(0,0,0,.35)"/>' +
-    // Arka 3. ayak
     '<polygon points="106,48 114,48 114,108 106,108" fill="'+p.dark+'" '+st+'/>' +
-    // Alt ucgen kilit gergisi (60°)
     '<polygon points="74,94 110,84 146,94 146,100 110,91 74,100" fill="'+p.side+'" '+st+'/>' +
     '<polygon points="74,94 146,94 146,101 74,101" fill="'+p.front+'" '+st+'/>' +
-    // On sol & sag 8° egimli ayaklar
     '<polygon points="82,52 90,52 72,120 64,120" fill="'+p.front+'" '+st+'/>' +
     '<polygon points="130,52 138,52 156,120 148,120" fill="'+p.front+'" '+st+'/>' +
-    // Yuvarlak oturak tablasi
     '<path d="M62,46 A48,14 0 0,0 158,46 L158,54 A48,14 0 0,1 62,54 Z" fill="'+p.front+'" '+st+'/>' +
     '<ellipse cx="110" cy="46" rx="48" ry="14" fill="'+p.top+'" '+st+'/>';
-
   }else if(id === 'bar_tabure'){
-   // TT-04: Yuksek bar taburesi (kisa sirt + 4 kademeli ayak dayamasi)
    body =
     '<ellipse cx="110" cy="123" rx="42" ry="8" fill="rgba(0,0,0,.35)"/>' +
     '<polygon points="82,14 89,14 94,116 87,116" fill="'+p.side+'" '+st+'/>' +
     '<polygon points="126,14 133,14 138,116 131,116" fill="'+p.side+'" '+st+'/>' +
     '<polygon points="87,18 128,18 128,27 87,27" fill="'+p.top+'" '+st+'/>' +
     '<polygon points="88,32 129,32 129,40 88,40" fill="'+p.top+'" '+st+'/>' +
-    // Alt ayak dayama gergileri (kademeli)
     '<polygon points="77,94 90,88 90,94 77,100" fill="'+p.dark+'" '+st+'/>' +
     '<polygon points="132,94 144,88 144,94 132,100" fill="'+p.dark+'" '+st+'/>' +
     '<polygon points="76,102 140,102 140,109 76,109" fill="'+p.front+'" '+st+'/>' +
-    // Uzun on ayaklar + yuksek oturak
     '<polygon points="74,56 81,56 81,123 74,123" fill="'+p.front+'" '+st+'/>' +
     '<polygon points="135,56 142,56 142,123 135,123" fill="'+p.front+'" '+st+'/>' +
     '<polygon points="79,56 137,56 137,65 79,65" fill="'+p.side+'" '+st+'/>' +
     '<polygon points="68,50 86,41 134,41 148,50" fill="'+p.top+'" '+st+'/>' +
     '<polygon points="68,50 148,50 148,57 68,57" fill="'+p.front+'" '+st+'/>';
-
   }else{
-   // TT-03: Kare 4 ayakli atolye taburesi (4° disa acili + 4 ust kayit + 4 alt gergi)
    body =
     '<ellipse cx="110" cy="121" rx="50" ry="9" fill="rgba(0,0,0,.35)"/>' +
     '<polygon points="80,48 88,48 78,112 70,112" fill="'+p.dark+'" '+st+'/>' +
@@ -352,6 +316,57 @@ window.TALAS.kutuphaneUI = (function(){
   '</svg>';
  }
 
+ // Gercek cm ve mm taksimatli 3D tezgah cetveli dokusu (pirinc/celik marangoz cetveli)
+ function makeRulerMat(maxMm, isZAxis){
+  const T = window.THREE;
+  const W = 1024, H = 128;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  // Mat pirinc-celik cetvel yuzeyi
+  g.fillStyle = '#e7c96b';
+  g.fillRect(0, 0, W, H);
+  g.fillStyle = '#c9a644';
+  g.fillRect(0, 0, W, 8);
+  g.fillRect(0, H - 8, W, 8);
+
+  const cmCount = Math.floor(maxMm / 10);
+  const pxPerMm = W / Math.max(100, maxMm);
+  const mmStep = maxMm > 1200 ? 5 : (maxMm > 700 ? 2 : 1);
+  g.strokeStyle = '#181e1a';
+  g.fillStyle = '#141916';
+
+  for(let mm = 0; mm <= maxMm; mm += mmStep){
+   const x = isZAxis ? (W - mm * pxPerMm) : (mm * pxPerMm);
+   const is10Cm = mm % 100 === 0;
+   const is5Cm = mm % 50 === 0;
+   const is1Cm = mm % 10 === 0;
+   const tickH = is10Cm ? 54 : (is5Cm ? 42 : (is1Cm ? 32 : (mm % 5 === 0 ? 22 : 14)));
+   g.lineWidth = is10Cm ? 3.2 : (is1Cm ? 2.0 : 1.1);
+   g.beginPath();
+   g.moveTo(x, 0);
+   g.lineTo(x, tickH);
+   g.stroke();
+  }
+
+  // cm rakamlari (her 5 veya 10 cm'de okunakli)
+  const lblStepCm = cmCount > 120 ? 20 : (cmCount > 60 ? 10 : 5);
+  g.font = 'bold 34px monospace';
+  g.textAlign = 'center';
+  for(let cm = 0; cm <= cmCount; cm += lblStepCm){
+   const x = isZAxis ? (W - cm * 10 * pxPerMm) : (cm * 10 * pxPerMm);
+   const safeX = Math.max(24, Math.min(W - 28, x));
+   g.fillText(String(cm), safeX, 98);
+  }
+  g.font = 'bold 24px monospace';
+  g.textAlign = isZAxis ? 'left' : 'right';
+  g.fillText('cm · mm', isZAxis ? 14 : W - 14, 112);
+
+  const tex = new T.CanvasTexture(cv);
+  tex.colorSpace = T.SRGBColorSpace;
+  return new T.MeshStandardMaterial({ map: tex, roughness: 0.42, metalness: 0.25 });
+ }
+
  function addBeamBetween(p1, p2, w, h, mat, parent){
   const T = window.THREE;
   const a = new T.Vector3(p1[0], p1[1], p1[2]);
@@ -365,7 +380,140 @@ window.TALAS.kutuphaneUI = (function(){
   return mesh;
  }
 
- // Adim 1 (Boy Kesimi), Adim 2 (Yatay Freze / Delikler), Adim 3 (Kavela Takma), Adim 4 (Aci / Verev Kesimi)
+ // ADIM 1: Buyuk ham plakadan 3 mm bicak iziyle parcalari kesme (3D plaka gorunumu)
+ function renderSheetCut3D(item, wood, braceWood){
+  const stage = activeScene.stage;
+  const benchY = 80;
+  const isDone = !!stepDone[1];
+  const Pf = window.TALAS.pafta;
+  const sheetW = 2440, sheetH = 1220, kerf = 3;
+  const layout = Pf ? Pf.computeLayout(item.parts, { sheetW, sheetH, kerf, trim: 10, lockGrain: true }) : null;
+  const sh = layout && layout.sheets[0];
+
+  const sc = 230 / sheetW; // ~230 birim x 115 birim tam tezgaha sigan buyuk plaka
+  const pw = sheetW * sc, pd = sheetH * sc, pt = 2.6;
+  const x0 = -pw / 2, z0 = -pd / 2;
+
+  // Ham plaka zemini (artik alan koyu ahsap / tezgah kontrastli)
+  activeScene.box(0, benchY + pt / 2, 0, pw, pt * 0.75, pd, activeScene.mats.darkMetal, stage);
+
+  if(sh){
+   sh.strips.forEach((st, sIdx) => {
+    st.items.forEach((it, iIdx) => {
+     const spreadX = isDone ? (iIdx * 1.4) : 0;
+     const spreadZ = isDone ? (sIdx * 2.2) : 0;
+     const px = x0 + (it.x + it.w / 2) * sc + spreadX;
+     const pz = z0 + (it.y + it.h / 2) * sc + spreadZ;
+     const mat = /^K/i.test(it.kod) ? braceWood : wood;
+     activeScene.box(px, benchY + pt / 2 + (isDone ? 0.6 : 0.2), pz, Math.max(2, it.w * sc), pt, Math.max(2, it.h * sc), mat, stage);
+    });
+   });
+   // Kirmizi 3 mm boyuna (rip) ve enine (crosscut) tezgah testere bicak kesim hatlari
+   if(!isDone){
+    sh.ripCuts.forEach(c => {
+     const cz = z0 + c.y * sc;
+     activeScene.box(0, benchY + pt + 0.35, cz, pw - 2, 0.55, 0.7, activeScene.mats.cutLine, stage);
+    });
+    sh.crossCuts.forEach(c => {
+     const cx = x0 + c.x * sc;
+     const cz = z0 + ((c.y1 + c.y2) / 2) * sc;
+     activeScene.box(cx, benchY + pt + 0.35, cz, 0.6, 0.55, Math.max(2, (c.y2 - c.y1) * sc), activeScene.mats.warn, stage);
+    });
+   }
+  }
+
+  activeScene.setCallouts([
+   {
+    pos: [0, benchY + 12, -pd * 0.32],
+    title: isDone ? '✓ Parçalar Plakadan Ayrıldı' : 'Ham Plaka 2440×1220 mm · 3 mm İz',
+    sub: sh ? (sh.ripCuts.length + ' boyuna · ' + sh.crossCuts.length + ' enine kesim hattı') : '3 mm tezgâh testere izi',
+    tone: isDone ? 'ok' : 'err'
+   }
+  ]);
+  activeScene.render();
+ }
+
+ // ADIM 2: Iki Duzlemli (cm / mm) Tezgah Cetveli — Her parcayi tek tek yatirip olc!
+ function renderRulerMeasure3D(item, wood, braceWood){
+  const stage = activeScene.stage;
+  const benchY = 80;
+  const activeIdx = Math.max(0, Math.min(item.parts.length - 1, measuredPartIdx));
+  const curP = item.parts[activeIdx];
+
+  const maxBoy = Math.max(...item.parts.map(p => p.boy));
+  const maxEn = Math.max(...item.parts.map(p => p.en));
+  const rulerXMm = Math.ceil(Math.max(500, maxBoy + 60) / 100) * 100;
+  const rulerZMm = Math.ceil(Math.max(300, maxEn + 50) / 100) * 100;
+  // Tek ortak olcek (1:1 orantili — boy ve en bozulmaz!)
+  const sc = Math.min(182 / rulerXMm, 68 / rulerZMm);
+  const lenX = rulerXMm * sc;
+  const lenZ = rulerZMm * sc;
+  const ox = -104; // Sifir kosesi X (0 cm)
+  const oz = 34;   // Sifir kosesi Z (0 cm)
+
+  // 1) Iki duzlemli L-cetvel (X: Boy cm/mm, Z: En cm/mm)
+  const rMatX = makeRulerMat(rulerXMm, false);
+  const rMatZ = makeRulerMat(rulerZMm, true);
+  activeScene.box(ox + lenX / 2, benchY + 0.55, oz + 5.2, lenX, 1.1, 9.6, rMatX, stage);
+  const zRuler = activeScene.box(ox - 5.2, benchY + 0.55, oz - lenZ / 2, lenZ, 1.1, 9.6, rMatZ, stage);
+  zRuler.rotation.y = Math.PI / 2;
+  // Sifir (0,0) pirinc kose blogu
+  activeScene.box(ox - 5.2, benchY + 0.65, oz + 5.2, 9.8, 1.3, 9.8, activeScene.mats.datum, stage);
+
+  // 2) Secili parca cetvelin (0, 0) kosesine tam yapisik yatirilir!
+  const pw = Math.max(4, curP.boy * sc);
+  const pd = Math.max(2.6, curP.en * sc);
+  const ph = Math.max(1.8, Math.min(6.0, curP.kalinlik * sc * 1.4));
+  const matCur = /^K/i.test(curP.kod) ? braceWood : wood;
+  activeScene.box(ox + pw / 2, benchY + ph / 2, oz - pd / 2, pw, ph, pd, matCur, stage);
+
+  // Boy (X) ve En (Z) olcu lazer cizgileri cetvelin tam ilgili mm cizgisine iner!
+  activeScene.line([ox + pw, benchY + ph + 0.4, oz - pd], [ox + pw, benchY + 1.3, oz + 10.2], 0x57f2a8, stage);
+  activeScene.line([ox + pw, benchY + ph + 0.4, oz - pd], [ox - 10.2, benchY + 1.3, oz - pd], 0xffd166, stage);
+  if(activeScene.dimArrow){
+   activeScene.dimArrow([ox, benchY + ph + 1.6, oz + 12], [ox + pw, benchY + ph + 1.6, oz + 12], 0x57f2a8, stage);
+   activeScene.dimArrow([ox - 12, benchY + ph + 1.6, oz], [ox - 12, benchY + ph + 1.6, oz - pd], 0xffd166, stage);
+  }
+
+  // 3) Diger kesik parcalar sag/arka bekleme alaninda — 3D uzerinden tiklayarak da cetvele yatirilabilir!
+  let parkZ = -48;
+  item.parts.forEach((p, idx) => {
+   if(idx === activeIdx) return;
+   const bw = Math.max(8, Math.min(54, p.boy * sc * 0.55));
+   const bd = Math.max(3.2, Math.min(12, p.en * sc * 0.55));
+   const bh = 2.0;
+   const px = 98;
+   const m = activeScene.box(px, benchY + bh / 2, parkZ, bw, bh, bd, /^K/i.test(p.kod) ? braceWood : wood, stage);
+   activeScene.makeDraggable(m, {
+    cursor: 'pointer',
+    onClick: () => {
+     measuredPartIdx = idx;
+     if(window.TALAS.ses) window.TALAS.ses.play('pick');
+     updateLegoCardDom(item);
+     renderFurniture3D(item);
+    }
+   });
+   parkZ += bd + 4.5;
+  });
+
+  activeScene.setCallouts([
+   {
+    pos: [ox + pw / 2, benchY + ph + 6, oz + 10],
+    title: 'Boy: ' + fmtCmMm(curP.boy),
+    sub: curP.kod + ' · ' + curP.ad + ' (' + curP.adet + '×)',
+    tone: 'ok'
+   },
+   {
+    pos: [ox - 12, benchY + ph + 6, oz - pd / 2],
+    title: 'En: ' + fmtCmMm(curP.en),
+    sub: 'Kalınlık: ' + fmtCmMm(curP.kalinlik),
+    tone: 'warn'
+   }
+  ]);
+  activeScene.render();
+ }
+
+ // ADIM 3 (Yatay Freze / Delikler), ADIM 4 (Kavela Takma), ADIM 5 (Aci / Verev Kesimi)
  function renderBenchPrep3D(item, wood, braceWood){
   const stage = activeScene.stage;
   const benchY = 80;
@@ -388,23 +536,8 @@ window.TALAS.kutuphaneUI = (function(){
     activeScene.box(xCenter, y + k * (bh + 0.3), curZ, bw, bh, bd, mat, stage);
    }
 
-   if(activeStep === 1){
-    // Adim 1: Boy kesimi — kesilmemisse kirmizi 3 mm bicak hatti + bitisik fire; kesildiyse fire ayrilmis!
-    const kerfX = xCenter + bw / 2 + (isDone ? 2.5 : 0.4);
-    if(!isDone){
-     activeScene.box(kerfX, y + (stackN * bh) / 2, curZ, 0.7, bh * stackN + 2.6, bd + 4, activeScene.mats.cutLine, stage);
-    }
-    activeScene.box(kerfX + (isDone ? 14 : 6.5), y, curZ, 11, bh, bd, activeScene.mats.darkMetal, stage);
-    if(idx < 2){
-     callouts.push({
-      pos: [xCenter, y + stackN * bh + 4, curZ],
-      title: p.kod + ' · ' + p.boy + ' mm' + (isDone ? ' ✓' : ''),
-      sub: p.adet + ' adet · 3 mm iz',
-      tone: isDone ? 'ok' : 'warn'
-     });
-    }
-   }else if(activeStep === 2){
-    // Adim 2: Yatay freze / kavela delikleri — koyu delik yuvalari + freze ucu isareti
+   if(activeStep === 3){
+    // Yatay freze / kavela delikleri
     for(const sx of [-1, 1]){
      const endX = xCenter + sx * (bw / 2 + 0.15);
      for(const fz of [-0.24, 0.24]){
@@ -420,8 +553,8 @@ window.TALAS.kutuphaneUI = (function(){
       tone: isDone ? 'ok' : 'warn'
      });
     }
-   }else if(activeStep === 3){
-    // Adim 3: Kavelalari tak — yapilmadan once yuvanin disinda hazir bekler, yapilinca icine oturur!
+   }else if(activeStep === 4){
+    // Kavela takma
     const offset = isDone ? 1.3 : 5.5;
     for(const sx of [-1, 1]){
      const endX = xCenter + sx * (bw / 2 + offset);
@@ -438,8 +571,8 @@ window.TALAS.kutuphaneUI = (function(){
       tone: isDone ? 'ok' : 'warn'
      });
     }
-   }else if(activeStep === 4){
-    // Adim 4: Aci & verev kesimi — egimli kesim cizgisi + aci etiketi
+   }else if(activeStep === 5){
+    // Aci & verev kesimi
     const hasAng = p.aciSol && p.aciSol !== '90°';
     const markerMat = isDone ? activeScene.mats.ok : activeScene.mats.warn;
     for(const sx of [-1, 1]){
@@ -468,10 +601,10 @@ window.TALAS.kutuphaneUI = (function(){
   const stage = activeScene.stage;
   const benchY = 80;
   const d = item.dims;
-  const exp = (activeStep === 0 || activeStep >= 5) ? exploded * 14 : 0;
+  const exp = (activeStep === 0 || activeStep >= 6) ? exploded * 14 : 0;
 
   if(!activeScene.webgl){
-   activeScene.setFallbackInfo(item.code + ' · ' + item.name + '\nAdım ' + activeStep + ' / 7');
+   activeScene.setFallbackInfo(item.code + ' · ' + item.name + '\nAdım ' + activeStep + ' / 8');
    return;
   }
 
@@ -480,28 +613,25 @@ window.TALAS.kutuphaneUI = (function(){
   const braceWood = activeScene.mats.oak === wood ? activeScene.mats.dark : activeScene.mats.oak;
   const ghostMat = activeScene.mats.ghostTarget;
 
-  // Adim 1..4: Tezgahta hazirlama (Boy Kesimi -> Yatay Freze Delik -> Kavela -> Aci Kesimi)
-  if(activeStep >= 1 && activeStep <= 4){
-   renderBenchPrep3D(item, wood, braceWood);
-   return;
-  }
+  if(activeStep === 1){ renderSheetCut3D(item, wood, braceWood); return; }
+  if(activeStep === 2){ renderRulerMeasure3D(item, wood, braceWood); return; }
+  if(activeStep >= 3 && activeStep <= 5){ renderBenchPrep3D(item, wood, braceWood); return; }
 
-  // Adim 0 (Tam), 5 (Yan Cerceve), 6 (Gergiler), 7 (Tabla/Basamaklar)
-  // LEGO hissi: Mevcut adimin parcalari henuz tiklanmadiysa "hayalet hedef" olarak yukarida/acikta belirir; tiklaninca gercek PBR ahsap olarak yerine oturur!
-  const frameSolid = activeStep === 0 || activeStep > 5 || (activeStep === 5 && !!stepDone[5]);
+  // Adim 0 (Tam), 6 (Yan Cerceve), 7 (Gergiler), 8 (Tabla/Basamaklar)
+  const frameSolid = activeStep === 0 || activeStep > 6 || (activeStep === 6 && !!stepDone[6]);
   const showFrame = true;
-  const braceSolid = activeStep === 0 || activeStep > 6 || (activeStep === 6 && !!stepDone[6]);
-  const showBrace = activeStep === 0 || activeStep >= 6;
-  const topSolid = activeStep === 0 || (activeStep === 7 && !!stepDone[7]);
-  const showTop = activeStep === 0 || activeStep >= 7;
+  const braceSolid = activeStep === 0 || activeStep > 7 || (activeStep === 7 && !!stepDone[7]);
+  const showBrace = activeStep === 0 || activeStep >= 7;
+  const topSolid = activeStep === 0 || (activeStep === 8 && !!stepDone[8]);
+  const showTop = activeStep === 0 || activeStep >= 8;
 
   const fMat = frameSolid ? wood : ghostMat;
   const fBraceMat = frameSolid ? braceWood : ghostMat;
   const bMat = braceSolid ? braceWood : ghostMat;
   const bWoodMat = braceSolid ? wood : ghostMat;
   const tMat = topSolid ? wood : ghostMat;
-  const topLift = (activeStep === 7 && !topSolid) ? 16 : exp;
-  const frameExp = (activeStep === 5 && !frameSolid) ? 10 : exp;
+  const topLift = (activeStep === 8 && !topSolid) ? 16 : exp;
+  const frameExp = (activeStep === 6 && !frameSolid) ? 10 : exp;
 
   const S = item.category === 'masa' ? (d.w > 1800 ? 0.082 : 0.098) : 0.138;
   const W = d.w * S, D = d.d * S, H = d.h * S;
@@ -735,8 +865,8 @@ window.TALAS.kutuphaneUI = (function(){
   return '<h1>TALAŞ Adım Adım Yapım Kılavuzu · ' + esc(item.code) + ' ' + esc(item.name) + '</h1>' +
    '<p><strong>Ölçüler:</strong> ' + item.dims.w + ' × ' + item.dims.d + ' × ' + item.dims.h + ' mm · <strong>Ahşap:</strong> ' + esc(cost ? cost.woodName : item.wood) + '</p>' +
    (cost ? '<p><strong>Hacim &amp; Maliyet:</strong> Net ' + window.TALAS.maliyet.fmtM3(cost.netM3) + ' · %' + cost.wastePct + ' fireli ' + window.TALAS.maliyet.fmtM3(cost.grossM3) + ' · <strong>Tahmini Toplam: ' + window.TALAS.maliyet.fmtTL(cost.totalCost) + '</strong></p>' : '') +
-   '<h3>Parça Listesi</h3><table><tr><th>Kod</th><th>Parça</th><th>Adet</th><th>Boy×En×Kal (mm)</th><th>Açı</th></tr>' +
-   item.parts.map(p => '<tr><td>'+esc(p.kod)+'</td><td>'+esc(p.ad)+'</td><td>'+p.adet+'</td><td>'+p.boy+'×'+p.en+'×'+p.kalinlik+'</td><td>'+esc(p.aciSol)+'</td></tr>').join('') +
+   '<h3>Parça Listesi</h3><table><tr><th>Kod</th><th>Parça</th><th>Adet</th><th>Boy × En × Kalınlık</th><th>Açı</th></tr>' +
+   item.parts.map(p => '<tr><td>'+esc(p.kod)+'</td><td>'+esc(p.ad)+'</td><td>'+p.adet+'</td><td>'+fmtCmMm(p.boy)+' × '+fmtCmMm(p.en)+' × '+p.kalinlik+' mm</td><td>'+esc(p.aciSol)+'</td></tr>').join('') +
    '</table><h3>Sıralı Yapım Adımları</h3><ol>' + pSteps.slice(1).map(s => '<li><strong>' + esc(s.title) + ':</strong> ' + esc(s.instruction) + '</li>').join('') + '</ol>' +
    '<p><strong>Güvenlik:</strong> ' + esc(item.safety) + '</p>';
  }
@@ -747,50 +877,85 @@ window.TALAS.kutuphaneUI = (function(){
   const isDone = !!stepDone[activeStep];
 
   const hud = document.getElementById('lib-hud');
-  if(hud) hud.textContent = item.code + ' · ' + (activeStep === 0 ? 'Tam Gösterim' : 'Adım ' + activeStep + '/7 · ' + cur.title);
+  if(hud) hud.textContent = item.code + ' · ' + (activeStep === 0 ? 'Tam Gösterim' : 'Adım ' + activeStep + '/8 · ' + cur.title);
 
   const cardHost = document.getElementById('lego-card-host');
   if(cardHost){
+   const isRulerStep = activeStep === 2;
+   const curP = isRulerStep ? item.parts[Math.max(0, Math.min(item.parts.length - 1, measuredPartIdx))] : null;
+
    cardHost.innerHTML =
     '<div class="line" style="justify-content:space-between;align-items:center">' +
      '<div class="line" style="gap:8px">' +
       '<span class="lego-step-num">' + (activeStep === 0 ? '★' : activeStep) + '</span>' +
-      '<div><small>' + (activeStep === 0 ? 'ÖN İNCELEME' : 'ADIM ' + activeStep + ' / 7') + '</small><h3 style="margin:0;color:#fff">' + esc(cur.title) + '</h3></div>' +
+      '<div><small>' + (activeStep === 0 ? 'ÖN İNCELEME' : 'ADIM ' + activeStep + ' / 8') + '</small><h3 style="margin:0;color:#fff">' + esc(cur.title) + '</h3></div>' +
      '</div>' +
     '</div>' +
     '<p style="margin:0;font-size:13.5px;color:#e3ece6;line-height:1.45">' + esc(cur.instruction) + '</p>' +
-    '<div class="lego-parts">' +
-     cur.chips.map(c => '<span class="lego-chip"><b>' + esc(c.qty) + '</b> ' + esc(c.name) + ' <small style="color:#9fc4b2">(' + esc(c.size) + ')</small></span>').join('') +
-    '</div>' +
+
+    (isRulerStep && curP
+     ? '<div class="live-readout" style="margin:2px 0">' +
+        '📏 Cetvelde: <strong>' + esc(curP.kod + ' · ' + curP.ad) + '</strong> (' + curP.adet + ' adet)<br>' +
+        'Boy: <strong style="color:#6bf0a8">' + fmtCmMm(curP.boy) + '</strong> · En: <strong style="color:#ffd27d">' + fmtCmMm(curP.en) + '</strong> · Kal: ' + fmtCmMm(curP.kalinlik) +
+       '</div>' +
+       '<div class="lego-parts">' +
+        item.parts.map((p, idx) =>
+         '<button type="button" class="step-pill-btn' + (idx === measuredPartIdx ? ' active' : '') + '" data-measure-part="' + idx + '">' + esc(p.kod + ' · ' + p.ad) + '</button>'
+        ).join('') +
+       '</div>'
+     : '<div class="lego-parts">' +
+        cur.chips.map(c => '<span class="lego-chip"><b>' + esc(c.qty) + '</b> ' + esc(c.name) + ' <small style="color:#9fc4b2">(' + esc(c.size) + ')</small></span>').join('') +
+       '</div>') +
+
     '<button type="button" class="lego-action' + (isDone ? ' is-done' : '') + '" id="lego-do-btn">' + esc(isDone ? cur.doneLabel : cur.actionLabel) + '</button>' +
+
+    ((activeStep === 0 || activeStep === 1)
+     ? '<button type="button" class="btn-sm" id="skip-to-ruler" style="width:100%">⏭ Plaka Kesimini Geç · Kesik Parçaları Cetvele Yatır →</button>'
+     : '') +
+
     '<div class="line" style="justify-content:space-between">' +
      '<button type="button" class="btn-sm" id="stp-prev"' + (activeStep <= 0 ? ' disabled' : '') + '>◀ Önceki</button>' +
-     '<button type="button" class="btn-sm" id="stp-next">' + (activeStep < 7 ? 'Atla / İleri ▶' : '↺ Başa Dön') + '</button>' +
+     '<button type="button" class="btn-sm" id="stp-next">' + (activeStep < 8 ? 'İleri ▶' : '↺ Başa Dön') + '</button>' +
     '</div>';
+
+   cardHost.querySelectorAll('[data-measure-part]').forEach(btn => {
+    btn.addEventListener('click', () => {
+     measuredPartIdx = Number(btn.dataset.measurePart);
+     if(window.TALAS.ses) window.TALAS.ses.play('pick');
+     updateLegoCardDom(item);
+     renderFurniture3D(item);
+    });
+   });
+
+   const skipBtn = document.getElementById('skip-to-ruler');
+   if(skipBtn) skipBtn.addEventListener('click', () => goStep(2));
 
    const doBtn = document.getElementById('lego-do-btn');
    if(doBtn){
     doBtn.addEventListener('click', () => {
-     if(activeStep === 0){
-      goStep(1);
+     if(activeStep === 0){ goStep(1); return; }
+     if(activeStep === 2){
+      stepDone[2] = true;
+      if(window.TALAS.ses) window.TALAS.ses.play('ok');
+      goStep(3);
       return;
      }
      if(!stepDone[activeStep]){
       stepDone[activeStep] = true;
       if(window.TALAS.ses) window.TALAS.ses.play(cur.sound || 'snap');
       if(activeScene){
-       if(activeStep === 1 || activeStep === 4) activeScene.burstSawdust([0, 86, 0], 22);
-       else if(activeStep >= 3) activeScene.pulseSnap([0, 86, 0], 0x45d48a);
+       if(activeStep === 1 || activeStep === 5) activeScene.burstSawdust([0, 86, 0], 24);
+       else if(activeStep >= 4) activeScene.pulseSnap([0, 86, 0], 0x45d48a);
       }
       updateLegoCardDom(item);
       renderFurniture3D(item);
      }else{
-      goStep(activeStep < 7 ? activeStep + 1 : 0);
+      goStep(activeStep < 8 ? activeStep + 1 : 0);
      }
     });
    }
    document.getElementById('stp-prev').addEventListener('click', () => goStep(activeStep - 1));
-   document.getElementById('stp-next').addEventListener('click', () => goStep(activeStep < 7 ? activeStep + 1 : 0));
+   document.getElementById('stp-next').addEventListener('click', () => goStep(activeStep < 8 ? activeStep + 1 : 0));
   }
 
   hostEl.querySelectorAll('[data-step-idx]').forEach(b => {
@@ -803,8 +968,16 @@ window.TALAS.kutuphaneUI = (function(){
  function goStep(idx){
   const item = selectedId ? window.TALAS.kutuphane.getById(selectedId) : null;
   if(!item) return;
-  activeStep = Math.max(0, Math.min(7, idx));
+  activeStep = Math.max(0, Math.min(8, idx));
   if(window.TALAS.ses) window.TALAS.ses.play('tick');
+  if(activeScene){
+   if(activeStep === 1 || activeStep === 2){
+    // Plaka kesimi ve iki duzlemli cetvel olcumunde ust-egimli net tezgah acisina gec!
+    activeScene.focus({ x: 0, y: 84, z: 0, dist: 235, angle: 0.08, elev: 1.02 });
+   }else{
+    activeScene.focus({ x: 0, y: item.category === 'masa' ? 112 : 110, z: 0, dist: item.category === 'masa' ? 235 : 175, angle: 0.56, elev: 0.36 });
+   }
+  }
   updateLegoCardDom(item);
   renderFurniture3D(item);
  }
@@ -832,7 +1005,7 @@ window.TALAS.kutuphaneUI = (function(){
     '<div class="ws-main">' +
      '<div class="ws-view" id="lib-3d-view">' +
       '<div class="ws-hud" id="lib-hud">' + esc(item.code) + ' · Tam Gösterim</div>' +
-      '<div class="ws-tip">3D modeli 360° döndür · Sağdaki sarı düğmeyle adım adım kes, del, kavela tak ve birleştir</div>' +
+      '<div class="ws-tip">3D modeli 360° döndür · Adım 2’de herhangi bir parçaya tıklayıp iki düzlemli cm/mm cetvelinde ölç</div>' +
      '</div>' +
      '<aside class="ws-aside">' +
       '<div class="step-pills" aria-label="Yapım adımları">' +
@@ -888,7 +1061,7 @@ window.TALAS.kutuphaneUI = (function(){
    });
   }
 
-  document.getElementById('lib-back').addEventListener('click', () => { selectedId = null; activeStep = 0; stepDone = {}; render(); });
+  document.getElementById('lib-back').addEventListener('click', () => { selectedId = null; activeStep = 0; measuredPartIdx = 0; stepDone = {}; render(); });
   document.getElementById('lib-print').addEventListener('click', () => {
    if(sheetEl) sheetEl.innerHTML = renderPrintableManual(item);
    window.print();
@@ -942,7 +1115,7 @@ window.TALAS.kutuphaneUI = (function(){
   hostEl.innerHTML =
    '<div class="paper" style="max-width:1120px">' +
     '<h1>Mobilya Kütüphanesi</h1>' +
-    '<p class="lead" style="margin:4px 0 12px">12 özgün ahşap planı · Önce tam gösterim, ardından adım adım boy kesimi, delik, kavela, açı kesimi ve 3D montaj.</p>' +
+    '<p class="lead" style="margin:4px 0 12px">12 özgün ahşap planı · Büyük plakadan kesim, iki düzlemli cm/mm tezgâh cetvelinde ölçüm ve adım adım 3D montaj.</p>' +
     '<div class="line" style="justify-content:space-between;margin:10px 0">' +
      '<div class="line">' +
       cats.map(([cid, lbl]) => '<button type="button" class="'+(activeCat===cid?'go':'')+'" data-lib-cat="'+cid+'">'+lbl+'</button>').join('') +
@@ -971,7 +1144,7 @@ window.TALAS.kutuphaneUI = (function(){
    sEl.addEventListener('input', () => { searchQuery = sEl.value; render(); });
   }
   hostEl.querySelectorAll('[data-lib-open]').forEach(b => {
-   b.addEventListener('click', () => { selectedId = b.dataset.libOpen; activeStep = 0; stepDone = {}; exploded = 0; render(); });
+   b.addEventListener('click', () => { selectedId = b.dataset.libOpen; activeStep = 0; measuredPartIdx = 0; stepDone = {}; exploded = 0; render(); });
   });
  }
 
@@ -1000,11 +1173,17 @@ window.TALAS.kutuphaneUI = (function(){
  return {
   mount,
   unmount,
-  openItem: id => { selectedId = id; activeStep = 0; stepDone = {}; exploded = 0; render(); },
+  openItem: id => { selectedId = id; activeStep = 0; measuredPartIdx = 0; stepDone = {}; exploded = 0; render(); },
   setStep: idx => goStep(idx),
   getStep: () => activeStep,
+  selectMeasurePart: idx => {
+   const item = selectedId ? window.TALAS.kutuphane.getById(selectedId) : null;
+   if(!item) return;
+   measuredPartIdx = Math.max(0, Math.min(item.parts.length - 1, idx));
+   if(activeStep === 2){ updateLegoCardDom(item); renderFurniture3D(item); }
+  },
   isStepDone: idx => !!stepDone[idx],
-  backToCatalog: () => { selectedId = null; activeStep = 0; stepDone = {}; render(); },
+  backToCatalog: () => { selectedId = null; activeStep = 0; measuredPartIdx = 0; stepDone = {}; render(); },
   getSelectedId: () => selectedId
  };
 })();
