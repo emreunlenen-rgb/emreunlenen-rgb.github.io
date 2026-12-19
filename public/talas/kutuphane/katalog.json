@@ -1,0 +1,462 @@
+[
+    {
+        "wood":  "Masif çam (işlenmemiş)",
+        "id":  "ingo_masa",
+        "subtitle":  "Masif çam mutfak masası",
+        "officialUrl":  "https://www.ikea.com.tr/arama?k=14630009",
+        "safety":  "Masayı kaldırırken iki kişi çalış; işlenmemiş çamı yağ/cila ile korurken ortamı havalandır ve yağlı bezleri kapalı metal kapta sakla.",
+        "parts":  [
+                      "P01 | Masif çam masa tablası | 1 adet | 1200 × 750 × 28 mm",
+                      "A01 | Kare masa ayağı | 4 adet | 702 × 55 × 55 mm",
+                      "K01 | Uzun kayıt (ön/arka) | 2 adet | 1000 × 70 × 20 mm",
+                      "K02 | Kısa kayıt (sol/sağ) | 2 adet | 550 × 70 × 20 mm"
+                  ],
+        "steps":  [
+                      "Tablayı koruyucu mat üzerine ters çevirerek yatır; referans kenarlarını belirle.",
+                      "Uzun ve kısa kayıtları 90° gönye ile çerçeve hâline getirip köşe braketlerini tuttur.",
+                      "Dört masif çam ayağı köşe braketlerine yerleştirip cıvataları önce elle tuttur.",
+                      "Alt çerçeve dış çaprazlarını (AC = BD) eşitle, tüm cıvataları sık ve masayı düz zeminde kontrol et.",
+                      "İşlenmemiş çam yüzeyi 180–240 kum zımpara sonrası yağ, cila veya ahşap verniğiyle koru."
+                  ],
+        "category":  "masa",
+        "name":  "INGO",
+        "difficulty":  "Başlangıç",
+        "manualFile":  "kutuphane/kilavuzlar/masalar/ingo.md",
+        "joinery":  "Kayıt çerçevesi + köşe metal braket + cıvata/somun",
+        "hardware":  [
+                         "4× köşe metal braketi",
+                         "8× M6 cıvata + pul + somun",
+                         "12× tabla sabitleme vidası (hareket paylı)"
+                     ],
+        "articleCode":  "146.300.09",
+        "categoryLabel":  "Masa",
+        "dims":  {
+                     "topT":  28,
+                     "legB":  55,
+                     "h":  730,
+                     "overhang":  45,
+                     "d":  750,
+                     "w":  1200
+                 }
+    },
+    {
+        "wood":  "Masif çam (antika vernik)",
+        "id":  "jokkmokk_masa",
+        "subtitle":  "Masif çam antika vernikli mutfak masası",
+        "officialUrl":  "https://www.ikea.com.tr/arama?k=50211104",
+        "safety":  "Montajdan 2 hafta sonra tüm alyan vidalarını tekrar kontrol edip sık; ahşap mevsimsel nemle çalışabilir.",
+        "parts":  [
+                      "P01 | Masa tablası | 1 adet | 1180 × 740 × 26 mm",
+                      "A01 | Masa ayağı | 4 adet | 714 × 52 × 52 mm",
+                      "K01 | Uzun kayıt | 2 adet | 996 × 65 × 18 mm",
+                      "K02 | Kısa kayıt | 2 adet | 556 × 65 × 18 mm"
+                  ],
+        "steps":  [
+                      "Tabla alt yüzünü temiz yumuşak zemin üzerine koy.",
+                      "Kayıt çerçevesini kavelalarla ayaklara kuru prova ederek hizala.",
+                      "Köşe cıvatalarını alyan anahtarla çapraz sırayla sık.",
+                      "Çaprazları (AC = BD) ve dört ayağın düz zeminde sallanmadığını doğrula."
+                  ],
+        "category":  "masa",
+        "name":  "JOKKMOKK (Masa)",
+        "difficulty":  "Başlangıç",
+        "manualFile":  "kutuphane/kilavuzlar/masalar/jokkmokk_masa.md",
+        "joinery":  "Kavela + köşe cıvata + alt kayıt çerçevesi",
+        "hardware":  [
+                         "8× ahşap kavela",
+                         "8× alyan bağlantı vidası",
+                         "4× köşe takviye plakası"
+                     ],
+        "articleCode":  "502.111.04",
+        "categoryLabel":  "Masa",
+        "dims":  {
+                     "topT":  26,
+                     "legB":  52,
+                     "h":  740,
+                     "overhang":  40,
+                     "d":  740,
+                     "w":  1180
+                 }
+    },
+    {
+        "wood":  "Dişbudak kaplama + masif huş ayaklar",
+        "id":  "lisabo_masa",
+        "subtitle":  "Dişbudak kaplama tabla ve masif huş ayaklı masa",
+        "officialUrl":  "https://www.ikea.com.tr/arama?k=70294339",
+        "safety":  "Kaplama yüzeyi sert zımparalama; konik ayakları yana doğru kanırtarak çevirme, iki kişiyle dik kaldır.",
+        "parts":  [
+                      "P01 | Dişbudak kaplama masa tablası | 1 adet | 1400 × 780 × 24 mm",
+                      "A01 | Konik masif huş ayak (kama bağlantılı) | 4 adet | 716 × Ø48 mm (eğimli)"
+                  ],
+        "steps":  [
+                      "Tablayı çizilmeye karşı yumuşak koruyucu örtü üzerine ters yerleştir.",
+                      "Her masif huş ayağı kendi açılı kama yuvasına yön işaretine göre oturt.",
+                      "Tekli bağlantı elemanını aşırı zorlamadan kilitle.",
+                      "Masayı iki kişiyle çevirip dört ayağın zemine eşit bastığını kontrol et."
+                  ],
+        "category":  "masa",
+        "name":  "LISABO",
+        "difficulty":  "Orta",
+        "manualFile":  "kutuphane/kilavuzlar/masalar/lisabo.md",
+        "joinery":  "Kama kavelalı (wedge dowel) tek bağlantı mekanizması",
+        "hardware":  [
+                         "4× kama kavela bağlantı yuvası",
+                         "4× tekli kilitleme vidası / anahtar"
+                     ],
+        "articleCode":  "702.943.39",
+        "categoryLabel":  "Masa",
+        "dims":  {
+                     "topT":  24,
+                     "legB":  48,
+                     "h":  740,
+                     "overhang":  60,
+                     "d":  780,
+                     "w":  1400
+                 }
+    },
+    {
+        "wood":  "Masif akasya (ağır sert ağaç)",
+        "id":  "skogsta_masa",
+        "subtitle":  "Masif akasya 8 kişilik yemek masası",
+        "officialUrl":  "https://www.ikea.com.tr/arama?k=70419264",
+        "safety":  "Masif akasya tabla çok ağırdır — tek başına kaldırma! Parmak sıkışmasına karşı montajda destek takozları kullan.",
+        "parts":  [
+                      "P01 | Masif akasya tabla (kalın) | 1 adet | 2350 × 1000 × 36 mm",
+                      "A01 | Masif akasya kalın ayak | 4 adet | 694 × 85 × 85 mm",
+                      "K01 | Alt uzun travers kayıt | 2 adet | 1980 × 90 × 32 mm",
+                      "K02 | Yan ayak bağlantı traversi | 2 adet | 720 × 85 × 32 mm"
+                  ],
+        "steps":  [
+                      "Ağır masif akasya tablayı en az iki kişiyle koruyucu yüzey üzerine yerleştir.",
+                      "İki yan ayak çiftini yan traverslerle birleştirip 90° gönye kontrolü yap.",
+                      "Uzun alt travers kayıtlarını bağlayarak rijit alt iskeleti oluştur.",
+                      "Tablayı mevsimsel çalışmaya izin veren oval delikli bağlantılarla iskelete sabitle.",
+                      "Çaprazları ölç ve tüm cıvataları torklu biçimde sırayla sık."
+                  ],
+        "category":  "masa",
+        "name":  "SKOGSTA",
+        "difficulty":  "İleri",
+        "manualFile":  "kutuphane/kilavuzlar/masalar/skogsta.md",
+        "joinery":  "Ağır masif alt karkas + travers kayıt + pul/somunlu cıvata",
+        "hardware":  [
+                         "16× M8 bağlantı cıvatası + rondela",
+                         "8× ahşap kavela",
+                         "12× tabla hareket paylı bağlantı vidası"
+                     ],
+        "articleCode":  "704.192.64",
+        "categoryLabel":  "Masa",
+        "dims":  {
+                     "topT":  36,
+                     "legB":  85,
+                     "h":  730,
+                     "overhang":  90,
+                     "d":  1000,
+                     "w":  2350
+                 }
+    },
+    {
+        "wood":  "Masif çam / sert ağaç",
+        "id":  "stefan_sandalye",
+        "subtitle":  "Masif çam klasik yemek sandalyesi",
+        "officialUrl":  "https://www.ikea.com.tr/arama?k=90339233",
+        "safety":  "Dört ayak tam düz zemine oturmadan vidaları sonuna kadar sıkma; aksi hâlde sandalye çapraz sallanır.",
+        "parts":  [
+                      "A01 | Arka ayak + sırt dikmesi | 2 adet | 900 × 38 × 32 mm",
+                      "A02 | Ön ayak | 2 adet | 440 × 35 × 35 mm",
+                      "P01 | Masif oturma tablası | 1 adet | 420 × 370 × 20 mm",
+                      "K01 | Oturma kayıtları | 4 adet | 340–360 × 55 × 20 mm",
+                      "K02 | Sırt yatay çıtaları | 2 adet | 350 × 60 × 18 mm"
+                  ],
+        "steps":  [
+                      "Önce iki yan çerçeveyi (ön ayak + arka dikme + yan kayıt) kavelalarla birleştir.",
+                      "Sırt çıtalarını ve ön/arka kayıtları iki yan çerçevenin arasına yerleştir.",
+                      "Sandalyeyi düz zemine koyup dört ayağın sallanmadan bastığını gör, sonra alyan vidaları sık.",
+                      "Oturma tablasını alttan dört köşe vidasıyla sabitle."
+                  ],
+        "category":  "sandalye",
+        "name":  "STEFAN",
+        "difficulty":  "Başlangıç",
+        "manualFile":  "kutuphane/kilavuzlar/sandalyeler/stefan.md",
+        "joinery":  "Ø8 kavela (101350) + alyan başlık vida (104322)",
+        "hardware":  [
+                         "8× ahşap kavela (ref. 101350)",
+                         "10× alyan vida (ref. 104322)",
+                         "4× oturma sabitleme vidası"
+                     ],
+        "articleCode":  "903.392.33",
+        "categoryLabel":  "Sandalye",
+        "dims":  {
+                     "d":  490,
+                     "w":  420,
+                     "seatD":  370,
+                     "seatH":  450,
+                     "h":  900
+                 }
+    },
+    {
+        "wood":  "Masif çam (işlenmemiş)",
+        "id":  "ivar_sandalye",
+        "subtitle":  "Masif çam doğal ahşap sandalye",
+        "officialUrl":  "https://www.ikea.com.tr/arama?k=90263902",
+        "safety":  "Silindirik somunların vida eksenine tam dik baktığından emin ol; zorlayarak vida dişini sıyırma.",
+        "parts":  [
+                      "A01 | Yüksek sırt dikmesi | 2 adet | 950 × 40 × 30 mm",
+                      "A02 | Ön ayak | 2 adet | 440 × 36 × 36 mm",
+                      "P01 | Masif çam oturak | 1 adet | 410 × 390 × 20 mm",
+                      "K02 | Sırt çıtaları ve kayıtlar | 6 adet | 330–370 × 45 × 18 mm"
+                  ],
+        "steps":  [
+                      "Arka sırt dikmeleri ile yatay sırt çıtalarını kavela kullanarak birleştir.",
+                      "Ön ayakları ve yan alt kayıtları silindirik somunların yuva yönüne dikkat ederek tak.",
+                      "Düz zeminde gönye ve denge kontrolü yaptıktan sonra tüm cıvataları sık.",
+                      "Oturak tablasını hizalayıp alttan vidala; ham çamı istenirse yağla/vernikle."
+                  ],
+        "category":  "sandalye",
+        "name":  "IVAR (Sandalye)",
+        "difficulty":  "Başlangıç",
+        "manualFile":  "kutuphane/kilavuzlar/sandalyeler/ivar_sandalye.md",
+        "joinery":  "Kavela + gizli silindirik somun + alyan cıvata",
+        "hardware":  [
+                         "10× ahşap kavela",
+                         "8× silindirik somun + M6 cıvata",
+                         "4× oturak vidası"
+                     ],
+        "articleCode":  "902.639.02",
+        "categoryLabel":  "Sandalye",
+        "dims":  {
+                     "d":  500,
+                     "w":  410,
+                     "seatD":  390,
+                     "seatH":  450,
+                     "h":  950
+                 }
+    },
+    {
+        "wood":  "Masif çam / kauçuk ağacı / huş",
+        "id":  "ingolf_sandalye",
+        "subtitle":  "Geleneksel çerçeveli masif ahşap sandalye",
+        "officialUrl":  "https://www.ikea.com.tr/arama?k=INGOLF+sandalye",
+        "safety":  "Sandalye üzerinde ayakta durma; köşe destek takozları yanal yük direnci için eksiksiz takılmalıdır.",
+        "parts":  [
+                      "A01 | Arka çerçeve ve sırt paneli | 1 adet | 430 × 910 mm",
+                      "A02 | Ön ayak | 2 adet | 425 × 38 × 38 mm",
+                      "K01 | Oturma çerçeve kayıtları | 4 adet | 350–400 × 58 × 20 mm",
+                      "P01 | Şekilli oturma tablası | 1 adet | 430 × 390 × 22 mm"
+                  ],
+        "steps":  [
+                      "Arka sırt çerçevesine yan oturma kayıtlarını kavela ile oturt.",
+                      "Ön ayakları ve ön kaydı birleştirip arka gruba bağla.",
+                      "Dört köşe destek takozunu sabitleyip düz zeminde denge kontrolü yap.",
+                      "Oturma tablasını eşit ön/yan taşmayla alttan vidala."
+                  ],
+        "category":  "sandalye",
+        "name":  "INGOLF (Sandalye)",
+        "difficulty":  "Orta",
+        "manualFile":  "kutuphane/kilavuzlar/sandalyeler/ingolf_sandalye.md",
+        "joinery":  "Kavela + köşe destek takozu + bağlantı cıvatası",
+        "hardware":  [
+                         "8× ahşap kavela",
+                         "8× bağlantı cıvatası + pul",
+                         "4× köşe takviye bloğu",
+                         "4× oturak vidası"
+                     ],
+        "articleCode":  "701.032.50",
+        "categoryLabel":  "Sandalye",
+        "dims":  {
+                     "d":  520,
+                     "w":  430,
+                     "seatD":  390,
+                     "seatH":  440,
+                     "h":  910
+                 }
+    },
+    {
+        "wood":  "Masif çam (antika vernik)",
+        "id":  "jokkmokk_sandalye",
+        "subtitle":  "Masif çam antika vernikli yemek sandalyesi",
+        "officialUrl":  "https://www.ikea.com.tr/arama?k=50211104",
+        "safety":  "Sıfırdan üretimde arka ayak eğim açısını (yaklaşık 5–8°) şablonla iki ayakta birebir eşitle.",
+        "parts":  [
+                      "A01 | Arka sırt ayakları | 2 adet | 900 × 36 × 30 mm",
+                      "A02 | Ön ayaklar | 2 adet | 425 × 34 × 34 mm",
+                      "P01 | Oturma tablası | 1 adet | 410 × 370 × 20 mm",
+                      "K01 | Kayıt ve alt gergi çıtaları | 6 adet | 330–360 × 45 × 18 mm"
+                  ],
+        "steps":  [
+                      "Sol ve sağ yan ayak/kayıt çiftlerini kavelalarla oluştur.",
+                      "Sırt çıtası ve ön/arka kayıtları araya yerleştirip vidaları yarım sık.",
+                      "Düz zeminde dört ayağı oturtup çapraz sırayla son sıkmayı yap.",
+                      "Oturma tablasını alttan sabitle."
+                  ],
+        "category":  "sandalye",
+        "name":  "JOKKMOKK (Sandalye)",
+        "difficulty":  "Başlangıç",
+        "manualFile":  "kutuphane/kilavuzlar/sandalyeler/jokkmokk_sandalye.md",
+        "joinery":  "Kavela + açılı sırt bağlantısı + alt kayıt çerçevesi",
+        "hardware":  [
+                         "8× kavela",
+                         "10× alyan vida",
+                         "4× oturak sabitleme vidası"
+                     ],
+        "articleCode":  "502.111.04",
+        "categoryLabel":  "Sandalye",
+        "dims":  {
+                     "d":  470,
+                     "w":  410,
+                     "seatD":  370,
+                     "seatH":  440,
+                     "h":  900
+                 }
+    },
+    {
+        "wood":  "Masif kayın (işlenmemiş)",
+        "id":  "bekvam_tabure",
+        "subtitle":  "Masif kayın 2 basamaklı ahşap tabure",
+        "officialUrl":  "https://www.ikea.com.tr/arama?k=60178887",
+        "safety":  "Maksimum yük 100 kg. Kaygan parlak cila uygulama; en üst basamakta dengesiz uzanma ve düzenli vida kontrolünü ihmal etme.",
+        "parts":  [
+                      "P01 | Üst basamak (taşıma yarıklı) | 1 adet | 430 × 215 × 22 mm",
+                      "P02 | Alt basamak | 1 adet | 380 × 175 × 22 mm",
+                      "A01 | Eğimli masif kayın yan ayaklar | 4 adet | 515 × 48 × 24 mm",
+                      "K01 | Yatay gergi ve destek kayıtları | 4 adet | 340–370 × 45 × 20 mm"
+                  ],
+        "steps":  [
+                      "Sol ve sağ yan A-çerçevelerini eğimli ayaklar ve yan desteklerle kur.",
+                      "Arka gergi çıtalarını takarak iki yan çerçeveyi birleştir.",
+                      "Alt ve üst masif kayın basamakları kavela ve vidalarla sabitle.",
+                      "Düz zeminde 4 ayağın tam oturduğunu doğrula; kaymaz yüzey için mat yağ veya kaymaz şerit düşün."
+                  ],
+        "category":  "tabure",
+        "name":  "BEKVÄM",
+        "difficulty":  "Orta",
+        "manualFile":  "kutuphane/kilavuzlar/tabureler/bekvam.md",
+        "joinery":  "Açılı ayak + 2 basamaklı kavela ve çapraz kayıt bağlantısı",
+        "hardware":  [
+                         "8× ahşap kavela",
+                         "12× alyan bağlantı vidası",
+                         "8× basamak sabitleme vidası"
+                     ],
+        "articleCode":  "601.788.87",
+        "categoryLabel":  "Tabure",
+        "dims":  {
+                     "d":  390,
+                     "w":  430,
+                     "topT":  22,
+                     "legB":  32,
+                     "h":  500
+                 }
+    },
+    {
+        "wood":  "Masif çam (işlenmemiş)",
+        "id":  "oddvar_tabure",
+        "subtitle":  "Masif çam 4 ayaklı klasik tabure",
+        "officialUrl":  "https://www.ikea.com.tr/arama?k=20249330",
+        "safety":  "Maksimum yük 100 kg. Sıfırdan üretimde 4 ayağın boyunu tek dayamada (stop block) birebir aynı kes.",
+        "parts":  [
+                      "P01 | Kare masif çam oturma tablası | 1 adet | 280 × 280 × 22 mm",
+                      "A01 | Hafif dışa açılı çam ayak | 4 adet | 435 × 32 × 32 mm",
+                      "K01 | Üst kayıt çıtaları | 4 adet | 220 × 40 × 18 mm",
+                      "K02 | Alt ayak basma gergi çıtaları | 4 adet | 250 × 28 × 18 mm"
+                  ],
+        "steps":  [
+                      "İki karşılıklı yan çerçeveyi (2 ayak + 1 üst kayıt + 1 alt gergi) kur.",
+                      "Kalan üst ve alt kayıtlarla iki çerçeveyi kare iskelete birleştir.",
+                      "Oturma tablasını eşit taşmayla üst kayıtlara alttan vidala.",
+                      "Düz zeminde 4 ayağı kontrol edip tüm vidaları son kez sık."
+                  ],
+        "category":  "tabure",
+        "name":  "ODDVAR",
+        "difficulty":  "Başlangıç",
+        "manualFile":  "kutuphane/kilavuzlar/tabureler/oddvar.md",
+        "joinery":  "Kare oturak + 4 ayak + 8 alt/üst kayıt (kavela \u0026 vida)",
+        "hardware":  [
+                         "8× ahşap kavela",
+                         "12× bağlantı vidası",
+                         "4× oturak alt vidası"
+                     ],
+        "articleCode":  "202.493.30",
+        "categoryLabel":  "Tabure",
+        "dims":  {
+                     "topT":  22,
+                     "legB":  32,
+                     "h":  450,
+                     "d":  320,
+                     "w":  320,
+                     "seatW":  280
+                 }
+    },
+    {
+        "wood":  "Masif çam / venge boyalı ahşap",
+        "id":  "ingolf_tabure",
+        "subtitle":  "Dikdörtgen masif ahşap tabure",
+        "officialUrl":  "https://www.ikea.com.tr/arama?k=40248527",
+        "safety":  "Tabureyi merdiven yerine kullanma; tüm gergi çıtalarının sıkı olduğundan emin ol.",
+        "parts":  [
+                      "P01 | Dikdörtgen oturma tablası | 1 adet | 400 × 300 × 24 mm",
+                      "A01 | Kare ahşap ayak | 4 adet | 426 × 36 × 36 mm",
+                      "K01 | Uzun üst/alt kayıtlar | 4 adet | 300 × 45 × 18 mm",
+                      "K02 | Kısa üst/alt kayıtlar | 4 adet | 200 × 45 × 18 mm"
+                  ],
+        "steps":  [
+                      "Kısa yan ayak çiftlerini kavela ve kayıtlarla birleştir.",
+                      "Uzun kayıtları ve alt ayak gergilerini takarak dikdörtgen gövdeyi oluştur.",
+                      "Gönye ve çapraz (AC = BD) kontrolü yapıp vidaları sık.",
+                      "Dikdörtgen oturma tablasını alttan dört köşeden sabitle."
+                  ],
+        "category":  "tabure",
+        "name":  "INGOLF (Tabure)",
+        "difficulty":  "Başlangıç",
+        "manualFile":  "kutuphane/kilavuzlar/tabureler/ingolf_tabure.md",
+        "joinery":  "Kayıt çerçevesi + alt gergi + kavela \u0026 alyan vida",
+        "hardware":  [
+                         "8× kavela",
+                         "8× alyan bağlantı vidası",
+                         "4× oturak sabitleme vidası"
+                     ],
+        "articleCode":  "402.485.27",
+        "categoryLabel":  "Tabure",
+        "dims":  {
+                     "d":  300,
+                     "w":  400,
+                     "topT":  24,
+                     "legB":  36,
+                     "h":  450
+                 }
+    },
+    {
+        "wood":  "Bükülmüş huş kontrplak / huş kaplama",
+        "id":  "kyrre_tabure",
+        "subtitle":  "Huş 3 ayaklı istiflenebilir ahşap tabure",
+        "officialUrl":  "https://www.ikea.com.tr/arama?k=60416925",
+        "safety":  "Bükülmüş lamine ayakları sıfırdan üretmek için buhar veya kalıplı soğuk laminasyon gerekir; keskin köşe zımparası şarttır.",
+        "parts":  [
+                      "P01 | Üçgen yuvarlatılmış huş oturma tablası | 1 adet | Ø340 × 18 mm",
+                      "A01 | L-bükümlü huş lamine ayak (120°) | 3 adet | 440 × 38 × 22 mm"
+                  ],
+        "steps":  [
+                      "Oturma tablasını çizilmemesi için yumuşak yüzey üzerine ters koy.",
+                      "3 adet L-bükümlü huş ayağı 120° simetri eksenindeki deliklere oturt.",
+                      "Her ayağın 3 vidasını önce elle tuttur, ardından dengeli biçimde sık.",
+                      "Tabureyi çevirip üç ayağın zemin temasını doğrula (3 ayaklı yapı düzensiz zeminde sallanmaz!)."
+                  ],
+        "category":  "tabure",
+        "name":  "KYRRE",
+        "difficulty":  "Orta",
+        "manualFile":  "kutuphane/kilavuzlar/tabureler/kyrre.md",
+        "joinery":  "Üçgen simetrik (120°) bükülmüş ahşap ayak + alt plaka vidası",
+        "hardware":  [
+                         "9× M6 vida + pul (ayak başı 3 bağlantı)",
+                         "3× zemin koruyucu keçe"
+                     ],
+        "articleCode":  "604.169.25",
+        "categoryLabel":  "Tabure",
+        "dims":  {
+                     "topT":  18,
+                     "seatDia":  340,
+                     "legB":  30,
+                     "h":  450,
+                     "d":  380,
+                     "w":  420
+                 }
+    }
+]
