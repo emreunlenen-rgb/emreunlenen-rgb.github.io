@@ -63,11 +63,25 @@ output.is-ok{color:#1f6f4f}
 #sheet{display:none}
 
 /* 3D Atolye Gorunumu */
-.workshop-shell{display:flex;flex-direction:column;min-height:calc(100dvh - 58px)}
+.workshop-shell{display:flex;flex-direction:column;height:calc(100dvh - 58px)}
 .ws-topbar{background:#212924;border-bottom:1px solid #3b463d;padding:10px 3%;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .ws-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .ws-cams{display:flex;gap:6px;flex-wrap:wrap}
 .btn-dark,.cam-btn{background:#2e3831;color:#f5eedc;border:1px solid #4e5b51;padding:7px 10px;font-size:12.5px;font-weight:700}
+header nav .btn-dark.is-nav-active{background:#f5bc55;color:#172a21;border-color:#f5bc55}
+.hub-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px;padding-bottom:10px;border-bottom:1px solid #c6ccbe}
+.hub-tab{background:#e7e4d7;color:#193830;border:1px solid #b3bca9;padding:8px 14px;font-weight:700;font-size:13.5px}
+.hub-tab.active{background:#193830;color:#fff;border-color:#193830}
+.spec-pills{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}
+.spec-pill{background:#eef5f0;border:1px solid #b6d1c1;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.spec-pill small{color:#3c5c50;font-family:system-ui;font-weight:600}
+.spec-pill strong{font:bold 16px monospace;color:#14382c}
+.angle-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+.angle-tbl th,.angle-tbl td{border-bottom:1px solid #354238;padding:6px 5px;text-align:left;vertical-align:top}
+.angle-tbl th{color:#ecb872;font:bold 11px monospace}
+.miter-pill{display:inline-block;padding:1px 5px;border-radius:4px;font:bold 11px monospace;background:#2f2412;color:#ffd27d;border:1px solid #8a6420}
+.miter-pill.is-90{background:#162920;color:#9de8c2;border-color:#2e6b4f}
+.arch-svg{width:100%;height:auto;background:#132120;border:1px solid #354842;border-radius:8px;display:block;margin:8px 0}
 .cam-btn.active{border-color:#f5bc55;color:#f5bc55;background:#1e2620}
 .cam-select{width:auto!important;display:inline-block!important;margin:0!important;padding:6px 8px!important;font-size:12.5px!important;font-weight:700;background:#2e3831!important;color:#f5eedc!important;border:1px solid #4e5b51!important;border-radius:6px}
 .stepper{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px;padding:8px 12px;background:#e8e5d8;border-radius:8px;font:bold 12px monospace}
@@ -212,7 +226,8 @@ dialog#equip-dialog::backdrop{background:rgba(10,16,14,.68)}
 .nudge-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 10px}
 .nudge-row button{padding:7px 4px;font-size:12.5px}
 .live-readout{background:#131a16;border:1px solid #39483d;padding:8px 10px;border-radius:5px;font-size:13px;margin:8px 0 10px;color:#f5e2ba}
-.muted{color:#b6bfb6;font-size:13px}
+.muted{color:#4b6159;font-size:13px}
+.ws-aside .muted{color:#b6bfb6}
 .box-alert{background:#2d1c16;border:1px solid #b94c2e;border-radius:8px;padding:12px;font-size:13.5px}
 .box-alert b{color:#ffb499;display:block;margin-bottom:6px}
 .piece-list{display:flex;flex-direction:column;gap:8px}
@@ -297,6 +312,7 @@ body.is-workshop .pdf-studio-head{background:#193830;padding:10px 3%}
 .pdf-ws{min-height:calc(100dvh - 116px)}
 
 @media(max-width:860px){
+ .workshop-shell{height:auto;min-height:calc(100dvh - 58px)}
  .ws-main{display:flex;flex-direction:column}
  .ws-view{height:44dvh;min-height:240px}
  .ws-aside{border-left:none;border-top:1px solid #3c473e;overflow:visible}
@@ -318,14 +334,10 @@ body.is-workshop .pdf-studio-head{background:#193830;padding:10px 3%}
 <body>
 <header>
  <button type="button" onclick="TALAS.uygulama.home()">TALAŞ</button>
- <nav>
-  <button type="button" class="btn-dark" onclick="TALAS.uygulama.home()">Ustalık Defteri (25)</button>
-  <button type="button" class="btn-dark" id="nav-training" onclick="TALAS.uygulama.openTrainingSet()">⚡ Alet Eğitimi</button>
-  <button type="button" class="btn-dark" id="nav-pdf-studio" onclick="TALAS.uygulama.openPdfStudio()">PDF Atölye Stüdyosu</button>
-  <button type="button" class="btn-dark" id="nav-library" onclick="TALAS.uygulama.openLibrary()">Mobilya Kütüphanesi (12)</button>
-  <button type="button" class="btn-dark" id="nav-tool-guide" onclick="TALAS.uygulama.openToolGuide()">Aletler &amp; Güvenlik</button>
-  <button type="button" class="btn-dark" id="nav-equip" onclick="TALAS.uygulama.openEquipModal()">⚙ Ekipmanım</button>
-  <a href="atolye/index.html">Bağımsız 3D masa atölyesi ↗</a>
+ <nav aria-label="Ana bölümler">
+  <button type="button" class="btn-dark is-nav-active" id="nav-home" onclick="TALAS.uygulama.home()">Ustalık Defteri</button>
+  <button type="button" class="btn-dark" id="nav-library" onclick="TALAS.uygulama.openLibrary()">Mobilya Kütüphanesi</button>
+  <button type="button" class="btn-dark" id="nav-hub" onclick="TALAS.uygulama.openHub('egitim')">Atölye Merkezi</button>
  </nav>
 </header>
 <main id="app"></main>

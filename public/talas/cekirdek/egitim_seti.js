@@ -120,12 +120,11 @@ window.TALAS.egitimSeti = (function(){
  function renderPage(){
   const sum = getSummary();
   const arac = window.TALAS.araclar;
-  return '<div class="paper" style="max-width:1080px">' +
-   '<div class="line" style="justify-content:space-between">' +
-    '<button type="button" onclick="TALAS.uygulama.home()">← Modeller</button>' +
-    '<small>TEORİ: '+sum.doneTheory+' / '+sum.total+' · ORT. PROFESYONELLİK: '+sum.avgScore+' / 100</small>' +
+  return '<div>' +
+   '<div class="line" style="justify-content:space-between;margin-bottom:8px">' +
+    '<h2 style="margin:0">Elektrikli Alet Eğitim Seti &amp; Profesyonellik Puanı</h2>' +
+    '<small>TEORİ: '+sum.doneTheory+' / '+sum.total+' · ORT. PUAN: '+sum.avgScore+' / 100</small>' +
    '</div>' +
-   '<h1>Elektrikli Alet Eğitim Seti &amp; Profesyonellik Puanı</h1>' +
    '<div class="prof-row" style="margin:12px 0 18px">' +
     sum.scores.map(sc => {
      const t = arac && arac.TOOLS[sc.id];

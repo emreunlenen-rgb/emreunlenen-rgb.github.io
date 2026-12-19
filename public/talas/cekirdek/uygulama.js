@@ -11,7 +11,8 @@ window.TALAS.uygulama = (function(){
  let sheetEl = null;
  let warnEl = null;
 
- let currentScreen = 'home'; // home | series | manual | plan | workshop | result
+ let currentScreen = 'home'; // home | series | manual | workshop | result | library | hub
+ let activeHubTab = 'egitim'; // egitim | aletler | ekipman | pdf
  let track = null;
  let index = 0;
  let task = null;
@@ -37,8 +38,16 @@ window.TALAS.uygulama = (function(){
   }
  }
 
+ function setNavActive(which){
+  const map = { home: 'nav-home', library: 'nav-library', hub: 'nav-hub' };
+  Object.keys(map).forEach(k => {
+   const el = document.getElementById(map[k]);
+   if(el) el.classList.toggle('is-nav-active', k === which);
+  });
+ }
+
  function stepperHtml(activeIdx){
-  const items = ['1 · Kılavuz', '2 · Planlama', '3 · 3D Uygulama & Ölçüm', '4 · Sonuç'];
+  const items = ['1 · Kılavuz & Malzeme', '2 · 3D Uygulama', '3 · Tamamlandı'];
   return '<div class="stepper" aria-label="Bölüm aşamaları">' +
    items.map((lbl, i) => '<span class="st-item' + (i < activeIdx ? ' is-done' : (i === activeIdx ? ' is-now' : '')) + '">' + (i < activeIdx ? '✓ ' : '') + lbl + '</span>').join('') +
   '</div>';
@@ -71,6 +80,7 @@ window.TALAS.uygulama = (function(){
   if(window.TALAS.pdf && window.TALAS.pdf.studyo) window.TALAS.pdf.studyo.unmount();
   destroyScene();
   currentScreen = 'library';
+  setNavActive('library');
   if(window.TALAS.kutuphaneUI){
    window.TALAS.kutuphaneUI.mount(appEl, sheetEl);
   }
@@ -80,84 +90,95 @@ window.TALAS.uygulama = (function(){
   if(!window.TALAS.ekipman) return;
   window.TALAS.ekipman.openModal(() => {
    if(currentScreen === 'manual') manual(index);
-   else if(currentScreen === 'pdf_studio' && window.TALAS.pdf && window.TALAS.pdf.studyo){
-    window.TALAS.pdf.studyo.setTab(window.TALAS.pdf.studyo.getActiveTab());
-   }else if(currentScreen === 'home'){
-    home();
-   }
+   else if(currentScreen === 'hub') openHub(activeHubTab);
+   else if(currentScreen === 'home') home();
   });
  }
 
- function openTrainingSet(){
-  destroyScene();
-  currentScreen = 'training_set';
-  const eg = window.TALAS.egitimSeti;
-  if(!eg) return;
-  setPage(eg.renderPage(), false);
-  eg.bind(appEl, () => openTrainingSet());
- }
-
- function openToolGuide(){
-  destroyScene();
-  currentScreen = 'tool_guide';
-  const arac = window.TALAS.araclar;
-  if(!arac) return;
-  setPage(
-   '<div class="paper" style="max-width:1080px">' +
-    '<div class="line" style="justify-content:space-between">' +
-     '<button type="button" onclick="TALAS.uygulama.home()">← Modeller</button>' +
-     '<button type="button" class="go" onclick="TALAS.uygulama.openTrainingSet()">⚡ Elektrikli Alet Eğitim Seti &amp; Puanım →</button>' +
-    '</div>' +
-    '<h1>Marangozluk Aletleri, Teknikler ve Güvenlik Rehberi</h1>' +
-    '<p class="lead">Her aracın çalışma prensibini efektli simülasyonla incele, <strong>▶ Efekti Sına</strong> düğmesiyle işlem sesini ve hareketini gör, çalışmaya başlamadan güvenlik önlemlerini doğrula.</p>' +
-    '<p class="safety-note">Uyarı: Bu animasyonlu rehber eğitim ve farkındalık amaçlıdır; gerçek elektrikli ve el aletlerinin kullanımında üretici kılavuzu, koruyucu donanım ve usta gözetimi zorunludur.</p>' +
-    '<div class="tool-grid">' +
-     arac.getAll().map(t => arac.renderToolCard(t, false)).join('') +
-    '</div>' +
-   '</div>',
-   false
-  );
-  arac.bindEffects(appEl);
- }
-
- function openPdfStudio(){
+ function openHub(tab){
+  if(tab) activeHubTab = tab;
   if(window.TALAS.kutuphaneUI) window.TALAS.kutuphaneUI.unmount();
+  if(activeHubTab !== 'pdf' && window.TALAS.pdf && window.TALAS.pdf.studyo) window.TALAS.pdf.studyo.unmount();
   destroyScene();
-  currentScreen = 'pdf_studio';
-  if(window.TALAS.pdf && window.TALAS.pdf.studyo){
-   window.TALAS.pdf.studyo.mount(appEl, sheetEl);
+  currentScreen = 'hub';
+  setNavActive('hub');
+  document.body.classList.remove('is-workshop');
+
+  const tabs = [
+   ['egitim', '⚡ Alet Eğitimi & Puanım'],
+   ['aletler', '🧰 Aletler & Güvenlik'],
+   ['ekipman', '⚙ Ekipmanım'],
+   ['pdf', '📄 PDF’ten Model Üret']
+  ];
+
+  const headerHtml =
+   '<div class="paper" style="max-width:1120px">' +
+    '<div class="line" style="justify-content:space-between">' +
+     '<h1 style="margin:4px 0">Atölye Merkezi</h1>' +
+     '<a href="atolye/index.html" class="btn-dark" style="text-decoration:none;border-radius:6px">Bağımsız 3D Masa Atölyesi ↗</a>' +
+    '</div>' +
+    '<div class="hub-tabs" role="tablist">' +
+     tabs.map(([id, lbl]) => '<button type="button" role="tab" class="hub-tab'+(activeHubTab===id?' active':'')+'" data-hub-tab="'+id+'">'+lbl+'</button>').join('') +
+    '</div>' +
+    '<div id="hub-body"></div>' +
+   '</div>';
+
+  appEl.innerHTML = headerHtml;
+  appEl.querySelectorAll('[data-hub-tab]').forEach(btn => {
+   btn.addEventListener('click', () => openHub(btn.dataset.hubTab));
+  });
+
+  const bodyEl = document.getElementById('hub-body');
+  if(activeHubTab === 'egitim' && window.TALAS.egitimSeti){
+   bodyEl.innerHTML = window.TALAS.egitimSeti.renderPage();
+   window.TALAS.egitimSeti.bind(bodyEl, () => openHub('egitim'));
+  }else if(activeHubTab === 'aletler' && window.TALAS.araclar){
+   const arac = window.TALAS.araclar;
+   bodyEl.innerHTML =
+    '<p class="safety-note">Eğitim amaçlı animasyonlu alet rehberidir; gerçek makinelerde üretici kılavuzu ve KKD zorunludur.</p>' +
+    '<div class="tool-grid">' + arac.getAll().map(t => arac.renderToolCard(t, false)).join('') + '</div>';
+   arac.bindEffects(bodyEl);
+  }else if(activeHubTab === 'ekipman' && window.TALAS.ekipman){
+   const badges = kayit.getBadges ? kayit.getBadges() : [];
+   bodyEl.innerHTML =
+    window.TALAS.ekipman.renderInlinePanel() +
+    '<section class="badge-strip" style="margin-top:16px">' +
+     '<div class="line" style="justify-content:space-between"><strong>Ustalık Rozetleri</strong><small>'+badges.filter(b=>b.unlocked).length+' / '+badges.length+'</small></div>' +
+     '<div class="badges-row">' +
+      badges.map(b => '<span class="badge-pill'+(b.unlocked ? ' is-earned' : (b.started ? ' is-prog' : ''))+'">'+b.icon+' '+b.title+' <b>'+b.cur+'/5</b></span>').join('') +
+     '</div>' +
+    '</section>';
+   window.TALAS.ekipman.bindInlinePanel(bodyEl, () => openHub('ekipman'));
+  }else if(activeHubTab === 'pdf' && window.TALAS.pdf && window.TALAS.pdf.studyo){
+   window.TALAS.pdf.studyo.mount(bodyEl, sheetEl);
   }
+  window.scrollTo(0, 0);
  }
+
+ function openTrainingSet(){ openHub('egitim'); }
+ function openToolGuide(){ openHub('aletler'); }
+ function openPdfStudio(){ openHub('pdf'); }
 
  function home(){
   currentScreen = 'home';
   track = null;
-  const eco = kayit.getEconomy();
-  const badges = kayit.getBadges ? kayit.getBadges() : [];
-  const stats = kayit.getStats ? kayit.getStats() : { hatasiz: 0, toplamKanit: 0 };
+  setNavActive('home');
+  const stats = kayit.getStats ? kayit.getStats() : { hatasiz: 0 };
   setPage(
-   '<div class="hero-bar"><small>USTALIK DEFTERİ　/　3D YETERLİLİK '+totalProof()+' / 25　·　PLAN '+totalPlan()+' / 25</small>' +
-   '<small class="eco-pill">Masa Kasası: '+eco.kasa.toLocaleString('tr-TR')+' ₺ · Hatasız: '+stats.hatasiz+'</small></div>' +
-   '<h1>İlk parçanı seç.</h1>' +
-   (window.TALAS.egitimSeti ? window.TALAS.egitimSeti.renderHomeBanner() : '') +
+   '<div class="hero-bar"><small>USTALIK DEFTERİ · 3D TAMAMLANAN '+totalProof()+' / 25 · TÜM KADEMELER AÇIK</small>' +
+   '<small class="eco-pill">Hatasız: '+stats.hatasiz+'</small></div>' +
+   '<h1>Üretmek istediğin modeli seç.</h1>' +
    '<section class="grid">' +
    tracks.map((t, i) => {
-    const p = kayit.getPlan(t);
     const k = kayit.getProof(t);
     return '<button type="button" class="card" onclick="TALAS.uygulama.series('+i+')">' +
      cizim.icon(t) +
      '<h2>'+t.name+'</h2>' +
      '<span class="skill">'+t.skill+'</span>' +
-     '<div class="card-stats"><b>3D Kanıt: '+k+' / 5</b><small>Plan: '+p+' / 5</small></div>' +
+     '<div class="card-stats"><b>'+k+' / 5 tamamlandı</b><small>5 kademe açık</small></div>' +
      '<div class="bar"><div style="width:'+(20 * k)+'%"></div></div>' +
     '</button>';
    }).join('') +
-   '</section>' +
-   '<section class="badge-strip">' +
-    '<div class="line" style="justify-content:space-between"><strong>Ustalık Rozetleri (İsteğe bağlı takip — kilit şartı değildir)</strong><small>'+badges.filter(b=>b.unlocked).length+' / '+badges.length+' tamamlandı</small></div>' +
-    '<div class="badges-row">' +
-     badges.map(b => '<span class="badge-pill'+(b.unlocked ? ' is-earned' : (b.started ? ' is-prog' : ''))+'">'+b.icon+' '+b.title+' <b>'+b.cur+'/5</b></span>').join('') +
-    '</div>' +
    '</section>',
    false
   );
@@ -166,25 +187,21 @@ window.TALAS.uygulama = (function(){
  function series(i){
   if(!Number.isInteger(i) || i < 0 || i >= tracks.length) return;
   currentScreen = 'series';
+  setNavActive('home');
   track = tracks[i];
   const proofCount = kayit.getProof(track);
-  const planCount = kayit.getPlan(track);
   setPage(
    '<button type="button" onclick="TALAS.uygulama.home()">← Modeller</button>' +
    '<h1>'+track.name+'</h1>' +
-   '<p class="lead">'+track.skill+' · 3D Yeterlilik: <strong>'+proofCount+' / 5</strong> · Plan: '+planCount+' / 5</p>' +
+   '<p class="lead">'+track.skill+' · Tüm kademeler serbestçe denenebilir ('+proofCount+' / 5 tamamlandı)</p>' +
    '<section class="grid">' +
    levels.map((lvl, j) => {
-    const locked = j > proofCount;
     const hasSession = !!sessions[sessionKey(track, j)];
-    const planDone = j < planCount;
     const proofDone = j < proofCount;
-    let badge = proofDone ? '✓ Kanıtlandı · Tekrarla'
+    const badge = proofDone ? '✓ Tamamlandı · Tekrarla'
      : hasSession ? '● Tezgâha devam et →'
-     : (!locked && planDone) ? 'Plan ✓ · 3D Uygulama →'
-     : !locked ? 'Kılavuzu aç →'
-     : levels[j - 1]+' 3D kanıtı gerekli';
-    return '<button type="button" class="card" '+(locked ? 'disabled' : '')+' onclick="TALAS.uygulama.manual('+j+')">' +
+     : 'Kılavuzu ve 3D atölyeyi aç →';
+    return '<button type="button" class="card" onclick="TALAS.uygulama.manual('+j+')">' +
      '<small>0'+(j + 1)+'</small>' +
      '<h2>'+lvl+'</h2>' +
      '<span>'+track.rows[j][0]+'</span>' +
@@ -210,16 +227,15 @@ window.TALAS.uygulama = (function(){
 
  function manual(j){
   if(!track) return;
-  const proofCount = kayit.getProof(track);
-  if(!Number.isInteger(j) || j < 0 || j >= 5 || j > proofCount) return;
+  if(!Number.isInteger(j) || j < 0 || j >= 5) return;
   currentScreen = 'manual';
+  setNavActive('home');
   index = j;
   task = track.task(track.rows[j]);
   const panels = cizim.manualPanels(track, track.rows[j]);
   const tier = tierRules[j];
   const sKey = sessionKey(track, j);
   const hasWorkshop = !!sessions[sKey];
-  const planAlreadyDone = kayit.getPlan(track) > j;
 
   setPage(
    '<div class="paper">' +
@@ -231,21 +247,19 @@ window.TALAS.uygulama = (function(){
      '<article><b>0'+(k + 1)+'</b>' + panels[k] + '<p>'+stepText+'</p></article>'
     ).join('') +
     '</section>' +
+    '<div class="spec-pills" aria-label="Hazır hedef ölçüler">' +
+     task[2].map(([lbl, val]) => '<div class="spec-pill"><small>'+lbl+'</small><strong>'+val+'</strong></div>').join('') +
+    '</div>' +
     (window.TALAS.ekipman ? window.TALAS.ekipman.renderBomAndEquipBlock(track.id, track.rows[j]) : '') +
-    (window.TALAS.araclar ? window.TALAS.araclar.renderManualSection(track.id) : '') +
     '<div class="tier-note"><strong>'+tier.name+':</strong> '+tier.proof+'</div>' +
     '<p class="safety-note">⚠ Gözlük, kulaklık, toz emişi ve sabitleme her kademede zorunludur.</p>' +
     '<div class="line">' +
-     (hasWorkshop
-      ? '<button type="button" class="go" onclick="TALAS.uygulama.openWorkshop()">Tezgâha dön →</button><button type="button" onclick="TALAS.uygulama.plan()">Planlama</button>'
-      : '<button type="button" class="go" onclick="TALAS.uygulama.plan()">Planlamaya geç →</button>' +
-        (planAlreadyDone ? '<button type="button" onclick="TALAS.uygulama.openWorkshop()">Doğrudan 3D Tezgâh →</button>' : '')
-     ) +
+     '<button type="button" class="go" id="open-3d-btn" onclick="TALAS.uygulama.openWorkshop()">' + (hasWorkshop ? '3D Tezgâha Devam Et →' : '3D Tezgâhta Uygula →') + '</button>' +
+     '<button type="button" onclick="TALAS.uygulama.backToSeries()">← Kademeler</button>' +
     '</div>' +
    '</div>',
    false
   );
-  if(window.TALAS.araclar) window.TALAS.araclar.bindEffects(appEl);
   if(window.TALAS.ekipman) window.TALAS.ekipman.bindBlock(appEl, () => manual(index));
  }
 
@@ -327,12 +341,8 @@ window.TALAS.uygulama = (function(){
 
  function openWorkshop(forceReset){
   if(!track) return;
-  if(index > kayit.getProof(track)) return;
-  if(kayit.getPlan(track) <= index){
-   // Plan tamamlanmadan 3D tezgaha atlamayi engelle
-   plan();
-   return;
-  }
+  if(!Number.isInteger(index) || index < 0 || index >= 5) return;
+  kayit.passPlan(track.id, index);
 
   const adapter = window.TALAS.atolyeler[track.id];
   if(!adapter){
@@ -587,7 +597,7 @@ window.TALAS.uygulama = (function(){
   const hasNext = index < 4;
   setPage(
    '<div class="paper">' +
-    stepperHtml(3) +
+    stepperHtml(2) +
     '<small>✓ '+track.name+' / '+levels[index]+' · 3D Yeterlilik Kanıtlandı'+(lastZeroMistake ? ' · ★ Hatasız Uygulama' : '')+'</small>' +
     '<h1>'+(index === 4 ? 'Seri tamamlandı.' : 'Üretim ve ölçüm doğrulandı.')+'</h1>' +
     (lastResultSummary ? '<p class="spec">'+lastResultSummary+'</p>' : '') +
@@ -619,6 +629,7 @@ window.TALAS.uygulama = (function(){
   init,
   home,
   openEquipModal,
+  openHub,
   openTrainingSet,
   openToolGuide,
   openLibrary,

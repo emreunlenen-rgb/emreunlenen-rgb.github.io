@@ -262,6 +262,34 @@ window.TALAS.ekipman = (function(){
   '</section>';
  }
 
+ function renderInlinePanel(){
+  return '<section class="bom-card" style="margin-top:12px">' +
+   '<div class="bom-top">' +
+    '<div><small>ATÖLYEM · AKTİF PROFİL</small><h3>'+getProfileSummary()+' ('+state.owned.size+' ekipman)</h3></div>' +
+    '<div class="line">' +
+     Object.values(PRESETS).map(p =>
+      '<button type="button" class="btn-sm'+(state.preset===p.id?' go':'')+'" data-inline-preset="'+p.id+'">'+p.name+'</button>'
+     ).join('') +
+    '</div>' +
+   '</div>' +
+   '<div class="eq-check-grid" style="margin-top:12px">' +
+    ALL_TOOLS.map(t =>
+     '<label class="chk" style="background:#f6f4ea;padding:8px 10px;border-radius:6px;border:1px solid #d5d9cc"><input type="checkbox" data-inline-tool="'+t.id+'"'+(state.owned.has(t.id)?' checked':'')+'> <span>'+t.name+'</span></label>'
+    ).join('') +
+   '</div>' +
+  '</section>';
+ }
+
+ function bindInlinePanel(rootEl, onChange){
+  if(!rootEl) return;
+  rootEl.querySelectorAll('[data-inline-preset]').forEach(b => {
+   b.addEventListener('click', () => { setPreset(b.dataset.inlinePreset); if(window.TALAS.ses) window.TALAS.ses.play('tick'); if(onChange) onChange(); });
+  });
+  rootEl.querySelectorAll('[data-inline-tool]').forEach(chk => {
+   chk.addEventListener('change', () => { toggleTool(chk.dataset.inlineTool); if(window.TALAS.ses) window.TALAS.ses.play('tick'); if(onChange) onChange(); });
+  });
+ }
+
  function renderModalBody(){
   return '<h3>Atölyem · Elimdeki Ekipmanlar</h3>' +
    '<p class="muted">Sahip olduğun cihazları seç; malzeme kesim listesi, birleştirme yönergeleri ve tahmini süreler ekipmanına göre otomatik uyarlansın.</p>' +
@@ -329,6 +357,8 @@ window.TALAS.ekipman = (function(){
   adaptGuidance,
   buildBom,
   renderBomAndEquipBlock,
+  renderInlinePanel,
+  bindInlinePanel,
   bindBlock,
   openModal
  };
