@@ -382,21 +382,25 @@ window.TALAS.sahne3d = (function(){
   scene.add(sun);
 
   // Atolye odasi (soguk mat zemin & arka plan — sicak ahsap parcalar goz yormadan one cikar)
+  // Akilli duvar gizleme: kamera hangi tarafa donerse o duvar otomatik gizlenir, gorusu kesmez!
   addBox(0, -2, 0, 840, 4, 620, mats.floor);
-  addBox(0, 150, -302, 844, 300, 5, 0x27363b);
-  for(const s of [-1, 1]) addBox(422 * s, 150, 0, 5, 300, 600, 0x2e3c42);
-  for(let i = -4; i <= 4; i++) addBox(i * 98, 150, -296, 7, 300, 8, mats.benchFrame);
+  const wallBackGroup = new T.Group();
+  scene.add(wallBackGroup);
+  addBox(0, 150, -302, 844, 300, 5, 0x27363b, wallBackGroup);
+  const wallLeft = addBox(-422, 150, 0, 5, 300, 600, 0x2e3c42);
+  const wallRight = addBox(422, 150, 0, 5, 300, 600, 0x2e3c42);
+  for(let i = -4; i <= 4; i++) addBox(i * 98, 150, -296, 7, 300, 8, mats.benchFrame, wallBackGroup);
   const winMat = new T.MeshBasicMaterial({ color: 0xdbe9ed });
-  for(let i = 0; i < 4; i++) for(let j = 0; j < 2; j++) addBox(-330 + i * 44, 140 + j * 64, -288, 40, 60, 4, winMat);
+  for(let i = 0; i < 4; i++) for(let j = 0; j < 2; j++) addBox(-330 + i * 44, 140 + j * 64, -288, 40, 60, 4, winMat, wallBackGroup);
   for(const x of [-260, 0, 260]){
-   addBox(x, 85, -245, 213, 9, 70, mats.benchFrame);
-   for(const s of [-1, 1]) addBox(x + 90 * s, 41, -220, 12, 82, 12, mats.darkMetal);
+   addBox(x, 85, -245, 213, 9, 70, mats.benchFrame, wallBackGroup);
+   for(const s of [-1, 1]) addBox(x + 90 * s, 41, -220, 12, 82, 12, mats.darkMetal, wallBackGroup);
   }
-  for(let i = 0; i < 6; i++) addBox(250, 94 + i * 8, -241, 155 + (i % 3) * 20, 7, 42, i % 2 ? mats.oak : mats.pine);
-  addBox(0, 163, -284, 200, 120, 5, mats.benchFrame);
+  for(let i = 0; i < 6; i++) addBox(250, 94 + i * 8, -241, 155 + (i % 3) * 20, 7, 42, i % 2 ? mats.oak : mats.pine, wallBackGroup);
+  addBox(0, 163, -284, 200, 120, 5, mats.benchFrame, wallBackGroup);
   for(let i = -4; i <= 4; i++){
-   addBox(i * 21, 153, -276, 5, 48, 6, mats.oak);
-   addBox(i * 21, 179, -276, 16, 10 + (i % 3) * 4, 8, mats.steel);
+   addBox(i * 21, 153, -276, 5, 48, 6, mats.oak, wallBackGroup);
+   addBox(i * 21, 179, -276, 16, 10 + (i % 3) * 4, 8, mats.steel, wallBackGroup);
   }
 
   // Ana tezgah: koyu antrasit celik govde + yuksek kontrastli olcekli mat kesim yuzeyi
@@ -657,6 +661,11 @@ window.TALAS.sahne3d = (function(){
     cam.position.copy(eye);
     cam.rotation.set(pitch, yaw, 0, 'YXZ');
    }
+   // Akilli duvar gizleme: kamera yan veya arka duvarin arkasına gecince duvarlari otomatik sakla
+   const isTop = api.mode === 2;
+   wallLeft.visible = !isTop && cam.position.x > -175;
+   wallRight.visible = !isTop && cam.position.x < 175;
+   wallBackGroup.visible = !isTop && cam.position.z > -115;
    renderer.render(scene, cam);
    updateCalloutPositions(cam);
   }
