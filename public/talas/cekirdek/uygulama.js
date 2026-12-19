@@ -106,6 +106,7 @@ window.TALAS.uygulama = (function(){
 
   const tabs = [
    ['maliyet', '💰 m³ Fiyat & Maliyet'],
+   ['pafta', '📐 Levha Pafta & Kesim'],
    ['egitim', '⚡ Alet Eğitimi'],
    ['aletler', '🧰 Aletler & Güvenlik'],
    ['ekipman', '⚙ Ekipmanım'],
@@ -133,6 +134,9 @@ window.TALAS.uygulama = (function(){
   if(activeHubTab === 'maliyet' && window.TALAS.maliyet){
    bodyEl.innerHTML = window.TALAS.maliyet.renderHubPanel();
    window.TALAS.maliyet.bindHubPanel(bodyEl);
+  }else if(activeHubTab === 'pafta' && window.TALAS.pafta){
+   bodyEl.innerHTML = window.TALAS.pafta.renderHubPanel();
+   window.TALAS.pafta.bindHubPanel(bodyEl, () => openHub('pafta'), sheetEl);
   }else if(activeHubTab === 'egitim' && window.TALAS.egitimSeti){
    bodyEl.innerHTML = window.TALAS.egitimSeti.renderPage();
    window.TALAS.egitimSeti.bind(bodyEl, () => openHub('egitim'));
