@@ -1314,6 +1314,9 @@ window.TALAS.kutuphaneUI = (function(){
      }
      if(!stepDone[activeStep]){
       stepDone[activeStep] = true;
+      if(activeStep === 8 && window.TALAS.profil){
+       window.TALAS.profil.recordLibraryComplete(item.id, item.code + ' · ' + item.name);
+      }
       if(window.TALAS.ses) window.TALAS.ses.play(cur.sound || 'snap');
       if(activeScene){
        if(activeStep === 1 || activeStep === 4) activeScene.burstSawdust([0, 86, 0], 24);
@@ -1439,6 +1442,7 @@ window.TALAS.kutuphaneUI = (function(){
 
   document.getElementById('lib-send-pafta').addEventListener('click', () => {
    if(window.TALAS.pafta) window.TALAS.pafta.loadFromLibraryModel(item.id);
+   if(window.TALAS.profil) window.TALAS.profil.recordMilestone('paftaUsed', '2D Levha Paftası oluşturuldu (' + item.code + ')');
    if(window.TALAS.ses) window.TALAS.ses.play('ok');
    window.TALAS.uygulama.openHub('pafta');
   });
@@ -1513,16 +1517,18 @@ window.TALAS.kutuphaneUI = (function(){
      '<input id="lib-search" placeholder="Model veya ahşap ara…" value="'+esc(searchQuery)+'" style="max-width:300px;margin:0">' +
     '</div>' +
     '<section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">' +
-     filtered.map(it =>
-      '<div class="lib-card">' +
-       '<div class="line" style="justify-content:space-between"><span class="tag tag-doc">'+esc(it.categoryLabel)+'</span><small>'+esc(it.code)+'</small></div>' +
+     filtered.map(it => {
+      const doneLib = window.TALAS.profil && window.TALAS.profil.isLibraryCompleted(it.id);
+      return '<div class="lib-card">' +
+       '<div class="line" style="justify-content:space-between"><span class="tag tag-doc">'+esc(it.categoryLabel)+'</span>' +
+       (doneLib ? '<span class="tag tag-doc" style="background:#2d6f5a;color:#fff">✓ Üretildi (+150 TP)</span>' : '<small>'+esc(it.code)+'</small>') + '</div>' +
        modelThumbnailSvg(it) +
        '<h2>'+esc(it.name)+'</h2>' +
        '<p style="margin:0;font:bold 12.5px monospace">'+it.dims.w+' × '+it.dims.d+' × '+it.dims.h+' mm</p>' +
        '<p class="muted" style="margin:4px 0 10px">🪵 '+esc(it.wood)+' · '+it.parts.reduce((s,p)=>s+p.adet,0)+' parça</p>' +
-       '<button type="button" class="go btn-sm" style="margin-top:auto" data-lib-open="'+esc(it.id)+'">Adım Adım Yapıma Başla →</button>' +
-      '</div>'
-     ).join('') +
+       '<button type="button" class="go btn-sm" style="margin-top:auto" data-lib-open="'+esc(it.id)+'">'+(doneLib ? 'Tekrar İncele / Üret →' : 'Adım Adım Yapıma Başla →')+'</button>' +
+      '</div>';
+     }).join('') +
     '</section>' +
    '</div>';
 

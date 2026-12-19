@@ -53,6 +53,7 @@ window.TALAS.maliyet = (function(){
   if(!WOODS[woodId] || !Number.isFinite(pricePerM3) || pricePerM3 < 0) return false;
   state.prices[woodId] = Math.round(pricePerM3);
   save();
+  if(window.TALAS.profil) window.TALAS.profil.recordMilestone('costUsed', 'm³ kereste maliyet birimi güncellendi');
   return true;
  }
 

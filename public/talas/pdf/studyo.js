@@ -1109,6 +1109,7 @@ window.TALAS.pdf.studyo = (function(){
      modelId: 'ceviz_kanepe',
      isDemo: true
     };
+    if(window.TALAS.profil) window.TALAS.profil.recordMilestone('photoScan', 'Fotoğraftan 3D mobilya taraması yapıldı');
     if(window.TALAS.ses) window.TALAS.ses.play('ok');
     setMsg('Fotoğraf tarandı! Ceviz iskelet, 5. orta ayak, çıkıntılı kolçak barları ve 2 arka ceviz paneli 9 aşamalı 3D plana aktarıldı.', 'ok');
     render();

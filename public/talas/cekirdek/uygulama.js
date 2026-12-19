@@ -39,11 +39,12 @@ window.TALAS.uygulama = (function(){
  }
 
  function setNavActive(which){
-  const map = { home: 'nav-home', library: 'nav-library', hub: 'nav-hub' };
+  const map = { home: 'nav-home', library: 'nav-library', hub: 'nav-hub', profile: 'nav-profile' };
   Object.keys(map).forEach(k => {
    const el = document.getElementById(map[k]);
    if(el) el.classList.toggle('is-nav-active', k === which);
   });
+  if(window.TALAS.profil) window.TALAS.profil.updateHeaderBadge();
  }
 
  function stepperHtml(activeIdx){
@@ -159,15 +160,31 @@ window.TALAS.uygulama = (function(){
  function openToolGuide(){ openHub('aletler'); }
  function openPdfStudio(){ openHub('pdf'); }
 
+ function openProfile(){
+  if(window.TALAS.kutuphaneUI) window.TALAS.kutuphaneUI.unmount();
+  if(window.TALAS.pdf && window.TALAS.pdf.studyo) window.TALAS.pdf.studyo.unmount();
+  destroyScene();
+  currentScreen = 'profile';
+  setNavActive('profile');
+  document.body.classList.remove('is-workshop');
+  if(window.TALAS.profil){
+   appEl.innerHTML = window.TALAS.profil.renderProfilePage();
+   window.TALAS.profil.bindProfilePage(appEl, () => openProfile());
+  }
+  window.scrollTo(0, 0);
+ }
+
  function home(){
   currentScreen = 'home';
   track = null;
   setNavActive('home');
   const m = window.TALAS.maliyet;
   const pricePill = m ? ('Çam ' + m.fmtTL(m.getWoodPrice('pine')) + '/m³ · Meşe ' + m.fmtTL(m.getWoodPrice('oak')) + '/m³') : '';
+  const careerHtml = window.TALAS.profil ? window.TALAS.profil.renderHomeStrip() : '';
   setPage(
    '<div class="hero-bar"><small>TALAŞ · MİMARİ AHŞAP PLANLAMA &amp; 3D ATÖLYE · 25 UYGULAMA AÇIK</small>' +
    (pricePill ? '<button type="button" class="eco-pill" style="border:none" onclick="TALAS.uygulama.openHub(\'maliyet\')">💰 '+pricePill+' ✎</button>' : '') + '</div>' +
+   careerHtml +
    '<h1>Üretmek istediğin modeli seç.</h1>' +
    '<section class="grid">' +
    tracks.map((t, i) => {
@@ -183,6 +200,7 @@ window.TALAS.uygulama = (function(){
    '</section>',
    false
   );
+  if(window.TALAS.profil) window.TALAS.profil.bindHomeStrip(appEl, () => home());
  }
 
  function series(i){
@@ -1111,6 +1129,7 @@ window.TALAS.uygulama = (function(){
     lastZeroMistake = (state.attempts || 0) === 0;
     if(window.TALAS.ses) window.TALAS.ses.play('fanfare');
     kayit.passProof(track.id, index, [track.skillId || track.id], lastZeroMistake);
+    if(window.TALAS.profil) window.TALAS.profil.recordWorkshopComplete(track.id, track.name, index, lastZeroMistake);
     delete sessions[sKey];
     resultScreen();
    }
@@ -1125,11 +1144,14 @@ window.TALAS.uygulama = (function(){
    sheetEl.innerHTML = foy.render(track, index, lastResultSummary);
   }
   const hasNext = index < 4;
+  const sc = window.TALAS.profil ? window.TALAS.profil.computeScore() : null;
+  const earnedPts = window.TALAS.profil ? ((window.TALAS.profil.TIER_POINTS[index] || 50) + (lastZeroMistake ? 25 : 0)) : 0;
   setPage(
    '<div class="paper">' +
     stepperHtml(2) +
     '<small>✓ '+track.name+' / '+levels[index]+' · 3D Yeterlilik Kanıtlandı'+(lastZeroMistake ? ' · ★ Hatasız Uygulama' : '')+'</small>' +
     '<h1>'+(index === 4 ? 'Seri tamamlandı.' : 'Üretim ve ölçüm doğrulandı.')+'</h1>' +
+    (sc ? '<p class="box-alert-light" style="margin:8px 0 12px"><strong>'+sc.rank.icon+' +'+earnedPts+' TP Kazanıldı!</strong> Toplam Kariyer Puanın: <b>'+sc.total.toLocaleString('tr-TR')+' TP</b> ('+sc.rank.name+')</p>' : '') +
     (lastResultSummary ? '<p class="spec">'+lastResultSummary+'</p>' : '') +
     '<div class="result-list">' +
      task[2].map(([s, n]) => '<p><strong>'+s+':</strong> '+n+'</p>').join('') +
@@ -1152,12 +1174,17 @@ window.TALAS.uygulama = (function(){
   warnEl = document.getElementById('warning');
   kayit.setWarnHandler(showWarn);
   kayit.load();
+  if(window.TALAS.profil){
+   window.TALAS.profil.load();
+   window.TALAS.profil.updateHeaderBadge();
+  }
   home();
  }
 
  return {
   init,
   home,
+  openProfile,
   openEquipModal,
   openHub,
   openTrainingSet,

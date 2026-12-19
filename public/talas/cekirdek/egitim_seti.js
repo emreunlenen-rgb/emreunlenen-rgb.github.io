@@ -187,6 +187,7 @@ window.TALAS.egitimSeti = (function(){
   });
   if(allOk){
    window.TALAS.kayit.passToolQuiz(toolId);
+   if(window.TALAS.profil) window.TALAS.profil.recordTrainingUpdate(mod.name, true);
    if(window.TALAS.ses){
     const sum = getSummary();
     window.TALAS.ses.play(sum.allTheoryDone ? 'fanfare' : 'ok');
@@ -204,6 +205,10 @@ window.TALAS.egitimSeti = (function(){
   rootEl.querySelectorAll('[data-read-tool]').forEach(chk => {
    chk.addEventListener('change', () => {
     window.TALAS.kayit.setToolRead(chk.dataset.readTool, chk.checked);
+    if(chk.checked && window.TALAS.profil){
+     const m = MODULES.find(x => x.id === chk.dataset.readTool);
+     window.TALAS.profil.recordTrainingUpdate(m ? m.name : chk.dataset.readTool, false);
+    }
     if(chk.checked && window.TALAS.ses) window.TALAS.ses.play('tick');
     if(onRefresh) onRefresh();
    });

@@ -202,6 +202,22 @@ dialog#equip-dialog::backdrop{background:rgba(10,16,14,.68)}
 .quick-preset-btn{padding:6px 10px;border:1px solid #4b6e60;border-radius:6px;background:#1d342b;color:#dff0e6;font-size:12px;font-weight:600;cursor:pointer}
 .quick-preset-btn:hover{background:#29493d;border-color:#f0b846}
 .quick-preset-btn.is-active{background:#2d6f5a;border-color:#6bf0a8;color:#fff}
+
+/* Kariyer Puani, Rutbe & Giris Seridi */
+.career-strip{margin:0 0 18px;padding:15px 18px;background:linear-gradient(135deg,#fffdf5,#eef6f0);border:2px solid #2d6f5a;border-radius:12px;display:flex;flex-direction:column;gap:12px}
+.career-strip.is-signed{border-color:#32735e;background:linear-gradient(135deg,#f4faf6,#fffdf5)}
+.career-row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.quick-login-form{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
+.quick-login-form input{margin:0;padding:9px 11px;border:1px solid #aebdb4;border-radius:7px;background:#fff}
+.career-bar{height:8px;background:#dce6df;border-radius:99px;overflow:hidden;margin-top:6px}
+.career-bar span{display:block;height:100%;background:linear-gradient(90deg,#2d6f5a,#f0b846);border-radius:99px;transition:width .35s ease}
+.rank-ladder{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+.rank-step{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 11px;border:1px solid #d2dcd5;border-radius:8px;background:#faf9f3;opacity:.74}
+.rank-step.is-unlocked{opacity:1;background:#eef6f0;border-color:#9fc5b2}
+.rank-step.is-current{opacity:1;background:#fdf6e3;border:2px solid #d49622}
+#nav-profile{display:inline-flex;align-items:center;border:1px solid #f0b846;background:rgba(240,184,70,.16);color:#ffe29b;font-weight:700}
+#nav-profile.is-nav-active{background:#f0b846;color:#14241e}
+@media(max-width:720px){.quick-login-form{grid-template-columns:1fr}}
 .eq-check-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .lib-card{border:1px solid #c2c8b9;background:#fffdf5;border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:4px}
 .lib-card h2{margin:4px 0 2px;font-size:20px}
@@ -377,6 +393,7 @@ body.is-workshop .pdf-studio-head{background:#193830;padding:10px 3%}
   <button type="button" class="btn-dark is-nav-active" id="nav-home" onclick="TALAS.uygulama.home()">Ustalık Defteri</button>
   <button type="button" class="btn-dark" id="nav-library" onclick="TALAS.uygulama.openLibrary()">Mobilya Kütüphanesi</button>
   <button type="button" class="btn-dark" id="nav-hub" onclick="TALAS.uygulama.openHub('maliyet')">Atölye Merkezi</button>
+  <button type="button" class="btn-dark" id="nav-profile" onclick="TALAS.uygulama.openProfile()">🪵 Çırak · 0 TP</button>
  </nav>
 </header>
 <main id="app"></main>
@@ -402,6 +419,7 @@ body.is-workshop .pdf-studio-head{background:#193830;padding:10px 3%}
 <script src="atolye/three.min.js"></script>
 <script src="bolumler.js"></script>
 <script src="cekirdek/kayit.js"></script>
+<script src="cekirdek/profil.js"></script>
 <script src="cekirdek/kodlama.js"></script>
 <script src="cekirdek/ses.js"></script>
 <script src="cekirdek/araclar.js"></script>
