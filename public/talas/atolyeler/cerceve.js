@@ -324,6 +324,11 @@ window.TALAS.atolyeler.cerceve = (function(){
    html += '</div></div>';
 
    html += '<div class="panel-block"><h3>2 · Çapraz, Gönye Açısı ve Düzlem Ayarı</h3>' +
+    '<div class="quick-preset-row">' +
+     '<button type="button" class="quick-preset-btn'+(Math.abs(state.skew)<EPS?' is-active':'')+'" id="cer-zero-skew">🎯 Çaprazı Eşitle (0 mm)</button>' +
+     '<button type="button" class="quick-preset-btn'+(Math.abs(state.miterErrorDeg)<EPS?' is-active':'')+'" id="cer-zero-miter">🎯 90° Gönyeyi Sıfırla (0°)</button>' +
+     '<button type="button" class="quick-preset-btn'+(Math.abs(state.twistMm)<EPS?' is-active':'')+'" id="cer-zero-twist">🎯 Düzlemi Oturt (0 mm)</button>' +
+    '</div>' +
     '<label>Yana kaçıklık / çapraz ayarı: <b>'+fmt(state.skew)+' mm</b> (Hedef: 0 mm)' +
      '<input type="range" id="cer-skew" min="-8" max="8" step="0.5" value="'+state.skew+'">' +
     '</label>' +
@@ -379,6 +384,13 @@ window.TALAS.atolyeler.cerceve = (function(){
   if(skewEl) skewEl.addEventListener('input', () => { state.skew = Number(skewEl.value); ctx.refresh(); });
   if(miterEl) miterEl.addEventListener('input', () => { state.miterErrorDeg = Number(miterEl.value); ctx.refresh(); });
   if(twistEl) twistEl.addEventListener('input', () => { state.twistMm = Number(twistEl.value); ctx.refresh(); });
+
+  const zSkew = panelEl.querySelector('#cer-zero-skew');
+  const zMiter = panelEl.querySelector('#cer-zero-miter');
+  const zTwist = panelEl.querySelector('#cer-zero-twist');
+  if(zSkew) zSkew.addEventListener('click', () => { state.skew = 0; ctx.message('✓ Çaprazlar AC = BD eşitlendi (0 mm).', 'ok'); ctx.refresh(); });
+  if(zMiter) zMiter.addEventListener('click', () => { state.miterErrorDeg = 0; ctx.message('✓ 45° + 45° = 90° köşe gönyesi sıfırlandı (0°).', 'ok'); ctx.refresh(); });
+  if(zTwist) zTwist.addEventListener('click', () => { state.twistMm = 0; ctx.message('✓ Düzlem burkulması sıfırlandı (0 mm).', 'ok'); ctx.refresh(); });
 
   const innerEl = panelEl.querySelector('#cer-inner');
   const cornEl = panelEl.querySelector('#cer-corners');

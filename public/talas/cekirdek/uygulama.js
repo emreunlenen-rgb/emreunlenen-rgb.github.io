@@ -366,6 +366,7 @@ window.TALAS.uygulama = (function(){
   const state = sessions[sKey];
 
   const sesOn = window.TALAS.ses ? window.TALAS.ses.isEnabled() : false;
+  let coachVisible = true;
   setPage(
    '<div class="workshop-shell">' +
     '<div class="ws-topbar">' +
@@ -377,6 +378,7 @@ window.TALAS.uygulama = (function(){
       '<button type="button" class="cam-btn" data-cam="0">Atölye</button>' +
       '<button type="button" class="cam-btn active" data-cam="1">Tezgâh</button>' +
       '<button type="button" class="cam-btn" data-cam="2">Üstten</button>' +
+      '<button type="button" class="cam-btn active" id="cam-coach" aria-pressed="true" title="Adım adım rehber">🧭 Rehber: Açık</button>' +
       '<button type="button" class="cam-btn active" id="cam-labels" aria-pressed="true" title="Kısayol: L">Ölçü/Açı: Açık</button>' +
       '<button type="button" class="cam-btn" id="cam-measure" aria-pressed="false" title="Kısayol: M">📏 Metre: Kapalı</button>' +
       '<button type="button" class="cam-btn" id="cam-xray" aria-pressed="false" title="Kısayol: X (İç kavela/delik röntgeni)">🔍 Röntgen</button>' +
@@ -397,6 +399,7 @@ window.TALAS.uygulama = (function(){
     '<div class="ws-main">' +
      '<div class="ws-view" id="ws-view">' +
       '<div class="ws-hud" id="ws-hud"></div>' +
+      '<div class="ws-coach" id="ws-coach" role="region" aria-label="Sıradaki adım rehberi"></div>' +
       '<div class="ws-walk" id="ws-walk" hidden>' +
        '<button type="button" data-walk="0" aria-label="Sola">←</button>' +
        '<button type="button" data-walk="1" aria-label="İleri">↑</button>' +
@@ -426,10 +429,531 @@ window.TALAS.uygulama = (function(){
   }
 
   const hudEl = document.getElementById('ws-hud');
+  const coachEl = document.getElementById('ws-coach');
   const tipEl = document.getElementById('ws-tip');
   const walkEl = document.getElementById('ws-walk');
   const msgEl = document.getElementById('ws-msg');
   const panelEl = document.getElementById('ws-panel');
+
+  const coachToggle = document.getElementById('cam-coach');
+  function updateCoachVisibility(){
+   if(coachEl) coachEl.hidden = !coachVisible;
+   if(coachToggle){
+    coachToggle.classList.toggle('active', coachVisible);
+    coachToggle.setAttribute('aria-pressed', String(coachVisible));
+    coachToggle.textContent = coachVisible ? '🧭 Rehber: Açık' : '🧭 Rehber: Kapalı';
+   }
+  }
+  if(coachToggle){
+   coachToggle.addEventListener('click', () => {
+    coachVisible = !coachVisible;
+    updateCoachVisibility();
+   });
+  }
+
+  // Her 5 model icin canli "Simdi bunu yap" adim kocu (Numlock'a / ince surguye gerek kalmadan tek tikla yonlendirir!)
+  function computeWorkshopCoach(){
+   const tId = track.id;
+   if(tId === 'raf'){
+    if(state.faultySample && !state.faultySample.resolved){
+     return {
+      step: 'Ön Kontrol',
+      title: 'Şimdi bunu yap: Hatalı örneği teşhis et',
+      hint: 'Testere çizgi ortasından geçtiği için parça yarım iz kısa kaldı — başka iş için ayır.',
+      action: '⚡ Teşhis & Kararı Uygula',
+      target: '#raf-resolve-sample',
+      run: () => {
+       const r = adapter.resolveFaultySample(state, 'orta', 'ayir');
+       setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err');
+       refresh();
+      }
+     };
+    }
+    const pending = state.pieces.find(p => p.status === 'bekliyor');
+    if(pending){
+     const diff = pending.len - state.targetLen;
+     const kind = Math.abs(diff) < 1e-4 ? 'uygun' : (diff > 0 ? 'uzun' : 'kisa');
+     return {
+      step: 'Ölçüm Doğrulama',
+      title: 'Şimdi bunu yap: Kesilen #' + pending.id + ' parçayı cetvelle onayla (' + pending.len + ' mm)',
+      hint: 'Hedef ölçü ' + state.targetLen + ' mm — tek tıkla ölçüm kararını ver.',
+      action: kind === 'uygun' ? '✓ Hedefe Uygun (Onayla)' : (kind === 'uzun' ? 'Fazla Uzun İşaretle' : 'Kısa Parçayı İşaretle'),
+      target: '.measure-box',
+      run: () => {
+       state.selectedPieceId = pending.id;
+       const r = adapter.verifyPiece(state, pending.id, kind);
+       setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err');
+       refresh();
+      }
+     };
+    }
+    const verified = state.pieces.filter(p => p.status === 'dogrulandi').length;
+    if(verified < state.targetCount){
+     if(!state.clamped){
+      return {
+       step: 'Adım 1 / 4',
+       title: 'Şimdi bunu yap: Tahtayı sol 0 dayamasına yaslayıp sabitle',
+       hint: 'Kesime başlamadan önce güvenlik ve dayama kilidini aç.',
+       action: '⚡ Tahtayı Sabitle',
+       target: '#raf-clamp',
+       run: () => { state.clamped = true; setMsg('Tahta sol 0 dayamasına sabitlendi.', 'ok'); refresh(); }
+      };
+     }
+     if(Number(state.angle) !== 90 || state.kerfSide !== 'sag'){
+      return {
+       step: 'Adım 2 / 4',
+       title: 'Şimdi bunu yap: Açıyı 90° dik ve testere izini Sağ (Fire) tarafına al',
+       hint: 'İnce açı veya kerf ayarıyla uğraşmadan tek tıkla hizala.',
+       action: '⚡ 90° Dik & Fire Tarafı Yap',
+       target: '#raf-side',
+       run: () => { state.angle = 90; state.kerfSide = 'sag'; setMsg('90° dik kesim ve Sağ (fire) izi ayarlandı.', 'ok'); refresh(); }
+      };
+     }
+     if(Math.abs(Number(state.markPos) - state.targetLen) > 1e-4){
+      return {
+       step: 'Adım 3 / 4',
+       title: 'Şimdi bunu yap: Kesim çizgisini tam ' + state.targetLen + ' mm hedefine getir',
+       hint: 'Numlock ile yazmana gerek yok — tek tıkla hedef çizgiye hizala.',
+       action: '⚡ Çizgiyi ' + state.targetLen + ' mm Yap',
+       target: '#raf-pos',
+       run: () => { state.markPos = state.targetLen; setMsg('Kesim çizgisi ' + state.targetLen + ' mm olarak ayarlandı.', 'ok'); refresh(); }
+      };
+     }
+     return {
+      step: 'Adım 4 / 4 · Raf ' + (verified + 1) + '/' + state.targetCount,
+      title: 'Şimdi bunu yap: Testereyle kesimi uygula!',
+      hint: 'Tüm ayarlar (90°, ' + state.targetLen + ' mm, fire tarafı) tam yerinde.',
+      action: '🪚 Kesimi Uygula',
+      target: '#raf-cut',
+      run: () => { const b = panelEl.querySelector('#raf-cut'); if(b) b.click(); }
+     };
+    }
+    if(state.levelIdx === 4 && (!state.proDryFit || !state.proReportConfirmed)){
+     return {
+      step: 'Son Kontrol',
+      title: 'Şimdi bunu yap: Kuru prova ve sipariş föyünü onayla',
+      hint: '5 rafın boy eşleşmesini ve stok dengesini tek tıkla onayla.',
+      action: '⚡ Kuru Prova & Raporu Onayla',
+      target: '#raf-pro-dry',
+      run: () => { state.proDryFit = true; state.proReportConfirmed = true; setMsg('Profesyonel rapor onaylandı.', 'ok'); refresh(); }
+     };
+    }
+    return {
+     step: 'Tamamlandı',
+     done: true,
+     title: '🎉 Tüm raflar kesildi ve ölçüldü! Ürünü bitirebilirsin.',
+     hint: 'Bitirince sonuç özetini görüp doğrudan Ana Sayfaya dönebilirsin.',
+     action: '✓ Ürünü Tamamla →',
+     target: '#raf-complete',
+     run: () => { const b = panelEl.querySelector('#raf-complete'); if(b) b.click(); }
+    };
+   }
+
+   if(tId === 'kutu'){
+    if(state.faultySample && !state.faultySample.resolved){
+     return {
+      step: 'Ön Kontrol',
+      title: 'Şimdi bunu yap: Dipte kalan kavela hatasını teşhis et',
+      hint: 'İki delik toplamı kavela boyundan kısa; ikinci delik derinleştirilmeli.',
+      action: '⚡ Teşhis & Kararı Onayla',
+      target: '#kutu-resolve',
+      run: () => { const r = adapter.resolveFaultySample(state, 'dipte', 'derinlestir'); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
+     };
+    }
+    const hole = state.holes[state.currentHoleIdx];
+    if(hole){
+     if(!state.clamped){
+      return {
+       step: 'Adım 1 / 4',
+       title: 'Şimdi bunu yap: Parçayı ve dik delme kılavuzunu sabitle',
+       hint: 'Matkap kaymasını önlemek için önce sabitleme kilidini aç.',
+       action: '⚡ Kılavuzu Sabitle',
+       target: '#kutu-clamp',
+       run: () => { state.clamped = true; setMsg('Dik delme kılavuzu sabitlendi.', 'ok'); refresh(); }
+      };
+     }
+     if(state.currentHoleIdx >= 2 && state.currentHoleIdx % 2 === 0){
+      return {
+       step: 'Şablon Aktarımı · ' + state.currentHoleIdx + '/' + state.holes.length,
+       title: 'Şimdi bunu yap: Doğrulanan delik şablonunu sıradaki çifte uygula',
+       hint: 'Aynı koordinatları tekrar yazmana gerek yok — tek tıkla kopyala.',
+       action: '⚡ Sıradaki Kavela Çiftini Del',
+       target: '#kutu-repeat',
+       run: () => { const r = adapter.repeatPairTemplate(state); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
+      };
+     }
+     const aligned = state.face === hole.face && Number(state.bit) === 8 &&
+      Math.abs(Number(state.x) - hole.targetX) < 1e-4 &&
+      Math.abs(Number(state.y) - hole.targetY) < 1e-4 &&
+      Math.abs(Number(state.depth) - hole.targetDepth) < 1e-4;
+     if(!aligned){
+      return {
+       step: 'Adım 2 / 4 · Delik ' + (state.currentHoleIdx + 1) + '/' + state.holes.length,
+       title: 'Şimdi bunu yap: ' + hole.faceLabel + ' için Ø8 uç ve stoperi (' + hole.targetDepth + ' mm) ayarla',
+       hint: 'Numlock ile x/y/derinlik yazmana gerek yok — hazır hizalama düğmesine tıkla.',
+       action: '⚡ Delik Ölçülerini Hizala',
+       target: '#kutu-face',
+       run: () => {
+        state.face = hole.face; state.bit = 8; state.x = hole.targetX; state.y = hole.targetY; state.depth = hole.targetDepth;
+        setMsg(hole.faceLabel + ' koordinatları (' + hole.targetX + '×' + hole.targetY + ' mm, stoper ' + hole.targetDepth + ' mm) hizalandı.', 'ok');
+        refresh();
+       }
+      };
+     }
+     return {
+      step: 'Adım 3 / 4 · Delik ' + (state.currentHoleIdx + 1) + '/' + state.holes.length,
+      title: 'Şimdi bunu yap: Kör deliği aç!',
+      hint: 'Ø8 uç ve stoper hazır.',
+      action: '🔩 Deliği Aç',
+      target: '#kutu-drill',
+      run: () => { const b = panelEl.querySelector('#kutu-drill'); if(b) b.click(); }
+     };
+    }
+    if(!state.concentricChecked){
+     return {
+      step: 'Adım 4 / 4',
+      title: 'Şimdi bunu yap: Kuru provada +' + state.p + ' mm tutkal payını onayla',
+      hint: 'İki yüzün eş merkez hizasını ve omuz kapanışını tek tıkla doğrula.',
+      action: '⚡ Kuru Provayı Onayla (' + state.p + ' mm)',
+      target: '#kutu-dryfit',
+      run: () => { const r = adapter.verifyDryFit(state, state.p, true); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
+     };
+    }
+    if(state.levelIdx === 4 && !state.proReportConfirmed){
+     return {
+      step: 'Son Kontrol',
+      title: 'Şimdi bunu yap: Profesyonel kavela raporunu onayla',
+      hint: 'Delik derinlikleri ve eş merkez kanıtını onayla.',
+      action: '⚡ Raporu Onayla',
+      target: '#kutu-pro',
+      run: () => { state.proReportConfirmed = true; setMsg('Rapor onaylandı.', 'ok'); refresh(); }
+     };
+    }
+    return {
+     step: 'Tamamlandı',
+     done: true,
+     title: '🎉 Tüm delikler ve kuru prova tamam! Ürünü bitirebilirsin.',
+     hint: 'Onaylayınca Ana Sayfaya dönebilirsin.',
+     action: '✓ Ürünü Tamamla →',
+     target: '#kutu-complete',
+     run: () => { const b = panelEl.querySelector('#kutu-complete'); if(b) b.click(); }
+    };
+   }
+
+   if(tId === 'cerceve'){
+    if(state.faultySample && !state.faultySample.resolved){
+     return {
+      step: 'Ön Kontrol',
+      title: 'Şimdi bunu yap: Eşit çapraz yanılgısını teşhis et',
+      hint: 'Çapraz eşit olsa bile burkulma ve gönye açıklığı varsa çerçeve hatalıdır.',
+      action: '⚡ Teşhis & Kararı Onayla',
+      target: '#cer-resolve',
+      run: () => { const r = adapter.resolveFaultySample(state, 'duzlem_kose', 'gonye_duzlem'); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
+     };
+    }
+    if(state.rails.some(r => r.flipped)){
+     return {
+      step: 'Adım 1 / 4',
+      title: 'Şimdi bunu yap: Ters duran çıtaları 45° gönye yönüne çevir',
+      hint: 'Kırmızı çıtalara 3D’de tıklayabilir ya da tek tıkla hepsini hizalayabilirsin.',
+      action: '⚡ Tüm Çıtaları 45° Yöne Çevir',
+      target: '.piece-list',
+      run: () => { state.rails.forEach(r => { r.flipped = false; }); setMsg('Tüm 4 çıta 45° gönye yönüne hizalandı.', 'ok'); refresh(); }
+     };
+    }
+    if(Math.abs(state.skew) > 1e-4 || Math.abs(state.miterErrorDeg) > 1e-4 || Math.abs(state.twistMm) > 1e-4){
+     return {
+      step: 'Adım 2 / 4',
+      title: 'Şimdi bunu yap: Çaprazları (AC=BD), 45° köşeyi ve düzlemi tek tıkla sıfırla',
+      hint: 'İnce açı sürgüleriyle uğraşmana gerek yok — hepsini milimetrik sıfırla.',
+      action: '⚡ Gönye, Çapraz & Düzlemi Sıfırla',
+      target: '#cer-miter',
+      run: () => {
+       state.skew = 0; state.miterErrorDeg = 0; state.twistMm = 0;
+       if(ctx.fx){ ctx.fx.snap([0, 82, 0]); ctx.fx.play('snap'); }
+       setMsg('Çaprazlar eşitlendi (0 mm), 45° köşeler 0° ve düzlem 0 mm sıfırlandı.', 'ok');
+       refresh();
+      }
+     };
+    }
+    if(!state.innerMeasured || !state.cornersChecked || !state.planeChecked || !state.clamped){
+     return {
+      step: 'Adım 3 / 4',
+      title: 'Şimdi bunu yap: 90° köşe, iç açıklık, düzlem ve mengene onaylarını işaretle',
+      hint: 'Tüm 4 kontrol kutusunu tek tıkla onaylayabilirsin.',
+      action: '⚡ Tüm Ölçü & Güvenlik Onaylarını İşaretle',
+      target: '#cer-check',
+      run: () => {
+       state.innerMeasured = true; state.cornersChecked = true; state.planeChecked = true; state.clamped = true;
+       const r = adapter.verifyFrame(state);
+       setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err');
+       refresh();
+      }
+     };
+    }
+    if(state.levelIdx === 4 && !state.proReportConfirmed){
+     return {
+      step: 'Son Kontrol',
+      title: 'Şimdi bunu yap: Galeri çerçeve raporunu onayla',
+      hint: 'Son raporu onaylayıp teslimatı aç.',
+      action: '⚡ Raporu Onayla',
+      target: '#cer-pro',
+      run: () => { state.proReportConfirmed = true; setMsg('Galeri raporu onaylandı.', 'ok'); refresh(); }
+     };
+    }
+    return {
+     step: 'Tamamlandı',
+     done: true,
+     title: '🎉 Çerçeve gönyesi, açıları ve düzlemi kusursuz! Ürünü bitirebilirsin.',
+     hint: 'Bitirince Ana Sayfaya dönebilirsin.',
+     action: '✓ Çerçeveyi Tamamla →',
+     target: '#cer-complete',
+     run: () => { const b = panelEl.querySelector('#cer-complete'); if(b) b.click(); }
+    };
+   }
+
+   if(tId === 'cekmece'){
+    if(state.faultySample && !state.faultySample.resolved){
+     return {
+      step: 'Ön Kontrol',
+      title: 'Şimdi bunu yap: Ray sıkışma hatasını teşhis et',
+      hint: 'Sağ/sol ray boşluğu dengesiz ve raylar paralel değil — eşitleme gerekir.',
+      action: '⚡ Teşhis & Kararı Onayla',
+      target: '#cek-resolve',
+      run: () => { const r = adapter.resolveFaultySample(state, 'paralel_bosluk', 'esitle'); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
+     };
+    }
+    const fit = adapter.inspectFit(state);
+    if(!fit.smooth){
+     return {
+      step: 'Adım 1 / 3',
+      title: 'Şimdi bunu yap: Ray boşluklarını (' + state.r + ' mm), ön parçayı (' + state.targetFrontW + ' mm) ve paralelliği ayarla',
+      hint: 'Tek tek sayı girmene gerek yok — tek tıkla paralel hizala.',
+      action: '⚡ Ray & Ön Parçayı Hizala',
+      target: '#cek-front',
+      run: () => {
+       state.leftGap = state.r; state.rightGap = state.r; state.frontWidth = state.targetFrontW; state.parallelSkew = 0;
+       setMsg('Raylar ' + state.r + ' mm paralel ve ön parça ' + state.targetFrontW + ' mm olarak ayarlandı.', 'ok');
+       refresh();
+      }
+     };
+    }
+    if(!state.reachedOpen){
+     return {
+      step: 'Adım 2 / 3',
+      title: 'Şimdi bunu yap: Çekmeceyi tam açarak (%100) ray akışını dene',
+      hint: '3D’de çekmeceyi öne çekebilir veya aşağıdaki düğmeye basabilirsin.',
+      action: '⚡ Çekmeceyi Tam Aç (%100)',
+      target: '#cek-slide',
+      run: () => { const r = adapter.testSlide(state, 100); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
+     };
+    }
+    if(!state.reachedClosedAfterOpen){
+     return {
+      step: 'Adım 2 / 3',
+      title: 'Şimdi bunu yap: Çekmeceyi tam kapatarak (%0) testi tamamla',
+      hint: 'Sürtünmesiz tam açılma–kapanma döngüsünü kapat.',
+      action: '⚡ Çekmeceyi Tam Kapat (%0)',
+      target: '#cek-slide',
+      run: () => { const r = adapter.testSlide(state, 0); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
+     };
+    }
+    if(!state.hardwareNoteAck || !state.safetyAck){
+     return {
+      step: 'Adım 3 / 3',
+      title: 'Şimdi bunu yap: Donanım ve güvenlik notlarını onayla',
+      hint: 'İki onay kutusunu tek tıkla işaretle.',
+      action: '⚡ Kontrolleri Onayla',
+      target: '#cek-hw',
+      run: () => { state.hardwareNoteAck = true; state.safetyAck = true; setMsg('Donanım ve güvenlik kontrolleri onaylandı.', 'ok'); refresh(); }
+     };
+    }
+    if(state.levelIdx === 4 && !state.proReportConfirmed){
+     return {
+      step: 'Son Kontrol',
+      title: 'Şimdi bunu yap: Profesyonel çekmece raporunu onayla',
+      hint: 'Son raporu onaylayıp teslimatı aç.',
+      action: '⚡ Raporu Onayla',
+      target: '#cek-pro',
+      run: () => { state.proReportConfirmed = true; setMsg('Rapor onaylandı.', 'ok'); refresh(); }
+     };
+    }
+    return {
+     step: 'Tamamlandı',
+     done: true,
+     title: '🎉 Çekmece akışı sürtünmesiz doğrulandı! Ürünü bitirebilirsin.',
+     hint: 'Bitirince Ana Sayfaya dönebilirsin.',
+     action: '✓ Çekmeceyi Tamamla →',
+     target: '#cek-complete',
+     run: () => { const b = panelEl.querySelector('#cek-complete'); if(b) b.click(); }
+    };
+   }
+
+   if(tId === 'masa'){
+    if(state.faultySample && !state.faultySample.resolved){
+     return {
+      step: 'Ön Kontrol',
+      title: 'Şimdi bunu yap: Eski 80/50 sabit ölçü hatasını ayıkla',
+      hint: 'Ölçüler bu satırın gerçek ayak ve taşma değerinden türetilmeli.',
+      action: '⚡ Teşhis & Kararı Onayla',
+      target: '#masa-resolve',
+      run: () => { const r = adapter.resolveFaultySample(state, 'sabit_deger', 'satirdan_hesapla'); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
+     };
+    }
+    if(state.phase === 0){
+     return {
+      step: 'Faz 1 / 7 · Hazırlık',
+      title: 'Şimdi bunu yap: Güvenlik ve düz referans yüzü kontrollerini onayla',
+      hint: 'Üç hazırlık onayını tek tıkla tamamlayıp kesime geç.',
+      action: '⚡ Tezgâhı Hazırla →',
+      target: '#masa-step',
+      run: () => { state.ppe = true; state.guard = true; state.ref = true; const r = adapter.stepAction(state); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
+     };
+    }
+    if(state.phase === 1){
+     const curItem = state.items[state.cutIdx];
+     return {
+      step: 'Faz 2 / 7 · Kesim (' + (state.cutIdx + 1) + '/9)',
+      title: 'Şimdi bunu yap: ' + curItem[0] + ' (' + curItem[1] + ' mm) parçasını 90° kes',
+      hint: 'Ölçü, 90° dik açı ve fire tarafı izini tek tıkla hizalayıp kes.',
+      action: '🪚 Hizala & Kes (' + curItem[1] + ' mm)',
+      target: '#masa-step',
+      run: () => {
+       state.pos = curItem[1]; state.side = 'sag'; state.square = 90; state.secure = true;
+       const r = adapter.stepAction(state);
+       if(ctx.fx && r.ok){ ctx.fx.sawdust([0, 86, 0], 18); ctx.fx.play('cut'); }
+       setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err');
+       refresh();
+      }
+     };
+    }
+    if(state.phase === 2){
+     if(state.holeIdx >= 4 && adapter.repeatJointTemplate){
+      return {
+       step: 'Faz 3 / 7 · Delik Şablonu (' + state.holeIdx + '/32)',
+       title: 'Şimdi bunu yap: Doğrulanan kavela şablonunu sıradaki birleşime aktar',
+       hint: 'Aynı delik koordinatlarını tekrar yazmadan şablonla devam et.',
+       action: '⚡ Şablonla 4 Delik Aktar',
+       target: '#masa-tpl',
+       run: () => { const r = adapter.repeatJointTemplate(state); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
+      };
+     }
+     const isLegFace = (state.holeIdx % 4) >= 2;
+     const exX = isLegFace ? state.legCenter : 9;
+     const exY = (state.holeIdx % 2) ? 70 : 20;
+     const exD = isLegFace ? 20 : 22;
+     return {
+      step: 'Faz 3 / 7 · Delik (' + (state.holeIdx + 1) + '/32)',
+      title: 'Şimdi bunu yap: Ø8 delik merkezini (' + exX + '×' + exY + ' mm) ve ' + exD + ' mm stoperi del',
+      hint: 'Numlock ile sayı girmene gerek yok — tek tıkla hizalayıp del.',
+      action: '🔩 Hizala & Del (' + (state.holeIdx + 1) + '/32)',
+      target: '#masa-step',
+      run: () => {
+       state.hx = exX; state.hy = exY; state.hbit = 8; state.hdepth = exD; state.hclamp = true;
+       const r = adapter.stepAction(state);
+       setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err');
+       refresh();
+      }
+     };
+    }
+    if(state.phase === 3){
+     return {
+      step: 'Faz 4 / 7 · Kuru Prova',
+      title: 'Şimdi bunu yap: 2 mm dip tutkal payını ve omuz kapanışını onayla',
+      hint: '22 + 20 − 40 = 2 mm hesabını tek tıkla doğrula.',
+      action: '⚡ Kuru Provayı Onayla',
+      target: '#masa-step',
+      run: () => { state.gap = '2'; state.flush = true; const r = adapter.stepAction(state); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
+     };
+    }
+    if(state.phase === 4){
+     return {
+      step: 'Faz 5 / 7 · Gönye & Düzlem',
+      title: 'Şimdi bunu yap: Çerçeve kaçıklığını 0 mm yap ve düzlemi onayla',
+      hint: 'Tek tıkla çaprazları eşitleyip gönyeyi sıfırla.',
+      action: '⚡ Gönye & Düzlemi Sıfırla',
+      target: '#masa-step',
+      run: () => { state.skew = 0; state.plane = true; const r = adapter.stepAction(state); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
+     };
+    }
+    if(state.phase === 5){
+     return {
+      step: 'Faz 6 / 7 · Yapıştırma',
+      title: 'Şimdi bunu yap: Tutkallama sırası ve kür süresini onayla',
+      hint: 'Önce ayır, temizle, tutkalla, sık ve gönyeyi tekrar kontrol et.',
+      action: '⚡ Yapıştırmayı Tamamla',
+      target: '#masa-step',
+      run: () => { state.glue = 'dogru'; state.cure = true; const r = adapter.stepAction(state); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
+     };
+    }
+    if(state.phase === 6){
+     return {
+      step: 'Faz 7 / 7 · Tabla Bağlantısı',
+      title: 'Şimdi bunu yap: ' + state.e + ' mm eşit taşma ve 8-klips bağlantısını uygula',
+      hint: 'Masif ahşap çalışmasına izin veren 8-klips donanımıyla tablayı bağla.',
+      action: '⚡ Tablayı Bağla (' + state.e + ' mm taşma)',
+      target: '#masa-step',
+      run: () => { state.edge = state.e; state.fix = 'sekiz'; state.hardware = true; const r = adapter.stepAction(state); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
+     };
+    }
+    if(state.levelIdx === 4 && !state.proReportConfirmed){
+     return {
+      step: 'Son Kontrol',
+      title: 'Şimdi bunu yap: Profesyonel teslimat raporunu onayla',
+      hint: 'Raporu onaylayıp masayı teslim et.',
+      action: '⚡ Raporu Onayla',
+      target: '#masa-pro',
+      run: () => { state.proReportConfirmed = true; setMsg('Rapor onaylandı.', 'ok'); refresh(); }
+     };
+    }
+    return {
+     step: 'Tamamlandı',
+     done: true,
+     title: '🎉 Çalışma masasının tüm 7 fazı tamamlandı! Teslim edebilirsin.',
+     hint: 'Onaylayınca Ana Sayfaya dönebilirsin.',
+     action: '✓ Masayı Tamamla →',
+     target: '#masa-complete',
+     run: () => { const b = panelEl.querySelector('#masa-complete'); if(b) b.click(); }
+    };
+   }
+   return null;
+  }
+
+  function renderCoach(){
+   if(!coachEl) return;
+   const c = computeWorkshopCoach();
+   if(!c){ coachEl.hidden = true; return; }
+   coachEl.className = 'ws-coach' + (c.done ? ' is-done' : '');
+   coachEl.innerHTML =
+    '<div class="ws-coach-body">' +
+     '<div class="ws-coach-top"><span>🧭 ' + c.step + '</span></div>' +
+     '<div class="ws-coach-title">' + c.title + '</div>' +
+     '<div class="ws-coach-hint">' + c.hint + '</div>' +
+    '</div>' +
+    '<div class="ws-coach-actions">' +
+     '<button type="button" class="ws-coach-btn" id="ws-coach-do">' + c.action + '</button>' +
+     '<button type="button" class="ws-coach-min" id="ws-coach-hide" title="Rehberi gizle">Gizle</button>' +
+    '</div>';
+   updateCoachVisibility();
+
+   const doEl = document.getElementById('ws-coach-do');
+   if(doEl) doEl.addEventListener('click', () => {
+    if(window.TALAS.ses) window.TALAS.ses.play('pick');
+    c.run();
+   });
+   const hideEl = document.getElementById('ws-coach-hide');
+   if(hideEl) hideEl.addEventListener('click', () => {
+    coachVisible = false;
+    updateCoachVisibility();
+   });
+
+   // Sag panelde ilgili kontrolu hafif sari halka ile vurgula
+   panelEl.querySelectorAll('.coach-pulse').forEach(el => el.classList.remove('coach-pulse'));
+   if(c.target){
+    const tgt = panelEl.querySelector(c.target);
+    if(tgt) tgt.classList.add('coach-pulse');
+   }
+  }
 
   const tips = [
    'WASD veya ok tuşlarıyla yürü · Sürükleyerek etrafa bak',
@@ -564,6 +1088,7 @@ window.TALAS.uygulama = (function(){
    panelEl.innerHTML = adapter.renderPanel(state);
    adapter.bindPanel(panelEl, state, ctx);
    redraw3D();
+   renderCoach();
    if(state.lastMsg){
     msgEl.textContent = state.lastMsg;
     msgEl.className = 'ws-msg is-' + state.lastMsgType;
@@ -611,10 +1136,10 @@ window.TALAS.uygulama = (function(){
     '</div>' +
     '<p class="safety-note">Not: Öğrenme puanı gerçek mesleki yetki belgesi değildir. Gerçek imalat öncesi iş föyünü ve fiziksel prototipi uzmanla doğrula.</p>' +
     '<div class="line">' +
-     (hasNext ? '<button type="button" class="go" onclick="TALAS.uygulama.manual('+(index + 1)+')">'+levels[index + 1]+' kılavuzu →</button>' : '') +
+     '<button type="button" class="go" id="res-go-home" onclick="TALAS.uygulama.home()">🏠 Ana Sayfaya Dön</button>' +
+     (hasNext ? '<button type="button" onclick="TALAS.uygulama.manual('+(index + 1)+')">Sonraki Kademe ('+levels[index + 1]+') →</button>' : '') +
      '<button type="button" onclick="window.print()">İş föyünü yazdır</button>' +
      '<button type="button" onclick="TALAS.uygulama.backToSeries()">Seriye dön</button>' +
-     '<button type="button" onclick="TALAS.uygulama.home()">Modeller</button>' +
     '</div>' +
    '</div>',
    false

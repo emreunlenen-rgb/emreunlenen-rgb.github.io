@@ -659,7 +659,12 @@ window.TALAS.atolyeler.raf = (function(){
    if(state.activeMode === 'recut'){
     html += '<p class="muted">Fazla uzun parça tezgâhta. Net ölçüyü işaretleyip izi sağ (kırpıntı) tarafa yerleştir.</p>';
    }
-   html += '<div class="pair">' +
+   html += '<div class="quick-preset-row">' +
+    '<button type="button" class="quick-preset-btn'+(Math.abs(Number(state.markPos)-state.targetLen)<EPS?' is-active':'')+'" id="raf-snap-target">🎯 Hedef: '+fmt(state.targetLen)+' mm</button>' +
+    '<button type="button" class="quick-preset-btn'+(state.kerfSide==='sag'?' is-active':'')+'" id="raf-snap-sag">🎯 İz: Sağ (Fire)</button>' +
+    '<button type="button" class="quick-preset-btn'+(Number(state.angle)===90?' is-active':'')+'" id="raf-snap-90">🎯 Açı: 90° Dik</button>' +
+   '</div>' +
+   '<div class="pair">' +
     '<label>Kesim işareti (mm)<input id="raf-pos" inputmode="decimal" value="'+fmt(state.markPos)+'"></label>' +
     '<label>İz konumu (kerf)<select id="raf-side">' +
      '<option value="">Seç…</option>' +
@@ -826,9 +831,17 @@ window.TALAS.atolyeler.raf = (function(){
     ctx.redraw3D();
    });
   }
+  const snapT = panelEl.querySelector('#raf-snap-target');
+  const snapS = panelEl.querySelector('#raf-snap-sag');
+  const snap90 = panelEl.querySelector('#raf-snap-90');
+  if(snapT) snapT.addEventListener('click', () => { state.markPos = state.targetLen; ctx.refresh(); });
+  if(snapS) snapS.addEventListener('click', () => { state.kerfSide = 'sag'; ctx.refresh(); });
+  if(snap90) snap90.addEventListener('click', () => { state.angle = 90; ctx.refresh(); });
+
   if(clampInput){
    clampInput.addEventListener('change', () => {
     state.clamped = clampInput.checked;
+    ctx.refresh();
    });
   }
 

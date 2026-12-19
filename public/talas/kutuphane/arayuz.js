@@ -2,7 +2,7 @@ window.TALAS = window.TALAS || {};
 
 // TALAŞ Özgün Mimari Mobilya Kütüphanesi — Gerçek Atölye Sırası (9 Aşama: 0..8)
 // 0·Tam → 1·Büyük Plakadan Kesim (atlanabilir) → 2·İki Düzlemli cm/mm Cetvelde Ölçüm →
-// 3·Yatay Freze/Delik → 4·Kavela Takma → 5·Açı/Verev Kesimi → 6·Yan Çerçeve → 7·Gergi Kilidi → 8·Tabla/Basamak Montajı
+// 3·Yatay Freze/Delik → 4·Açı/Verev Kesimi → 5·Kavela Takma → 6·Yan Çerçeve → 7·Gergi Kilidi → 8·Tabla/Basamak Montajı → Ana Sayfa
 window.TALAS.kutuphaneUI = (function(){
  let hostEl = null;
  let sheetEl = null;
@@ -80,27 +80,27 @@ window.TALAS.kutuphaneUI = (function(){
     ]
    },
    {
-    id: 4, short: '4·Kavela', icon: '🪵',
+    id: 4, short: '4·Açı', icon: '📐',
+    title: 'Uçları Düzgün Açıla & Verev Kes',
+    instruction: angledParts.length
+     ? 'Kavelaları takmadan önce eğimli ayak ve kayıt uçlarını paralel verev açısında (' + item.keyAngle + ') kes; kavela takılıyken makineye sokulmaz.'
+     : 'Kavelaları takmadan önce tüm birleşim uçlarını ve köşe takozlarını tam 90° / 45° gönyesinde tek tek doğrula ve kes.',
+    actionLabel: angledParts.length ? '📐 Verev Açılarını Tek Tek Kes' : '📐 90° / 45° Köşeleri Kes',
+    doneLabel: '✓ Açılar Kesildi · Kavelalara Geç →',
+    sound: 'cut',
+    chips: (angledParts.length ? angledParts : item.parts.slice(0, 3)).map(p => ({ qty: p.adet + '×', name: p.ad, size: p.aciSol }))
+   },
+   {
+    id: 5, short: '5·Kavela', icon: '🪵',
     title: 'Kavelaları Yerine Tak',
-    instruction: 'Açılan deliklere az tutkal damlatıp yivli Ø8×40 ahşap kavelaları yuvalarına oturt.',
+    instruction: 'Açıları kesilmiş parçaların deliklerine az tutkal damlatıp yivli Ø8×40 ahşap kavelaları yuvalarına oturt.',
     actionLabel: '🪵 Kavelaları Yuvalara Tak',
-    doneLabel: '✓ Kavelalar Takıldı · Sonraki Adım →',
+    doneLabel: '✓ Kavelalar Takıldı · Montaja Geç →',
     sound: 'snap',
     chips: [
      { qty: 'Ø8×40', name: 'Yivli Ahşap Kavela', size: '+2 mm tutkal payı' },
      { qty: 'D3', name: 'Ahşap Tutkalı', size: 'İnce tabaka' }
     ]
-   },
-   {
-    id: 5, short: '5·Açı', icon: '📐',
-    title: 'Uçları Düzgün Açıla & Tek Tek Kes',
-    instruction: angledParts.length
-     ? 'Eğimli ayak ve kayıt uçlarını paralel verev açısında (' + item.keyAngle + ') tek tek keserek zemine tam basmasını sağla.'
-     : 'Tüm birleşim uçlarını ve köşe takozlarını tam 90° / 45° gönyesinde tek tek doğrula ve kes.',
-    actionLabel: angledParts.length ? '📐 Verev Açılarını Tek Tek Kes' : '📐 90° / 45° Köşeleri Kes',
-    doneLabel: '✓ Açılar Kesildi · Montaja Geç →',
-    sound: 'cut',
-    chips: (angledParts.length ? angledParts : item.parts.slice(0, 3)).map(p => ({ qty: p.adet + '×', name: p.ad, size: p.aciSol }))
    },
    {
     id: 6, short: '6·Çerçeve', icon: '🧩',
@@ -125,7 +125,7 @@ window.TALAS.kutuphaneUI = (function(){
     title: 'Tabla / Basamakları Oturt & Bitir',
     instruction: 'Üst tabla, oturak veya basamakları iskeletin üstüne hizalayıp alttan sabitle; düz zeminde dengeyi kontrol et.',
     actionLabel: '✨ Tablayı / Basamakları Yerleştir',
-    doneLabel: '✓ Ürün Tamamlandı · 360° İncele',
+    doneLabel: '✓ Ürün Tamamlandı · Ana Sayfaya Dön →',
     sound: 'fanfare',
     chips: topParts.map(p => ({ qty: p.adet + '×', name: p.ad, size: p.boy + '×' + p.en + ' mm' }))
    }
@@ -545,7 +545,7 @@ window.TALAS.kutuphaneUI = (function(){
   activeScene.render();
  }
 
- // ADIM 3 (Yatay Freze / Delikler), ADIM 4 (Kavela Takma), ADIM 5 (Aci / Verev Kesimi)
+ // ADIM 3 (Yatay Freze / Delikler), ADIM 4 (Aci / Verev Kesimi), ADIM 5 (Kavela Takma)
  function renderBenchPrep3D(item, wood, braceWood){
   const stage = activeScene.stage;
   const benchY = 80;
@@ -586,7 +586,23 @@ window.TALAS.kutuphaneUI = (function(){
      });
     }
    }else if(activeStep === 4){
-    // Kavela takma
+    // Aci & verev kesimi (kavelalar takilmadan ONCE yapilir!)
+    const hasAng = p.aciSol && p.aciSol !== '90°';
+    const markerMat = isDone ? activeScene.mats.ok : activeScene.mats.warn;
+    for(const sx of [-1, 1]){
+     const guide = activeScene.box(xCenter + sx * (bw / 2 - 0.8), y + stackN * bh * 0.5 + 0.5, curZ, 0.7, bh * stackN + 2.2, bd + 3, markerMat, stage);
+     if(hasAng) guide.rotation.y = 0.22 * sx;
+    }
+    if((hasAng && callouts.length < 3) || idx === 0){
+     callouts.push({
+      pos: [xCenter + bw * 0.35, y + stackN * bh + 4.5, curZ],
+      title: p.kod + ' · ' + p.aciSol + (isDone ? ' ✓' : ''),
+      sub: p.egim,
+      tone: isDone ? 'ok' : 'warn'
+     });
+    }
+   }else if(activeStep === 5){
+    // Kavela takma (acilar kesildikten SONRA!)
     const offset = isDone ? 1.3 : 5.5;
     for(const sx of [-1, 1]){
      const endX = xCenter + sx * (bw / 2 + offset);
@@ -600,22 +616,6 @@ window.TALAS.kutuphaneUI = (function(){
       pos: [xCenter + bw / 2 + 3, y + stackN * bh + 5, curZ],
       title: isDone ? 'Ø8×40 Kavelalar Oturdu ✓' : 'Kavelaları Yuvalara Tak',
       sub: 'Yivli kayın kavela + D3 tutkal',
-      tone: isDone ? 'ok' : 'warn'
-     });
-    }
-   }else if(activeStep === 5){
-    // Aci & verev kesimi
-    const hasAng = p.aciSol && p.aciSol !== '90°';
-    const markerMat = isDone ? activeScene.mats.ok : activeScene.mats.warn;
-    for(const sx of [-1, 1]){
-     const guide = activeScene.box(xCenter + sx * (bw / 2 - 0.8), y + stackN * bh * 0.5 + 0.5, curZ, 0.7, bh * stackN + 2.2, bd + 3, markerMat, stage);
-     if(hasAng) guide.rotation.y = 0.22 * sx;
-    }
-    if((hasAng && callouts.length < 3) || idx === 0){
-     callouts.push({
-      pos: [xCenter + bw * 0.35, y + stackN * bh + 4.5, curZ],
-      title: p.kod + ' · ' + p.aciSol + (isDone ? ' ✓' : ''),
-      sub: p.egim,
       tone: isDone ? 'ok' : 'warn'
      });
     }
@@ -1276,8 +1276,19 @@ window.TALAS.kutuphaneUI = (function(){
 
     '<div class="line" style="justify-content:space-between">' +
      '<button type="button" class="btn-sm" id="stp-prev"' + (activeStep <= 0 ? ' disabled' : '') + '>◀ Önceki</button>' +
-     '<button type="button" class="btn-sm" id="stp-next">' + (activeStep < 8 ? 'İleri ▶' : '↺ Başa Dön') + '</button>' +
+     '<button type="button" class="btn-sm" id="stp-next">' + (activeStep < 8 ? 'İleri ▶' : '🏠 Ana Sayfaya Dön') + '</button>' +
     '</div>';
+
+   const finishToHome = () => {
+    selectedId = null;
+    activeStep = 0;
+    measuredPartIdx = 0;
+    stepDone = {};
+    exploded = 0;
+    if(window.TALAS.ses) window.TALAS.ses.play('ok');
+    if(window.TALAS.uygulama && window.TALAS.uygulama.home) window.TALAS.uygulama.home();
+    else render();
+   };
 
    cardHost.querySelectorAll('[data-measure-part]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1305,18 +1316,23 @@ window.TALAS.kutuphaneUI = (function(){
       stepDone[activeStep] = true;
       if(window.TALAS.ses) window.TALAS.ses.play(cur.sound || 'snap');
       if(activeScene){
-       if(activeStep === 1 || activeStep === 5) activeScene.burstSawdust([0, 86, 0], 24);
-       else if(activeStep >= 4) activeScene.pulseSnap([0, 86, 0], 0x45d48a);
+       if(activeStep === 1 || activeStep === 4) activeScene.burstSawdust([0, 86, 0], 24);
+       else if(activeStep >= 5) activeScene.pulseSnap([0, 86, 0], 0x45d48a);
       }
       updateLegoCardDom(item);
       renderFurniture3D(item);
+     }else if(activeStep < 8){
+      goStep(activeStep + 1);
      }else{
-      goStep(activeStep < 8 ? activeStep + 1 : 0);
+      finishToHome();
      }
     });
    }
    document.getElementById('stp-prev').addEventListener('click', () => goStep(activeStep - 1));
-   document.getElementById('stp-next').addEventListener('click', () => goStep(activeStep < 8 ? activeStep + 1 : 0));
+   document.getElementById('stp-next').addEventListener('click', () => {
+    if(activeStep < 8) goStep(activeStep + 1);
+    else finishToHome();
+   });
   }
 
   hostEl.querySelectorAll('[data-step-idx]').forEach(b => {
