@@ -295,31 +295,37 @@ window.TALAS.kutuphaneUI = (function(){
     '<polygon points="68,50 86,41 134,41 148,50" fill="'+p.top+'" '+st+'/>' +
     '<polygon points="68,50 148,50 148,57 68,57" fill="'+p.front+'" '+st+'/>';
   }else if(id === 'ceviz_kanepe'){
-   // TK-01 · Ceviz Iskeletli Modern Kanepe (on-capraz ceviz cerceve + bej keten minderler + cikintili kolcak barlari)
-   const cw = '#6b4226', cwTop = '#8d5b37', cwDark = '#4a2b16';
-   const cushTop = '#e5ddd0', cushFront = '#d4cab9', cushSide = '#c3b6a2';
-   const pilA = '#8c6b4d', pilB = '#cbbba5';
+   // TK-01 · Ceviz Iskeletli Modern Kanepe — zarif kavisli ceviz iskelet + yumusak yuvarlatilmis keten minderler
    body =
-    '<ellipse cx="110" cy="119" rx="88" ry="11" fill="rgba(0,0,0,.35)"/>' +
-    '<polygon points="108,95 114,95 113,111 109,111" fill="'+cwDark+'" '+st+'/>' +
-    '<polygon points="182,82 189,82 187,114 182,114" fill="'+cwDark+'" '+st+'/>' +
-    '<polygon points="36,46 184,46 186,74 34,74" fill="'+cushSide+'" '+st+'/>' +
-    '<polygon points="34,46 110,46 110,74 34,74" fill="'+cushTop+'" '+st+'/>' +
-    '<polygon points="112,46 186,46 186,74 112,74" fill="'+cushTop+'" '+st+'/>' +
-    '<polygon points="40,36 62,38 66,68 42,68" fill="'+pilB+'" '+st+'/>' +
-    '<polygon points="62,40 84,42 86,69 62,69" fill="'+pilA+'" '+st+'/>' +
-    '<polygon points="146,42 168,40 166,69 144,69" fill="'+pilA+'" '+st+'/>' +
-    '<polygon points="128,44 150,43 152,69 128,69" fill="'+pilB+'" '+st+'/>' +
-    '<polygon points="34,70 110,70 110,92 34,92" fill="'+cushFront+'" '+st+'/>' +
-    '<polygon points="111,70 186,70 186,92 111,92" fill="'+cushFront+'" '+st+'/>' +
-    '<polygon points="34,70 46,62 174,62 186,70" fill="'+cushTop+'" '+st+'/>' +
-    '<polygon points="22,56 38,56 38,92 22,92" fill="'+cushSide+'" '+st+'/>' +
-    '<polygon points="182,56 198,56 198,92 182,92" fill="'+cushSide+'" '+st+'/>' +
-    '<polygon points="22,91 198,91 198,99 22,99" fill="'+cw+'" '+st+'/>' +
-    '<polygon points="19,58 26,58 25,118 20,118" fill="'+cwTop+'" '+st+'/>' +
-    '<polygon points="194,58 201,58 200,118 195,118" fill="'+cwTop+'" '+st+'/>' +
-    '<polygon points="14,70 30,70 30,76 14,76" fill="'+cwTop+'" '+st+'/>' +
-    '<polygon points="190,70 206,70 206,76 190,76" fill="'+cwTop+'" '+st+'/>';
+    '<defs>' +
+     '<linearGradient id="ckSeat" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ebe4d8"/><stop offset="100%" stop-color="#cfc4b3"/></linearGradient>' +
+     '<linearGradient id="ckBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e3dacb"/><stop offset="100%" stop-color="#c4b8a5"/></linearGradient>' +
+     '<linearGradient id="ckWal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8b5936"/><stop offset="100%" stop-color="#4e2d16"/></linearGradient>' +
+    '</defs>' +
+    '<ellipse cx="110" cy="117" rx="88" ry="8" fill="rgba(0,0,0,.32)"/>' +
+    // Arka orta destek ayagi + sag arka ayak (ince konik)
+    '<path d="M138,97 L142,97 L141,109 L139,109 Z" fill="#462814"/>' +
+    '<path d="M189,93 L194,93 L192,113 L189,113 Z" fill="#4e2e18"/>' +
+    // Arka sirt minderleri (yumusak kose)
+    '<rect x="44" y="51" width="66" height="30" rx="8" fill="url(#ckBack)" stroke="#9e9180" stroke-width=".9"/>' +
+    '<rect x="111" y="51" width="66" height="30" rx="8" fill="url(#ckBack)" stroke="#9e9180" stroke-width=".9"/>' +
+    // 5 kirlent (yumusak kavisli yastik formlari)
+    '<path d="M36,41 Q50,39 62,43 Q66,57 62,73 Q49,75 37,72 Q33,57 36,41 Z" fill="#dfd5c6" stroke="#9b8d7a" stroke-width=".9"/>' +
+    '<path d="M58,45 Q72,44 83,48 Q86,61 82,74 Q69,76 59,73 Q55,60 58,45 Z" fill="#7c5d43" stroke="#573f2c" stroke-width=".9"/>' +
+    '<rect x="78" y="58" width="26" height="16" rx="5" transform="rotate(3 91 66)" fill="#b79878" stroke="#7d634a" stroke-width=".9"/>' +
+    '<path d="M144,46 Q158,44 169,48 Q172,61 168,74 Q155,76 144,73 Q141,60 144,46 Z" fill="#7c5d43" stroke="#573f2c" stroke-width=".9"/>' +
+    '<path d="M127,48 Q140,46 151,50 Q154,62 150,74 Q138,76 128,73 Q124,61 127,48 Z" fill="#e2d8c9" stroke="#9b8d7a" stroke-width=".9"/>' +
+    // 2 genis oturma minderi (yumusak bombe ve yuvarlak on kenar)
+    '<rect x="40" y="72" width="70" height="21" rx="7" fill="url(#ckSeat)" stroke="#9e9180" stroke-width=".9"/>' +
+    '<rect x="111" y="72" width="70" height="21" rx="7" fill="url(#ckSeat)" stroke="#9e9180" stroke-width=".9"/>' +
+    // Sol ve sag yumusak kolcak minderleri
+    '<rect x="21" y="57" width="24" height="36" rx="7" fill="url(#ckBack)" stroke="#9b8d7a" stroke-width=".9"/>' +
+    '<rect x="176" y="57" width="24" height="36" rx="7" fill="url(#ckBack)" stroke="#9b8d7a" stroke-width=".9"/>' +
+    // Heykelsi kavisli ceviz alt kiris + ince konik ayaklar (kemerli birlesim!)
+    '<path d="M21,62 L25,62 L26,91 Q28,93 34,93 L187,93 Q193,93 195,91 L196,62 L200,62 L199,115 L195,115 L193,101 Q192,98 186,98 L35,98 Q29,98 28,101 L26,115 L22,115 Z" fill="url(#ckWal)" stroke="#3b200e" stroke-width="1"/>' +
+    // Cikintili ince yan ceviz kolcak barlari (+45 mm)
+    '<rect x="14" y="73" width="26" height="4.5" rx="2" fill="#8b5936" stroke="#3b200e" stroke-width=".8"/>' +
+    '<rect x="181" y="73" width="26" height="4.5" rx="2" fill="#8b5936" stroke="#3b200e" stroke-width=".8"/>';
   }else{
    body =
     '<ellipse cx="110" cy="121" rx="50" ry="9" fill="rgba(0,0,0,.35)"/>' +
@@ -664,95 +670,331 @@ window.TALAS.kutuphaneUI = (function(){
   const callouts = [];
 
   if(item.id === 'ceviz_kanepe'){
-   // TK-01 · Ceviz Iskeletli Modern Kanepe (on & arka gorunume sadik gercekci 3D kurgu)
-   const legH = 180 * S;         // yerden taban kirisi altina yukseklik
-   const railH = 56 * S;         // alt uzun/yan ceviz kiris yuksekligi
+   // TK-01 · Ceviz Iskeletli Modern Kanepe — heykelsi kavisli ceviz iskelet + organik yuvarlatilmis keten minderler
+   const legH = 165 * S;          // zarif yerden yukseklik (alt bosluk ferah)
+   const railH = 44 * S;          // ince, zarif alt ceviz cerceve bandi
    const railY = benchY + legH + railH / 2;
-   const postH = 585 * S;        // kose dikmeleri (A01) ve arka orta dikme (A02) yuksekligi
-   const postT = 42 * S;
-   const lx = W / 2 - postT / 2;
-   const lz = D / 2 - postT / 2;
-   const armBarY = benchY + 415 * S; // cikintili yan kolcak bari (K03) yuksekligi
-   const backBotY = benchY + 275 * S;
-   const backTopY = benchY + 565 * S;
+   const postH = 545 * S;         // zarif yan/arka ceviz dikmeler
+   const postT = 28 * S;          // ince mimari kesit (kaba blok degil!)
+   const lx = W / 2 - postT * 0.65;
+   const lz = D / 2 - postT * 0.65;
+   const armBarY = benchY + 388 * S;
+   const backBotY = benchY + 265 * S;
+   const backTopY = benchY + 538 * S;
    const backH = backTopY - backBotY;
 
-   const linenMat = new THREE.MeshStandardMaterial({ color: 0xd8cfc2, roughness: 0.88, metalness: 0.0 });
-   const linenLightMat = new THREE.MeshStandardMaterial({ color: 0xe3dbd0, roughness: 0.86, metalness: 0.0 });
-   const pillowDarkMat = new THREE.MeshStandardMaterial({ color: 0x8a694c, roughness: 0.90, metalness: 0.0 });
-   const pillowWarmMat = new THREE.MeshStandardMaterial({ color: 0xb79b7e, roughness: 0.88, metalness: 0.0 });
+   // Prosedurel ince dokuma Belcika keteni / bukle kumas dokusu (pürüzsüz, dogal kumas hissi)
+   const makeLinenMat = (baseHex, accentHex, bumpScale) => {
+    const cv = document.createElement('canvas');
+    cv.width = 256; cv.height = 256;
+    const cx = cv.getContext('2d');
+    cx.fillStyle = baseHex;
+    cx.fillRect(0, 0, 256, 256);
+    for(let y = 0; y < 256; y += 2){
+     cx.fillStyle = (y % 4 === 0) ? 'rgba(255,255,255,0.025)' : 'rgba(55,38,24,0.022)';
+     cx.fillRect(0, y, 256, 1);
+    }
+    for(let x = 0; x < 256; x += 2){
+     cx.fillStyle = (x % 4 === 0) ? 'rgba(255,255,255,0.020)' : 'rgba(55,38,24,0.018)';
+     cx.fillRect(x, 0, 1, 256);
+    }
+    // Ince dogal keten lifleri & yumusak ton gecisleri
+    let s = baseHex.charCodeAt(1) * 97 + baseHex.charCodeAt(3) * 31;
+    const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    for(let i = 0; i < 900; i++){
+     cx.fillStyle = rnd() > 0.5 ? accentHex : 'rgba(255,252,246,0.05)';
+     cx.fillRect(rnd() * 256, rnd() * 256, 1.5 + rnd() * 5, 1);
+    }
+    const tex = new THREE.CanvasTexture(cv);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(6, 6);
+    if(THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    return new THREE.MeshStandardMaterial({
+     map: tex,
+     bumpMap: tex,
+     bumpScale: (bumpScale || 0.22) * 0.45,
+     roughness: 0.94,
+     metalness: 0.0
+    });
+   };
 
-   // ADIM 6: Yan cerceve & taban iskeleti (4 kose dikmesi A01, 5. arka orta ayak A02, taban kirisleri K01/K02, cikintili kolcak bari K03)
+   // Yuvarlatilmis, hafif bombeli lüks minder geometrisi (0 keskin Minecraft kosesi!)
+   const addPlushCushion = (x, y, z, w, h, dLen, radius, puff, mat, rotX, rotY, rotZ) => {
+    const geo = new THREE.BoxGeometry(w, h, dLen, 18, 12, 16);
+    const pos = geo.attributes.position;
+    const hw = w / 2, hh = h / 2, hd = dLen / 2;
+    const r = Math.min(radius, hw * 0.45, hh * 0.45, hd * 0.45);
+    const iw = Math.max(0.01, hw - r), ih = Math.max(0.01, hh - r), id = Math.max(0.01, hd - r);
+    for(let i = 0; i < pos.count; i++){
+     let vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+     // Yumusak kose yuvarlama (rounded box SDF projection)
+     const qx = Math.max(Math.abs(vx) - iw, 0);
+     const qy = Math.max(Math.abs(vy) - ih, 0);
+     const qz = Math.max(Math.abs(vz) - id, 0);
+     const len = Math.hypot(qx, qy, qz);
+     if(len > 1e-4){
+      const scale = r / len;
+      vx = Math.sign(vx) * (iw + qx * scale);
+      vy = Math.sign(vy) * (ih + qy * scale);
+      vz = Math.sign(vz) * (id + qz * scale);
+     }
+     // Dogal dolgunluk (ortada hafif bombe, kenarlarda dikis yumusakligi)
+     const nx = vx / hw, ny = vy / hh, nz = vz / hd;
+     const domeXZ = Math.max(0, 1 - nx * nx * 0.72) * Math.max(0, 1 - nz * nz * 0.72);
+     const domeXY = Math.max(0, 1 - nx * nx * 0.75) * Math.max(0, 1 - ny * ny * 0.75);
+     const domeYZ = Math.max(0, 1 - ny * ny * 0.75) * Math.max(0, 1 - nz * nz * 0.75);
+     vy += Math.sign(vy) * puff * domeXZ * (vy > 0 ? 1.15 : 0.35);
+     vz += Math.sign(vz) * puff * 0.65 * domeXY;
+     vx += Math.sign(vx) * puff * 0.45 * domeYZ;
+     pos.setXYZ(i, vx, vy, vz);
+    }
+    geo.computeVertexNormals();
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(x, y, z);
+    if(rotX) mesh.rotation.x = rotX;
+    if(rotY) mesh.rotation.y = rotY;
+    if(rotZ) mesh.rotation.z = rotZ;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    stage.add(mesh);
+    return mesh;
+   };
+
+   // Gercekci yumusak kirlent geometrisi (kose kulaklari ince, gobegi dolgun, dogal egimli!)
+   const addThrowPillow = (x, y, z, w, h, thick, mat, rx, ry, rz) => {
+    const geo = new THREE.BoxGeometry(w, h, thick, 16, 16, 6);
+    const pos = geo.attributes.position;
+    const hw = w / 2, hh = h / 2, ht = thick / 2;
+    for(let i = 0; i < pos.count; i++){
+     let vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+     const nx = vx / hw, ny = vy / hh, nz = vz / ht;
+     // Kenarlarda hafif iceri kavis + kose kulaklari (gercek yastik profili)
+     const edgePinchX = 1 - 0.07 * (1 - ny * ny);
+     const edgePinchY = 1 - 0.07 * (1 - nx * nx);
+     vx *= edgePinchX;
+     vy *= edgePinchY;
+     // Gobek dolgunlugu ve dikis kenarinda incelme
+     const belly = Math.pow(Math.max(0, Math.cos(nx * Math.PI * 0.48) * Math.cos(ny * Math.PI * 0.48)), 0.72);
+     const seam = 0.08 + 0.92 * belly;
+     vz = nz * ht * seam;
+     // Hafif dogal cokme (alt kismi biraz daha dolgun)
+     vz += (1 - ny) * 0.38 * belly * Math.sign(vz || 1);
+     // Ust kisminda hafif geriye yumusak yaslanma kavisi
+     vz -= Math.pow(Math.max(0, ny), 2) * 1.1;
+     pos.setXYZ(i, vx, vy, vz);
+    }
+    geo.computeVertexNormals();
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(x, y, z);
+    mesh.rotation.set(rx || 0, ry || 0, rz || 0);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    stage.add(mesh);
+    return mesh;
+   };
+
+   // Pahli/yumusak kenarli zarif ceviz cita (keskin kutu yerine marangozluk pahli profil)
+   const addChamferedBar = (x, y, z, w, h, dLen, mat) => {
+    const bev = Math.min(0.28, w * 0.14, h * 0.14, dLen * 0.14);
+    const sh = new THREE.Shape();
+    const hw = w / 2 - bev, hh = h / 2 - bev;
+    sh.moveTo(-hw, -hh); sh.lineTo(hw, -hh); sh.lineTo(hw, hh); sh.lineTo(-hw, hh); sh.closePath();
+    const geo = new THREE.ExtrudeGeometry(sh, {
+     depth: Math.max(0.2, dLen - bev * 2),
+     bevelEnabled: true,
+     bevelThickness: bev,
+     bevelSize: bev,
+     bevelSegments: 2
+    });
+    geo.center();
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    stage.add(m);
+    return m;
+   };
+
+   // Heykelsi kemerli yan ceviz cerceve (fotograftaki kavisli ayak + ince taban birlesimi!)
+   const addSculptedSideCradle = (xCenter, mat) => {
+    const halfD = lz + postT * 0.48;
+    const thick = postT * 0.86;
+    const legTopY = legH + railH;
+    const legFoot = postT * 0.56;
+    const legNeck = postT * 1.05;
+    const archSpan = 9.5;
+    const archDrop = 4.2;
+
+    // 2D yan profili: on ayak + kemerli alt kiris + arka ayak + on/arka dikmeler tek parca heykelsi ceviz!
+    const sh = new THREE.Shape();
+    // Sol (arka) ayak tabani -> dis kenar yukari (arka dikme tepesine)
+    sh.moveTo(-halfD + 0.5, 0);
+    sh.lineTo(-halfD, legH);
+    sh.lineTo(-halfD + 0.3, postH);
+    sh.lineTo(-halfD + postT * 0.92, postH);
+    sh.lineTo(-halfD + legNeck, legTopY);
+    // Ust duz taban cizgisi (minderin oturdugu yatay ceviz ray)
+    sh.lineTo(halfD - legNeck, legTopY);
+    // On dikme ic kenari yukari -> tepe -> on dis kenar asagi on ayaga
+    sh.lineTo(halfD - postT * 0.92, postH);
+    sh.lineTo(halfD - 0.3, postH);
+    sh.lineTo(halfD, legH);
+    sh.lineTo(halfD - 0.5, 0);
+    // On ayak ic kenari yukari + zarif kemerli gecis (haunch) -> alt ray -> arka ayak kemeri
+    sh.lineTo(halfD - legFoot, 0);
+    sh.lineTo(halfD - legNeck * 0.95, legH - archDrop);
+    sh.quadraticCurveTo(halfD - legNeck * 0.95, legH, halfD - legNeck - archSpan, legH);
+    sh.lineTo(-halfD + legNeck + archSpan, legH);
+    sh.quadraticCurveTo(-halfD + legNeck * 0.95, legH, -halfD + legNeck * 0.95, legH - archDrop);
+    sh.lineTo(-halfD + legFoot, 0);
+    sh.closePath();
+
+    const geo = new THREE.ExtrudeGeometry(sh, {
+     depth: thick,
+     bevelEnabled: true,
+     bevelThickness: 0.32,
+     bevelSize: 0.28,
+     bevelSegments: 3,
+     curveSegments: 12
+    });
+    geo.translate(0, 0, -thick / 2);
+    // Profil XY duzleminde (X = derinlik Z, Y = yukseklik); Y etrafinda 90 derece dondurerek Z eksenine hizala!
+    geo.rotateY(-Math.PI / 2);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(xCenter, benchY, 0);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    stage.add(mesh);
+    return mesh;
+   };
+
+   // On & arka uzun ceviz baza kirisinde de kose kemerleri (fotograftaki zarif on kemer gorunumu)
+   const addSculptedFrontRail = (zPos, mat) => {
+    const halfW = lx;
+    const thick = postT * 0.82;
+    const archSpan = 10.5;
+    const archDrop = 4.6;
+    const sh = new THREE.Shape();
+    sh.moveTo(-halfW, legH + railH);
+    sh.lineTo(halfW, legH + railH);
+    sh.lineTo(halfW, legH - archDrop);
+    sh.quadraticCurveTo(halfW - 1.2, legH, halfW - archSpan, legH);
+    sh.lineTo(-halfW + archSpan, legH);
+    sh.quadraticCurveTo(-halfW + 1.2, legH, -halfW, legH - archDrop);
+    sh.closePath();
+    const geo = new THREE.ExtrudeGeometry(sh, {
+     depth: thick,
+     bevelEnabled: true,
+     bevelThickness: 0.28,
+     bevelSize: 0.24,
+     bevelSegments: 2,
+     curveSegments: 10
+    });
+    geo.translate(0, 0, -thick / 2);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(0, benchY, zPos);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    stage.add(mesh);
+    return mesh;
+   };
+
+   const linenMain = makeLinenMat('#ddd5c8', 'rgba(110,90,72,0.10)', 0.22);
+   const linenArm = makeLinenMat('#d5ccbe', 'rgba(105,86,68,0.11)', 0.24);
+   const pillowIvory = makeLinenMat('#e2d9cb', 'rgba(115,96,78,0.09)', 0.20);
+   const pillowCocoa = makeLinenMat('#7d5d43', 'rgba(42,27,16,0.16)', 0.30);
+   const pillowBoucle = makeLinenMat('#b49678', 'rgba(78,56,36,0.20)', 0.38);
+
+   // ADIM 6: Heykelsi yan ceviz cerceveler (A01+K02), 5. orta arka ayak (A02), uzun kemerli baza kirisleri (K01), cikintili kolcak barlari (K03)
    if(showFrame){
     for(const sx of [-1, 1]){
      const xSide = sx * (lx + frameExp * 0.45);
-     for(const sz of [-1, 1]){
-      const zCorner = sz * (lz + frameExp * 0.25);
-      addBeamBetween([xSide, benchY, zCorner], [xSide, benchY + legH + 2, zCorner], postT * 0.68, postT * 0.72, fMat, stage);
-      activeScene.box(xSide, benchY + legH + (postH - legH) / 2, zCorner, postT * 0.92, postH - legH, postT * 0.95, fMat, stage);
-     }
-     activeScene.box(xSide, railY, 0, postT * 0.78, railH, D - postT * 0.8, fMat, stage);
-     // Imza cikintili kolcak bari (K03 — onden ve arkadan +45 mm cikintili!)
-     activeScene.box(xSide + sx * (postT * 0.45), armBarY, 0, postT * 0.65, 36 * S, D + 90 * S, fBraceMat, stage);
+     addSculptedSideCradle(xSide, fMat);
+     // Imza cikintili yan kolcak bari (K03 — zarif pahli, onden & arkadan +52 mm cikintili)
+     addChamferedBar(xSide + sx * (postT * 0.56), armBarY, 0, postT * 0.62, 26 * S, D + 104 * S, fBraceMat);
     }
-    // 5. Orta Arka Destek Ayagi & Dikmesi (A02 — arka panelleri ikiye bolen orta dikme!)
-    addBeamBetween([0, benchY, -lz - frameExp * 0.25], [0, benchY + legH + 2, -lz - frameExp * 0.25], postT * 0.72, postT * 0.72, fMat, stage);
-    activeScene.box(0, benchY + legH + (postH - legH) / 2, -lz - frameExp * 0.25, postT * 0.86, postH - legH, postT * 0.92, fMat, stage);
-    // On ve arka uzun ceviz taban kirisleri (K01)
-    activeScene.box(0, railY, lz + frameExp * 0.25, W - postT * 0.8, railH, postT * 0.78, fMat, stage);
-    activeScene.box(0, railY, -lz - frameExp * 0.25, W - postT * 0.8, railH, postT * 0.78, fMat, stage);
+    // 5. Orta Arka Destek Ayagi & Dikmesi (A02 — konik ince ayak + zarif dikme)
+    addBeamBetween([0, benchY, -lz - frameExp * 0.25], [0, benchY + legH + 2, -lz - frameExp * 0.25], postT * 0.64, postT * 0.64, fMat, stage);
+    addChamferedBar(0, benchY + legH + (postH - legH) / 2, -lz - frameExp * 0.25, postT * 0.84, postH - legH, postT * 0.88, fMat);
+    // On ve arka uzun kemerli ceviz taban kirisleri (K01)
+    addSculptedFrontRail(lz + frameExp * 0.25, fMat);
+    addSculptedFrontRail(-lz - frameExp * 0.25, fMat);
    }
 
-   // ADIM 7: Ic oturma destek latalari (K05) + Arka ust baglanti kirisleri (K04) + 2 Arka masif ceviz paneli (P01)
+   // ADIM 7: Ic oturma destek latalari (K05) + Arka ust cerceve kirisleri (K04) + 2 Arka masif ceviz sirt paneli (P01)
    if(showBrace){
     for(const fx of [-0.34, -0.17, 0, 0.17, 0.34]){
-     activeScene.box(fx * (W - postT * 2), railY + 0.3, 0, 38 * S, 42 * S, D - postT * 2.2, bMat, stage);
+     addChamferedBar(fx * (W - postT * 2.2), railY + 0.2, 0, 32 * S, 34 * S, D - postT * 2.4, bMat);
     }
-    const bayW = (W - postT * 3) / 2 - 0.5;
+    const bayW = (W - postT * 3.1) / 2 - 0.3;
     for(const sx of [-1, 1]){
-     const bx = sx * (bayW / 2 + postT * 0.52);
-     activeScene.box(bx, backTopY - 1.2, -lz - frameExp * 0.15, bayW, 32 * S, 28 * S, bMat, stage);
-     activeScene.box(bx, (backBotY + backTopY) / 2, -lz - frameExp * 0.15, bayW, backH - 1.0, 22 * S, bWoodMat, stage);
+     const bx = sx * (bayW / 2 + postT * 0.50);
+     // Arka masif ceviz sirt paneli (P01 — iki esit kanat, ust ve alt zarif ceviz cerceve icinde)
+     addChamferedBar(bx, backTopY - 0.6, -lz - frameExp * 0.15, bayW, 24 * S, 24 * S, bMat);
+     addChamferedBar(bx, backBotY + 0.6, -lz - frameExp * 0.15, bayW, 22 * S, 24 * S, bMat);
+     addChamferedBar(bx, (backBotY + backTopY) / 2, -lz - frameExp * 0.15, bayW - 0.3, backH - 1.6, 18 * S, bWoodMat);
     }
    }
 
-   // ADIM 8: Keten oturma, kolcak & sirt minderleri + kirlentler (tamamlanmis gorunum!)
+   // ADIM 8: Yumusak yuvarlatilmis keten minderler & organik 5 kirlent (sifir Minecraft blok gorunumu!)
    if(showTop){
-    const cMat = topSolid ? linenMat : ghostMat;
-    const cLight = topSolid ? linenLightMat : ghostMat;
-    const pDark = topSolid ? pillowDarkMat : ghostMat;
-    const pWarm = topSolid ? pillowWarmMat : ghostMat;
-    const armCushW = 165 * S;
-    const armCushH = 380 * S;
-    const innerSpanW = W - postT * 2 - armCushW * 2 - 1.2;
-    const seatBaseY = benchY + legH + railH + topLift * 0.55;
-    const seatH = 185 * S;
-    const seatD = D - postT * 2 - 16 * S;
+    const cMain = topSolid ? linenMain : ghostMat;
+    const cArm = topSolid ? linenArm : ghostMat;
+    const pIvory = topSolid ? pillowIvory : ghostMat;
+    const pCocoa = topSolid ? pillowCocoa : ghostMat;
+    const pBoucle = topSolid ? pillowBoucle : ghostMat;
 
+    const armCushW = 162 * S;
+    const armCushH = 358 * S;
+    const innerSpanW = W - postT * 1.9 - armCushW * 2 - 1.0;
+    const seatBaseY = benchY + legH + railH - 0.3 + topLift * 0.55;
+    const seatH = 168 * S;
+    const seatD = D - postT * 1.8 - 10 * S;
+
+    // 2 yumusak yuvarlatilmis yan kolcak minderi (ceviz yan barin icine dogal oturan kavisli form)
     for(const sx of [-1, 1]){
-     const ax = sx * (W / 2 - postT - armCushW / 2 - 0.4);
-     activeScene.box(ax, seatBaseY + armCushH / 2 - 2.0, 1.0, armCushW, armCushH, seatD + 2.0, cMat, stage);
+     const ax = sx * (W / 2 - postT * 0.95 - armCushW / 2 - 0.2);
+     addPlushCushion(ax, seatBaseY + armCushH / 2 - 1.4, 0.8, armCushW, armCushH, seatD + 1.2, 3.2, 0.85, cArm);
     }
-    const halfSeatW = innerSpanW / 2 - 0.6;
+
+    // 2 genis, alcak profilli, ustten hafif bombeli oturma minderi
+    const halfSeatW = innerSpanW / 2 - 0.45;
     for(const sx of [-1, 1]){
-     activeScene.box(sx * (halfSeatW / 2 + 0.5), seatBaseY + seatH / 2, 4.0, halfSeatW, seatH, seatD - 4.0, cLight, stage);
+     addPlushCushion(sx * (halfSeatW / 2 + 0.45), seatBaseY + seatH / 2, 3.4, halfSeatW, seatH, seatD - 3.0, 3.8, 1.35, cMain);
     }
-    const backCushH = 340 * S;
-    const backCushD = 175 * S;
+
+    // 2 geriye hafif yasli, dolgun sirt minderi (arka ceviz panellerinin ustunden zarifce yukselir)
+    const backCushH = 315 * S;
+    const backCushD = 165 * S;
     for(const sx of [-1, 1]){
-     activeScene.box(sx * (halfSeatW / 2 + 0.5), seatBaseY + seatH * 0.72 + backCushH / 2, -lz + postT + backCushD / 2 + 0.8, halfSeatW, backCushH, backCushD, cMat, stage);
+     addPlushCushion(
+      sx * (halfSeatW / 2 + 0.45),
+      seatBaseY + seatH * 0.78 + backCushH / 2 - 1.2,
+      -lz + postT + backCushD / 2 + 1.4,
+      halfSeatW - 0.4,
+      backCushH,
+      backCushD,
+      4.4,
+      1.55,
+      cMain,
+      -0.11, 0, 0
+     );
     }
+
+    // 5 organik sekilli kirlent (fotograftaki tam dizilim ve sicak toprak/keten renk paleti!)
     if(topSolid){
-     const p1 = activeScene.box(-halfSeatW * 0.74, seatBaseY + seatH + 13.5, -lz + postT + backCushD + 5.5, 29, 27, 8.5, cLight, stage);
-     p1.rotation.y = 0.28; p1.rotation.x = -0.22;
-     const p2 = activeScene.box(-halfSeatW * 0.40, seatBaseY + seatH + 12.0, -lz + postT + backCushD + 8.5, 26, 24, 8.0, pDark, stage);
-     p2.rotation.y = 0.16; p2.rotation.x = -0.24;
-     const p3 = activeScene.box(-halfSeatW * 0.08, seatBaseY + seatH + 8.5, -lz + postT + backCushD + 11.5, 24, 15, 7.2, pWarm, stage);
-     p3.rotation.y = 0.06; p3.rotation.x = -0.20;
-     const p4 = activeScene.box(halfSeatW * 0.56, seatBaseY + seatH + 12.2, -lz + postT + backCushD + 7.5, 27, 25, 8.0, pDark, stage);
-     p4.rotation.y = -0.18; p4.rotation.x = -0.22;
-     const p5 = activeScene.box(halfSeatW * 0.34, seatBaseY + seatH + 11.5, -lz + postT + backCushD + 11.0, 25, 23, 7.6, cLight, stage);
-     p5.rotation.y = -0.12; p5.rotation.x = -0.24;
+     const pZBase = -lz + postT + backCushD + 5.2;
+     const pYBase = seatBaseY + seatH + 10.6;
+     // 1) Sol kose uzun acik bej kirlent (kolcaga yasli)
+     addThrowPillow(-halfSeatW * 0.78, pYBase + 2.4, pZBase - 1.2, 30, 29, 9.2, pIvory, -0.22, 0.34, 0.14);
+     // 2) Sol-orta koyu kakao kare kirlent
+     addThrowPillow(-halfSeatW * 0.43, pYBase + 0.8, pZBase + 3.4, 27, 25, 8.8, pCocoa, -0.25, 0.18, 0.08);
+     // 3) Orta-sol kucuk dokulu camel bel yastigi
+     addThrowPillow(-halfSeatW * 0.07, pYBase - 3.6, pZBase + 7.2, 26, 15.5, 7.6, pBoucle, -0.22, 0.05, 0.03);
+     // 4) Sag arka koyu kakao kare kirlent
+     addThrowPillow(halfSeatW * 0.64, pYBase + 1.1, pZBase + 1.0, 27.5, 25.5, 8.8, pCocoa, -0.22, -0.20, -0.07);
+     // 5) Sag on acik keten kare kirlent
+     addThrowPillow(halfSeatW * 0.36, pYBase + 0.4, pZBase + 5.8, 25.5, 23.5, 8.4, pIvory, -0.26, -0.14, -0.06);
     }
    }
 
