@@ -167,7 +167,7 @@ window.TALAS.pdf.projeKayit = (function(){
    '<table><tr><th>Kod</th><th>Parça</th><th>Adet</th><th>Boy</th><th>En</th><th>Kalınlık</th></tr>' + pRows + '</table>' +
    '<h3>Kaynaklı Ölçüler</h3>' +
    '<table><tr><th>Ölçü</th><th>Değer</th><th>Kaynak</th><th>Formül</th></tr>' + mRows + '</table>' +
-   '<p><strong>Güvenlik ve Sorumluluk Notu:</strong> Montaj kitapçığı fabrika kesim veya delik planı sayılmaz. Duvara sabitleme ve koruyucu ekipman adımlarını atlama. Gerçek üretim öncesi tüm kritik ölçüler ve donanım teknik çizimleri uzmanla doğrulanmalıdır.</p>';
+   '<p><strong>Güvenlik ve Sorumluluk Notu:</strong> Montaj kitapçığı fabrika kesim veya delik planı sayılmaz. Duvara sabitleme ve koruyucu ekipman adımlarını atlama. Gerçek üretim öncesi tüm kritik ölçüler ve donanım teknik çizimleri uzmanla doğrulanmalıdır.</p>'+window.Kesim3B.render(m.parts,m.title);
  }
 
  function downloadText(filename, content, mime){

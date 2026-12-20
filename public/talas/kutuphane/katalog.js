@@ -421,6 +421,12 @@ window.TALAS.kutuphane = (function(){
   }
  ];
 
+ if(window.TALAS.tezgahlar && window.TALAS.tezgahlar.modeller && Array.isArray(window.TALAS.tezgahlar.modeller.MATRIX_MODELS)){
+  window.TALAS.tezgahlar.modeller.MATRIX_MODELS.forEach(m => {
+   if(!ITEMS.some(x => x.id === m.id)) ITEMS.push(m);
+  });
+ }
+
  return {
   ITEMS,
   getAll: () => ITEMS.slice(),

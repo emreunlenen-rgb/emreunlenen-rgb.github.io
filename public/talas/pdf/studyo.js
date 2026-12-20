@@ -602,7 +602,7 @@ window.TALAS.pdf.studyo = (function(){
 
  function renderPhotoAnalyzerSection(){
   const lib = window.TALAS.kutuphane;
-  const matched = lib ? (lib.getById(photoScan ? photoScan.modelId : 'ceviz_kanepe') || lib.getById('ceviz_kanepe')) : null;
+  const matched = (lib && photoScan && photoScan.modelId) ? lib.getById(photoScan.modelId) : null;
   const cost = (matched && window.TALAS.maliyet)
    ? window.TALAS.maliyet.calculate(matched.parts, { woodMat: matched.woodMat, hardware: matched.hardware })
    : null;
@@ -613,14 +613,14 @@ window.TALAS.pdf.studyo = (function(){
     '<div>' +
      '<span class="tag tag-doc">GÖRSEL ANALİZ · DEMO &amp; YEREL TARAYICI</span>' +
      '<h2 style="margin:6px 0 4px">📷 Fotoğraftan Adım Adım 3D Mobilya Planı Çıkar</h2>' +
-     '<p class="muted" style="margin:0">Bir Pinterest veya mobilya fotoğrafı yükle ya da hazır <strong>Ceviz Kanepe</strong> demosunu tek tıkla tara; iskelet parçalarını, ahşap hacmini ve 9 aşamalı 3D yapım kılavuzunu anında aç.</p>' +
+     '<p class="muted" style="margin:0">Bir mobilya fotoğrafı yükle ya da açık <strong>Ceviz Kanepe (Demo)</strong> örneğini tara. Dosya adından tahmin yapılmaz; ölçeksiz fotoğraflarda şablon ve ölçüler kullanıcı onayıyla belirlenir.</p>' +
     '</div>' +
    '</div>' +
    '<div class="line" style="margin-top:12px;gap:10px;align-items:center">' +
     '<button type="button" class="go" id="btn-photo-demo">📷 Örnek Fotoğrafı Tara: Ceviz Kanepe (Demo) →</button>' +
     '<label style="margin:0;flex:1;min-width:220px"><span class="muted" style="font-size:12px">veya kendi fotoğrafını yükle (.jpg, .png, .webp)</span><input type="file" id="photo-scan-input" accept="image/*" style="margin-top:3px"></label>' +
    '</div>' +
-   (photoScan && matched ? (
+   (photoScan ? (
     '<div class="pdf-panel-grid" style="margin-top:14px;align-items:start">' +
      '<div>' +
       '<canvas id="photo-scan-canvas" style="width:100%;height:auto;border-radius:10px;border:1px solid #c9d8cf;display:block;background:#16201d"></canvas>' +
@@ -628,29 +628,32 @@ window.TALAS.pdf.studyo = (function(){
      '</div>' +
      '<div style="display:grid;gap:10px">' +
       '<div class="line" style="justify-content:space-between">' +
-       '<span class="tag tag-sim">Eşleşen Mimari Plan · ' + esc(matched.code) + '</span>' +
-       '<span class="tag tag-doc">✓ Analiz Hazır</span>' +
+       '<span class="tag tag-sim">' + (matched ? ('Eşleşen Mimari Plan · ' + esc(matched.code)) : 'Şablon Seçilmedi · Ölçü Bilinmiyor') + '</span>' +
+       '<span class="tag tag-doc">' + (photoScan.isDemo ? 'Kayıtlı Demo' : 'Yerel Görsel') + '</span>' +
       '</div>' +
-      '<h3 style="margin:0">' + esc(matched.name) + '</h3>' +
-      '<p class="muted" style="margin:0;font-size:13px">' + esc(matched.subtitle) + '</p>' +
       '<label style="margin:0;font-size:12.5px">Eşleştirilen konstrüksiyon şablonu' +
        '<select id="photo-template-sel" style="margin-top:4px">' +
-        templates.map(t => '<option value="'+esc(t.id)+'"'+(t.id === matched.id ? ' selected' : '')+'>'+esc(t.code + ' · ' + t.name + ' (' + t.dims.w + '×' + t.dims.d + '×' + t.dims.h + ' mm)')+'</option>').join('') +
+        '<option value=""' + (!matched ? ' selected' : '') + '>Şablon seç (dosya adından tahmin edilmez)…</option>' +
+        templates.map(t => '<option value="'+esc(t.id)+'"'+(matched && t.id === matched.id ? ' selected' : '')+'>'+esc(t.code + ' · ' + t.name + ' (' + t.dims.w + '×' + t.dims.d + '×' + t.dims.h + ' mm)')+'</option>').join('') +
        '</select>' +
       '</label>' +
-      '<div style="background:#eef5f0;border:1px solid #cde0d5;border-radius:8px;padding:10px 12px;font-size:13px">' +
-       '<div><strong>Tahmini Dış Ölçüler:</strong> ' + matched.dims.w + ' × ' + matched.dims.d + ' × ' + matched.dims.h + ' mm <small class="muted">(ön varsayım)</small></div>' +
-       '<div><strong>Ahşap &amp; İskelet:</strong> ' + esc(matched.wood) + ' · <strong>' + matched.parts.reduce((s, p) => s + p.adet, 0) + ' ahşap parça</strong> (' + matched.parts.length + ' grup)</div>' +
-       (cost ? '<div><strong>Tahmini Kereste &amp; Maliyet:</strong> ' + window.TALAS.maliyet.fmtM3(cost.grossM3) + ' · <strong>' + window.TALAS.maliyet.fmtTL(cost.totalCost) + '</strong></div>' : '') +
-      '</div>' +
-      '<ul style="margin:0;padding-left:18px;font-size:12.5px;color:#274239">' +
-       matched.parts.slice(0, 5).map(p => '<li><strong>' + esc(p.kod) + ' ' + esc(p.ad) + '</strong> (' + p.adet + '×) — ' + p.boy + '×' + p.en + '×' + p.kalinlik + ' mm · ' + esc(p.aciSol) + '</li>').join('') +
-       (matched.parts.length > 5 ? '<li class="muted">+ ' + (matched.parts.length - 5) + ' parça grubu daha (3D kılavuzda hepsi cetvelde ölçülebilir)</li>' : '') +
-      '</ul>' +
-      '<div class="line">' +
-       '<button type="button" class="go" id="btn-open-scanned-3d" style="flex:1">▶ 9 Aşamalı 3D Yapım Kılavuzunda Başlat →</button>' +
-       '<button type="button" id="btn-open-scanned-pafta">📐 2D Pafta</button>' +
-      '</div>' +
+      (matched ? (
+       '<h3 style="margin:0">' + esc(matched.name) + '</h3>' +
+       '<p class="muted" style="margin:0;font-size:13px">' + esc(matched.subtitle) + '</p>' +
+       '<div style="background:#eef5f0;border:1px solid #cde0d5;border-radius:8px;padding:10px 12px;font-size:13px">' +
+        '<div><strong>Tahmini Dış Ölçüler:</strong> ' + matched.dims.w + ' × ' + matched.dims.d + ' × ' + matched.dims.h + ' mm <small class="muted">(ön varsayım)</small></div>' +
+        '<div><strong>Ahşap &amp; İskelet:</strong> ' + esc(matched.wood) + ' · <strong>' + matched.parts.reduce((s, p) => s + p.adet, 0) + ' ahşap parça</strong> (' + matched.parts.length + ' grup)</div>' +
+        (cost ? '<div><strong>Tahmini Kereste &amp; Maliyet:</strong> ' + window.TALAS.maliyet.fmtM3(cost.grossM3) + ' · <strong>' + window.TALAS.maliyet.fmtTL(cost.totalCost) + '</strong></div>' : '') +
+       '</div>' +
+       '<ul style="margin:0;padding-left:18px;font-size:12.5px;color:#274239">' +
+        matched.parts.slice(0, 5).map(p => '<li><strong>' + esc(p.kod) + ' ' + esc(p.ad) + '</strong> (' + p.adet + '×) — ' + p.boy + '×' + p.en + '×' + p.kalinlik + ' mm · ' + esc(p.aciSol) + '</li>').join('') +
+        (matched.parts.length > 5 ? '<li class="muted">+ ' + (matched.parts.length - 5) + ' parça grubu daha (3D kılavuzda hepsi cetvelde ölçülebilir)</li>' : '') +
+       '</ul>' +
+       '<div class="line">' +
+        '<button type="button" class="go" id="btn-open-scanned-3d" style="flex:1">▶ 9 Aşamalı 3D Yapım Kılavuzunda Başlat →</button>' +
+        '<button type="button" id="btn-open-scanned-pafta">📐 2D Pafta</button>' +
+       '</div>'
+      ) : '<p class="safety-note" style="margin:0">Görünmeyen bağlantılar ve ölçüler <strong>bilinmiyor</strong> olarak işaretlendi. Devam etmek için yukarıdan bir şablon seçebilir veya <strong>Ustanın Defteri</strong> stüdyosunda ölçeksiz kaynak incelemesini açabilirsin.</p>') +
      '</div>' +
     '</div>'
    ) : '') +
@@ -1123,11 +1126,10 @@ window.TALAS.pdf.studyo = (function(){
     if(!f) return;
     const reader = new FileReader();
     reader.onload = () => {
-     const lower = (f.name || '').toLowerCase();
-     const guessId = lower.includes('masa') ? 'iskandinav_masa' : (lower.includes('sandal') ? 'citali_sandalye' : (lower.includes('tabur') ? 'basamakli_tabure' : 'ceviz_kanepe'));
-     photoScan = { imgSrc: reader.result, fileName: f.name, modelId: guessId, isDemo: false };
+     // Dosya adindan mobilya tahmini YAPILMAZ; ilgisiz gorsel kanepeye baglanmaz. Kullanici sablonu kendisi secer.
+     photoScan = { imgSrc: reader.result, fileName: f.name, modelId: null, isDemo: false };
      if(window.TALAS.ses) window.TALAS.ses.play('ok');
-     setMsg('"' + f.name + '" yerel olarak tarandı. Şablonu seçip 9 aşamalı 3D yapıma geçebilirsin.', 'ok');
+     setMsg('"' + f.name + '" yerel olarak açıldı (dış servise gönderilmedi). Görünmeyen ölçüler bilinmiyor kabul edilir; konstrüksiyon şablonunu kendin seç.', 'info');
      render();
     };
     reader.readAsDataURL(f);
@@ -1144,7 +1146,8 @@ window.TALAS.pdf.studyo = (function(){
   const open3dBtn = hostEl.querySelector('#btn-open-scanned-3d');
   if(open3dBtn){
    open3dBtn.addEventListener('click', () => {
-    const targetId = (photoScan && photoScan.modelId) || 'ceviz_kanepe';
+    const targetId = photoScan && photoScan.modelId;
+    if(!targetId){ setMsg('Önce konstrüksiyon şablonunu seç.', 'err'); return; }
     if(window.TALAS.ses) window.TALAS.ses.play('snap');
     if(window.TALAS.uygulama) window.TALAS.uygulama.openLibrary();
     if(window.TALAS.kutuphaneUI) window.TALAS.kutuphaneUI.openItem(targetId);
@@ -1154,7 +1157,8 @@ window.TALAS.pdf.studyo = (function(){
   const openPaftaBtn = hostEl.querySelector('#btn-open-scanned-pafta');
   if(openPaftaBtn){
    openPaftaBtn.addEventListener('click', () => {
-    const targetId = (photoScan && photoScan.modelId) || 'ceviz_kanepe';
+    const targetId = photoScan && photoScan.modelId;
+    if(!targetId){ setMsg('Önce konstrüksiyon şablonunu seç.', 'err'); return; }
     if(window.TALAS.pafta) window.TALAS.pafta.loadFromLibraryModel(targetId);
     if(window.TALAS.ses) window.TALAS.ses.play('ok');
     if(window.TALAS.uygulama) window.TALAS.uygulama.openHub('pafta');

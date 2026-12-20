@@ -125,7 +125,7 @@ window.TALAS.kutuphaneUI = (function(){
     title: 'Tabla / Basamakları Oturt & Bitir',
     instruction: 'Üst tabla, oturak veya basamakları iskeletin üstüne hizalayıp alttan sabitle; düz zeminde dengeyi kontrol et.',
     actionLabel: '✨ Tablayı / Basamakları Yerleştir',
-    doneLabel: '✓ Ürün Tamamlandı · Ana Sayfaya Dön →',
+    doneLabel: '🎉 Ürün Tamamlandı · 360° İncele',
     sound: 'fanfare',
     chips: topParts.map(p => ({ qty: p.adet + '×', name: p.ad, size: p.boy + '×' + p.en + ' mm' }))
    }
@@ -141,6 +141,9 @@ window.TALAS.kutuphaneUI = (function(){
  }
 
  function modelThumbnailSvg(item){
+  if(item && item.category === 'tezgah' && window.TALAS.tezgahlar && window.TALAS.tezgahlar.modeller && typeof window.TALAS.tezgahlar.modeller.renderStationThumbnailSvg === 'function'){
+   return window.TALAS.tezgahlar.modeller.renderStationThumbnailSvg(item);
+  }
   const p = woodPalette(item.woodMat);
   const id = item.id;
   const st = 'stroke="#23160b" stroke-width="1.35" stroke-linejoin="round"';
@@ -631,7 +634,13 @@ window.TALAS.kutuphaneUI = (function(){
   if(!activeScene || !item) return;
   activeScene.clearStage();
   const stage = activeScene.stage;
-  const benchY = 80;
+  const island=item.id==='ucgen_tabure' && window.TALAS.tezgahlar?.motor?.loadState()?.stations?.['TZ-08']?.status==='atolyemde_hazir';
+  const grounded=(activeStep===0||activeStep>=6)&&(item.category==='tezgah'||island);
+  const benchY=grounded?0:80;
+  activeScene.showBench?.(!grounded);
+  const base=window.TALAS.kutuphane.getById('tz08_merkez_ada');
+  const surface=island&&grounded?base.dims.h*.1:benchY;
+  if(grounded)activeScene.focus({x:0,y:island?68:item.dims.h*.05,z:0,dist:Math.max(225,(island?base:item).dims.w*.14),angle:.52,elev:.32});
   const d = item.dims;
   const exp = (activeStep === 0 || activeStep >= 6) ? exploded * 14 : 0;
 
@@ -665,11 +674,56 @@ window.TALAS.kutuphaneUI = (function(){
   const topLift = (activeStep === 8 && !topSolid) ? 16 : exp;
   const frameExp = (activeStep === 6 && !frameSolid) ? 10 : exp;
 
-  const S = item.category === 'kanepe' ? 0.088 : (item.category === 'masa' ? (d.w > 1800 ? 0.082 : 0.098) : 0.138);
+  const S = item.category === 'tezgah' ? (d.w > 2000 ? 0.078 : 0.092) : (item.category === 'kanepe' ? 0.088 : (item.category === 'masa' ? (d.w > 1800 ? 0.082 : 0.098) : 0.138));
   const W = d.w * S, D = d.d * S, H = d.h * S;
   const callouts = [];
 
-  if(item.id === 'ceviz_kanepe'){
+  // Tezgahlar & Istasyonlar (MATRIX TZ-01..TZ-08) 3B gorunumu
+  if(item.category === 'tezgah' && window.TALAS.tezgahlar && window.TALAS.tezgahlar.modeller && typeof window.TALAS.tezgahlar.modeller.renderStation3D === 'function'){
+   window.TALAS.tezgahlar.modeller.renderStation3D(activeScene, item, {
+    showFrame, showBrace, showTop, fMat, bMat, tMat, topLift, frameExp, benchY, scale:.1
+   });
+  }else if(item.id === 'ucgen_tabure' && window.TALAS.tezgahlar && window.TALAS.tezgahlar.motor && window.TALAS.tezgahlar.modeller){
+   const mSt = window.TALAS.tezgahlar.motor.loadState();
+   const tz08Ready = mSt && mSt.stations && mSt.stations['TZ-08'] && mSt.stations['TZ-08'].status === 'atolyemde_hazir';
+   if(tz08Ready){
+    // TZ-08 -> TT-02: Hazir Merkez Montaj Adasi uzerinde ayni olcekte ucgen tabure 3B provasi!
+    const tz08Item = window.TALAS.kutuphane.getById('tz08_merkez_ada');
+    const stoolStep = activeStep === 0 ? 3 : (activeStep === 6 ? 1 : (activeStep === 7 ? 2 : 3));
+    window.TALAS.tezgahlar.modeller.renderStation3D(activeScene, tz08Item || item, {
+     showFrame: true, showBrace: true, showTop: true,
+     fMat: activeScene.mats.oak, bMat: activeScene.mats.oak, tMat: activeScene.mats.birch,
+     benchY, scale:.1, mountOnTz08: true, trialStoolOnIsland: true, stoolStep
+    });
+    callouts.push({
+     pos: [-65, surface, 30],
+     title: 'TZ-08 Üzerinde TT-02 Provası (Aynı Ölçek)',
+     sub: 'Tabure ve işkence alanı bu yüzeye sığıyor',
+     tone: 'ok'
+    });
+   }else{
+    // TZ-08 hazir degilse normal ucgen tabure 3B gorunumu
+    const r = (d.seatDia || 340) * S * 0.5, topT = 3.0;
+    const rTop = r * 0.62 + frameExp * 0.35, rBot = rTop + Math.tan(8 * Math.PI / 180) * (H - topT);
+    const lowFrac = 0.34, topRailY = benchY + H - topT - 3.5, lowRailY = benchY + (H - topT) * lowFrac;
+    const rLow = rBot + (rTop - rBot) * lowFrac;
+    if(showTop) activeScene.cyl(0, benchY + H - topT / 2 + topLift * 0.85, 0, r, r, topT, tMat, stage, 28);
+    const topPts = [], lowPts = [];
+    for(let i = 0; i < 3; i++){
+     const a = (i * 120 - 90) * Math.PI / 180;
+     const tx = Math.cos(a) * rTop, tz = Math.sin(a) * rTop;
+     const bx = Math.cos(a) * rBot, bz = Math.sin(a) * rBot;
+     if(showFrame) addBeamBetween([bx, benchY, bz], [tx, benchY + H - topT, tz], 3.8, 3.2, fMat, stage);
+     topPts.push([tx, topRailY, tz]);
+     lowPts.push([Math.cos(a) * rLow, lowRailY, Math.sin(a) * rLow]);
+    }
+    for(let i = 0; i < 3; i++){
+     const j = (i + 1) % 3;
+     if(showFrame) addBeamBetween(topPts[i], topPts[j], 2.4, 4.6, fBraceMat, stage);
+     if(showBrace) addBeamBetween(lowPts[i], lowPts[j], 2.4, 3.6, bMat, stage);
+    }
+   }
+  }else if(item.id === 'ceviz_kanepe'){
    // TK-01 · Ceviz Iskeletli Modern Kanepe — heykelsi kavisli ceviz iskelet + organik yuvarlatilmis keten minderler
    const legH = 165 * S;          // zarif yerden yukseklik (alt bosluk ferah)
    const railH = 44 * S;          // ince, zarif alt ceviz cerceve bandi
@@ -1207,13 +1261,13 @@ window.TALAS.kutuphaneUI = (function(){
 
   const curStepObj = getBuildSteps(item)[activeStep];
   callouts.push({
-   pos: [0, benchY + H + topLift + 6, 0],
+   pos: [0, surface + (grounded?d.h*.1:H) + topLift + 6, 0],
    title: item.code + ' · ' + (activeStep === 0 ? (d.w + '×' + d.d + '×' + d.h + ' mm') : curStepObj.title),
    sub: activeStep === 0 ? item.keyAngle : (stepDone[activeStep] ? '✓ Uygulandı' : 'Sarı hayalet parçaları yerleştirmek için düğmeye bas'),
    tone: (activeStep === 0 || stepDone[activeStep]) ? 'ok' : 'warn'
   });
 
-  if(activeScene.dimArrow){
+  if(activeScene.dimArrow && !grounded){
    activeScene.dimArrow([-W / 2, benchY + 1.2, D / 2 + 12], [W / 2, benchY + 1.2, D / 2 + 12], 0xf6ce52, stage);
   }
   activeScene.setCallouts(callouts);
@@ -1229,7 +1283,7 @@ window.TALAS.kutuphaneUI = (function(){
    '<h3>Parça Listesi</h3><table><tr><th>Kod</th><th>Parça</th><th>Adet</th><th>Boy × En × Kalınlık</th><th>Açı</th></tr>' +
    item.parts.map(p => '<tr><td>'+esc(p.kod)+'</td><td>'+esc(p.ad)+'</td><td>'+p.adet+'</td><td>'+fmtCmMm(p.boy)+' × '+fmtCmMm(p.en)+' × '+p.kalinlik+' mm</td><td>'+esc(p.aciSol)+'</td></tr>').join('') +
    '</table><h3>Sıralı Yapım Adımları</h3><ol>' + pSteps.slice(1).map(s => '<li><strong>' + esc(s.title) + ':</strong> ' + esc(s.instruction) + '</li>').join('') + '</ol>' +
-   '<p><strong>Güvenlik:</strong> ' + esc(item.safety) + '</p>';
+   '<p><strong>Güvenlik:</strong> ' + esc(item.safety) + '</p>'+window.Kesim3B.render(item.parts,item.code+' · '+item.name);
  }
 
  function updateLegoCardDom(item){
@@ -1270,13 +1324,18 @@ window.TALAS.kutuphaneUI = (function(){
 
     '<button type="button" class="lego-action' + (isDone ? ' is-done' : '') + '" id="lego-do-btn">' + esc(isDone ? cur.doneLabel : cur.actionLabel) + '</button>' +
 
+    ((activeStep === 8 && isDone)
+     ? '<div class="live-readout" style="margin:2px 0;border-color:#45d48a;background:rgba(45,111,90,.28)">🎉 <strong>' + esc(item.code + ' · ' + item.name) + '</strong> tamamlandı! Bitmiş ürünü 360° döndürüp inceleyebilir, hazır olduğunda Ana Sayfaya dönebilirsin.</div>' +
+       '<button type="button" class="lego-action" id="lego-go-home" style="background:#f0b846;color:#14241e">🏠 Ana Sayfaya Dön →</button>'
+     : '') +
+
     ((activeStep === 0 || activeStep === 1)
      ? '<button type="button" class="btn-sm" id="skip-to-ruler" style="width:100%">⏭ Plaka Kesimini Geç · Kesik Parçaları Cetvele Yatır →</button>'
      : '') +
 
     '<div class="line" style="justify-content:space-between">' +
      '<button type="button" class="btn-sm" id="stp-prev"' + (activeStep <= 0 ? ' disabled' : '') + '>◀ Önceki</button>' +
-     '<button type="button" class="btn-sm" id="stp-next">' + (activeStep < 8 ? 'İleri ▶' : '🏠 Ana Sayfaya Dön') + '</button>' +
+     '<button type="button" class="btn-sm" id="stp-next">' + (activeStep < 8 ? 'İleri ▶' : '🏠 Ana Sayfa') + '</button>' +
     '</div>';
 
    const finishToHome = () => {
@@ -1289,6 +1348,9 @@ window.TALAS.kutuphaneUI = (function(){
     if(window.TALAS.uygulama && window.TALAS.uygulama.home) window.TALAS.uygulama.home();
     else render();
    };
+
+   const goHomeBtn = document.getElementById('lego-go-home');
+   if(goHomeBtn) goHomeBtn.addEventListener('click', finishToHome);
 
    cardHost.querySelectorAll('[data-measure-part]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1314,8 +1376,11 @@ window.TALAS.kutuphaneUI = (function(){
      }
      if(!stepDone[activeStep]){
       stepDone[activeStep] = true;
-      if(activeStep === 8 && window.TALAS.profil){
-       window.TALAS.profil.recordLibraryComplete(item.id, item.code + ' · ' + item.name);
+      if(activeStep === 8){
+       exploded = 0;
+       if(window.TALAS.profil){
+        window.TALAS.profil.recordLibraryComplete(item.id, item.code + ' · ' + item.name);
+       }
       }
       if(window.TALAS.ses) window.TALAS.ses.play(cur.sound || 'snap');
       if(activeScene){
@@ -1327,7 +1392,8 @@ window.TALAS.kutuphaneUI = (function(){
      }else if(activeStep < 8){
       goStep(activeStep + 1);
      }else{
-      finishToHome();
+      // Bitmis urunu 360 derece tam gorunumde birak; kullanici hazir olunca "Ana Sayfaya Don" butonuna basar!
+      if(activeScene) activeScene.resetCamera();
      }
     });
    }
@@ -1378,7 +1444,7 @@ window.TALAS.kutuphaneUI = (function(){
      '<div class="ws-cams">' +
       '<button type="button" class="cam-btn active" id="lib-labels">Etiketler</button>' +
       '<button type="button" class="cam-btn" id="lib-measure">📏 Metre</button>' +
-      '<button type="button" class="cam-btn" id="lib-xray">🔍 Röntgen</button>' +
+      '<button type="button" class="cam-btn" id="lib-xray">🔍 Röntgen</button><button type="button" class="cam-btn" id="lib-face">Yüzey incele</button><button type="button" class="cam-btn" id="lib-solo" hidden>Parça / Tümü</button><small id="lib-normal"></small>' +
       '<button type="button" class="cam-btn" id="lib-reset" title="Sıfırla (R)">↺</button>' +
       '<button type="button" class="cam-btn" id="lib-zin">+</button>' +
       '<button type="button" class="cam-btn" id="lib-zout">−</button>' +
@@ -1400,6 +1466,29 @@ window.TALAS.kutuphaneUI = (function(){
        '<button type="button" class="btn-sm" id="lib-send-pafta" style="flex:1">📐 2D Levha Paftası (3 mm İz) →</button>' +
        '<button type="button" class="btn-sm" id="lib-print">🖨 Yazdır</button>' +
       '</div>' +
+
+      (item.category === 'tezgah' && window.TALAS.tezgahlar && window.TALAS.tezgahlar.motor ? (function(){
+       const M = window.TALAS.tezgahlar.motor;
+       const st = M.loadState();
+       const rec = st && st.stations && st.stations[item.code];
+       const curStat = rec ? rec.status : 'taslak';
+       return '<div class="lego-details" style="padding:10px;border:1px solid #3c544a;border-radius:8px;background:rgba(255,255,255,.04)">' +
+        '<div style="font-size:12px;color:#ffd27d;font-weight:700;margin-bottom:6px">🏭 Atölye Durumu: ' + esc(curStat) + '</div>' +
+        '<div class="line" style="gap:6px">' +
+         '<button type="button" class="btn-sm" id="lib-tz-confirm" style="flex:1;background:#2d6f5a;color:#fff">' + (curStat === 'atolyemde_hazir' ? '✓ Atölyemde Hazır' : '✓ Gerçekte Kurdum') + '</button>' +
+         '<button type="button" class="btn-sm" id="lib-tz-room">Oda Planı →</button>' +
+        '</div>' +
+       '</div>';
+      })() : '') +
+
+      (item.id === 'ucgen_tabure' && window.TALAS.tezgahlar && window.TALAS.tezgahlar.motor ? (function(){
+       const M = window.TALAS.tezgahlar.motor;
+       const st = M.loadState();
+       const readyTz08 = (st && st.stations && st.stations['TZ-08'] && st.stations['TZ-08'].status === 'atolyemde_hazir') ? st.stations['TZ-08'] : null;
+       if(!readyTz08) return '<div class="lego-details" style="padding:9px;font-size:12.5px;color:#c9d6cf">ℹ TZ-08 Merkez Montaj Adası henüz fiziksel olarak kurulmadığı için hazır kaynaklar arasında gösterilmiyor.</div>';
+       const fit = M.evaluateAssemblyFit({ code: 'TT-02', name: item.name, dims: item.dims }, readyTz08);
+       return '<div class="live-readout" style="margin:0;border-color:#45d48a;background:rgba(45,111,90,.25)"><strong>✓ Önerilen İstasyon: TZ-08 Merkez Montaj Adası</strong><br>' + esc(fit.reason || 'Tabure ve işkence alanı bu yüzeye sığıyor') + '</div>';
+      })() : '') +
 
       '<details class="lego-details">' +
        '<summary>💰 Ahşap Türü &amp; m³ Maliyet Hesabı' + (cost ? ' (' + window.TALAS.maliyet.fmtTL(cost.totalCost) + ')' : '') + '</summary>' +
@@ -1430,6 +1519,9 @@ window.TALAS.kutuphaneUI = (function(){
   destroyScene();
   const viewEl = document.getElementById('lib-3d-view');
   activeScene = window.TALAS.sahne3d.create(viewEl);
+  const face=document.getElementById('lib-face');
+  if(activeScene.yuz)activeScene.yuz.bind(face,document.getElementById('lib-solo'),document.getElementById('lib-normal'));
+  else face.hidden=true;
   const initDist = item.category === 'kanepe' ? 255 : (item.category === 'masa' ? 235 : 175);
   const initY = item.category === 'kanepe' ? 106 : (item.category === 'masa' ? 112 : 110);
   activeScene.focus({ x: 0, y: initY, z: 0, dist: initDist, angle: 0.52, elev: 0.32 });
@@ -1446,6 +1538,25 @@ window.TALAS.kutuphaneUI = (function(){
    if(window.TALAS.ses) window.TALAS.ses.play('ok');
    window.TALAS.uygulama.openHub('pafta');
   });
+
+  const tzConfBtn = document.getElementById('lib-tz-confirm');
+  if(tzConfBtn && window.TALAS.tezgahlar && window.TALAS.tezgahlar.motor){
+   tzConfBtn.addEventListener('click', () => {
+    const M = window.TALAS.tezgahlar.motor;
+    let st = M.loadState();
+    if(!st.stations || !st.stations[item.code]){
+     st = M.loadMatrixExampleProfile();
+    }
+    M.setStationStatus(st, item.code, 'atolyemde_hazir', { userConfirmed: true });
+    M.saveState(st);
+    if(window.TALAS.ses) window.TALAS.ses.play('ok');
+    render();
+   });
+  }
+  const tzRoomBtn = document.getElementById('lib-tz-room');
+  if(tzRoomBtn){
+   tzRoomBtn.addEventListener('click', () => window.TALAS.uygulama.openHub('oda'));
+  }
 
   if(window.TALAS.maliyet){
    window.TALAS.maliyet.bindCostCard(hostEl, item.parts, { woodMat: item.woodMat, hardware: item.hardware, uid: 'lib-cost' }, woodId => {
@@ -1500,6 +1611,7 @@ window.TALAS.kutuphaneUI = (function(){
 
   const cats = [
    ['tumu', 'Tümü (' + all.length + ')'],
+   ['tezgah', 'Tezgâhlar & İstasyonlar (' + K.getByCategory('tezgah').length + ')'],
    ['kanepe', 'Kanepeler (' + K.getByCategory('kanepe').length + ')'],
    ['masa', 'Masalar (' + K.getByCategory('masa').length + ')'],
    ['sandalye', 'Sandalyeler (' + K.getByCategory('sandalye').length + ')'],

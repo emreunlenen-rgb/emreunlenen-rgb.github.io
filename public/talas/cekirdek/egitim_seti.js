@@ -199,6 +199,7 @@ window.TALAS.egitimSeti = (function(){
  }
 
  function bind(rootEl, onRefresh){
+  if(rootEl) window.TALAS.hizli.mount(rootEl);
   if(!rootEl) return;
   if(window.TALAS.araclar) window.TALAS.araclar.bindEffects(rootEl);
 

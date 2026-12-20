@@ -327,12 +327,15 @@ window.TALAS.pafta = (function(){
    adet: p.adet,
    boy: p.boy,
    en: p.en,
-   aciSol: p.aciSol
+   aciSol:p.aciSol,aciSag:p.aciSag,kalinlik:p.kalinlik,egim:p.egim,baglanti:p.baglanti
   }));
   return true;
  }
 
+ let initPlan=false;
  function renderHubPanel(){
+  if(!initPlan && cfg.parts[0]?.kalinlik===undefined && cfg.sourceLabel.startsWith('TT-01'))loadFromLibraryModel('basamakli_tabure');
+  initPlan=true;
   const layout = computeLayout(cfg.parts, cfg);
   const K = window.TALAS.kutuphane;
   const libOpts = K ? K.getAll().map(it =>
@@ -474,7 +477,7 @@ window.TALAS.pafta = (function(){
      const layout = computeLayout(cfg.parts, cfg);
      sheetEl.innerHTML = '<h1>TALAŞ · 2D Levha Paftası ve Tezgâh Testere Kesim Planı</h1>' +
       '<p><strong>Kaynak:</strong> ' + esc(cfg.sourceLabel) + ' · <strong>Levha:</strong> ' + cfg.sheetW + ' × ' + cfg.sheetH + ' mm · <strong>Bıçak İzi (Kerf):</strong> ' + cfg.kerf + ' mm · <strong>Verimlilik:</strong> %' + layout.efficiencyPct + '</p>' +
-      layout.sheets.map(sh => renderSheetSvg(sh) + '<ol>' + sh.sequence.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>').join('');
+      layout.sheets.map(sh => renderSheetSvg(sh) + '<ol>' + sh.sequence.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>').join('')+window.Kesim3B.render(cfg.parts,cfg.sourceLabel);
     }
     window.print();
    });

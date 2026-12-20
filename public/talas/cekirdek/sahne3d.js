@@ -526,6 +526,7 @@ window.TALAS.sahne3d = (function(){
   }
 
   // Ana tezgah: koyu antrasit celik govde + yuksek kontrastli olcekli mat kesim yuzeyi
+  const benchStart=scene.children.length;
   addBox(0, 76, 0, 286, 8, 126, mats.bench);
   addBox(0, 75.2, 63.4, 288, 9.6, 1.4, mats.benchFrame);
   addBox(0, 75.2, -63.4, 288, 9.6, 1.4, mats.benchFrame);
@@ -538,7 +539,10 @@ window.TALAS.sahne3d = (function(){
    addBox(sx, 2, 0, 22, 4, 58, mats.darkMetal);
   }
 
+  const benchParts=scene.children.slice(benchStart);
+  api.showBench=on=>benchParts.forEach(m=>m.visible=on);
   const stage = new T.Group();
+  api.yuz=window.TALAS.yuz(T,stage,canvas,cam,render);
   const fxGroup = new T.Group();
   const measureGroup = new T.Group();
   scene.add(stage, fxGroup, measureGroup);
@@ -794,7 +798,7 @@ window.TALAS.sahne3d = (function(){
    wallLeft.visible = !isTop && cam.position.x > -175;
    wallRight.visible = !isTop && cam.position.x < 175;
    wallBackGroup.visible = !isTop && cam.position.z > -115;
-   renderer.render(scene, cam);
+   api.yuz.draw(()=>renderer.render(scene, cam));
    updateCalloutPositions(cam);
   }
 
@@ -817,6 +821,7 @@ window.TALAS.sahne3d = (function(){
   ro.observe(container);
 
   function clearStage(){
+   api.yuz.reset();
    draggables.length = 0;
    // Surukleme sirasinda sahne yeniden cizilirse aktif suruklemeyi koparma (sadece pointerup'ta biter)!
    if(activeDrag && (!activeDrag.entry || !activeDrag.entry.cfg || !activeDrag.entry.cfg.id)){
@@ -892,7 +897,7 @@ window.TALAS.sahne3d = (function(){
     return;
    }
    if(api.mode !== 0){
-    const picked = hitDraggable(e.clientX, e.clientY);
+    const picked = api.yuz.enabled()?null:hitDraggable(e.clientX, e.clientY);
     if(picked){
      const plane = makeDragPlane(picked.entry.cfg, picked.hit.point);
      const worldPt = new T.Vector3();
@@ -1039,6 +1044,7 @@ window.TALAS.sahne3d = (function(){
    ro.disconnect();
    clearMeasure();
    clearStage();
+   api.yuz.dispose();
    renderer.dispose();
    canvas.remove();
    calloutLayer.remove();

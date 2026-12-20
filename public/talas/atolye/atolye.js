@@ -68,7 +68,7 @@ function setup(){
   '<h3>Referanslar ve kesim</h3><p>Net ölçüler. Her kesimde 3 mm testere izini sağdaki firede bırak. Tabla taşması her kenarda 50 mm. Ayak boyu toplam yükseklik − 40 mm. Kayıt boyu ilgili tabla ölçüsü − 2 × (50 + 80) mm.</p>' +
   '<h3>Ayak ve kayıt bağlantısı</h3><p>Yivli Ø8 × 40 kavela. 8 birleşim, 16 kavela, 32 kör delik. Üstten merkezler 20 ve 70 mm. Kayıtta yandan 9 mm, derinlik 22 mm. Ayakta yandan 40 mm, derinlik 20 mm.</p>' +
   '<h3>Kontroller</h3><p>Dıştan dışa çapraz hedefi ' + diagonal().toFixed(1) + ' mm. Masif tablada harekete izin veren sekiz biçimli bağlantı kullan.</p>' +
-  '<p>Eğitim ve ön maliyet planıdır. Gerçek imalattan önce planı deneyimli bir marangozla doğrula.</p>';
+  '<p>Eğitim ve ön maliyet planıdır. Gerçek imalattan önce planı deneyimli bir marangozla doğrula.</p>'+window.Kesim3B.render(items.map(([ad,boy,en,kalinlik])=>({ad,boy,en,kalinlik,adet:1})),name);
  renderCostSidebar();
  show();
 }

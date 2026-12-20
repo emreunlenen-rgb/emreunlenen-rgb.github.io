@@ -385,12 +385,13 @@ body.is-workshop .pdf-studio-head{background:#193830;padding:10px 3%}
  #sheet th,#sheet td{border:1px solid #666;padding:6px 8px;text-align:left}
 }
 </style>
-</head>
+<link rel="stylesheet" href="sosyal/pano.css?v=9d5de0c"></head>
 <body>
 <header>
  <button type="button" onclick="TALAS.uygulama.home()">TALAŞ</button>
  <nav aria-label="Ana bölümler">
-  <button type="button" class="btn-dark is-nav-active" id="nav-home" onclick="TALAS.uygulama.home()">Ustalık Defteri</button>
+  <button type="button" class="btn-dark" id="nav-project" onclick="TALAS.uygulama.openProjectStudio()">🛠 Ustanın Defteri</button>
+  <button type="button" class="btn-dark is-nav-active" id="nav-home" onclick="TALAS.uygulama.home()">Bana Öğret</button>
   <button type="button" class="btn-dark" id="nav-library" onclick="TALAS.uygulama.openLibrary()">Mobilya Kütüphanesi</button>
   <button type="button" class="btn-dark" id="nav-hub" onclick="TALAS.uygulama.openHub('maliyet')">Atölye Merkezi</button>
   <button type="button" class="btn-dark" id="nav-profile" onclick="TALAS.uygulama.openProfile()">🪵 Çırak · 0 TP</button>
@@ -416,36 +417,61 @@ body.is-workshop .pdf-studio-head{background:#193830;padding:10px 3%}
  <span id="warning"></span>
  Eğitim amaçlı ölçü ve 3D atölye alıştırmalarıdır. Gerçek imalat için malzeme, donanım ve güvenlik koşullarını uzmanla doğrula. İlerleme bu tarayıcıda tutulur.
 </footer>
-<script src="atolye/three.min.js"></script>
-<script src="bolumler.js"></script>
-<script src="cekirdek/kayit.js"></script>
-<script src="cekirdek/profil.js"></script>
-<script src="cekirdek/kodlama.js"></script>
-<script src="cekirdek/ses.js"></script>
-<script src="cekirdek/araclar.js"></script>
-<script src="cekirdek/egitim_seti.js"></script>
-<script src="cekirdek/ekipman.js"></script>
-<script src="cekirdek/maliyet.js"></script>
-<script src="cekirdek/pafta.js"></script>
-<script src="cekirdek/cizim.js"></script>
-<script src="cekirdek/foy.js"></script>
-<script src="cekirdek/sahne3d.js"></script>
-<script src="atolyeler/raf.js"></script>
-<script src="atolyeler/kutu.js"></script>
-<script src="atolyeler/cerceve.js"></script>
-<script src="atolyeler/cekmece.js"></script>
-<script src="atolyeler/masa.js"></script>
-<script src="pdf/ocr_adaptor.js"></script>
-<script src="pdf/ayristirici.js"></script>
-<script src="pdf/sentetik_belge.js"></script>
-<script src="pdf/pdf_okuyucu.js"></script>
-<script src="pdf/olcu_motoru.js"></script>
-<script src="pdf/sure_motoru.js"></script>
-<script src="pdf/proje_kayit.js"></script>
-<script src="pdf/studyo.js"></script>
-<script src="kutuphane/katalog.js"></script>
-<script src="kutuphane/arayuz.js"></script>
-<script src="cekirdek/uygulama.js"></script>
+<script src="atolye/three.min.js?v=9d5de0c"></script>
+<script src="bolumler.js?v=9d5de0c"></script>
+<script src="cekirdek/kayit.js?v=9d5de0c"></script>
+<script src="cekirdek/profil.js?v=9d5de0c"></script>
+<script src="cekirdek/kodlama.js?v=9d5de0c"></script>
+<script src="cekirdek/ses.js?v=9d5de0c"></script>
+<script src="cekirdek/araclar.js?v=9d5de0c"></script>
+<link rel="stylesheet" href="ogren/rehber.css?v=9d5de0c">
+<script src="ogren/raf.js?v=9d5de0c"></script>
+<script src="ogren/dersler.js?v=9d5de0c"></script>
+<script src="ogren/kesit.js?v=9d5de0c"></script>
+<script src="ogren/rehber.js?v=9d5de0c"></script>
+<script src="ogren/cizim.js?v=9d5de0c"></script>
+<script src="ogren/yuz.js?v=9d5de0c"></script>
+<script src="cekirdek/egitim_seti.js?v=9d5de0c"></script>
+<script src="cekirdek/ekipman.js?v=9d5de0c"></script>
+<script src="cekirdek/maliyet.js?v=9d5de0c"></script>
+<script src="cekirdek/pafta.js?v=9d5de0c"></script>
+<script src="cekirdek/cizim.js?v=9d5de0c"></script>
+<script src="cekirdek/foy.js?v=9d5de0c"></script>
+<script src="cekirdek/sahne3d.js?v=9d5de0c"></script>
+<script src="atolyeler/raf.js?v=9d5de0c"></script>
+<script src="atolyeler/kutu.js?v=9d5de0c"></script>
+<script src="atolyeler/cerceve.js?v=9d5de0c"></script>
+<script src="atolyeler/cekmece.js?v=9d5de0c"></script>
+<script src="atolyeler/masa.js?v=9d5de0c"></script>
+<script src="pdf/ocr_adaptor.js?v=9d5de0c"></script>
+<script src="pdf/ayristirici.js?v=9d5de0c"></script>
+<script src="pdf/sentetik_belge.js?v=9d5de0c"></script>
+<script src="pdf/pdf_okuyucu.js?v=9d5de0c"></script>
+<script src="pdf/olcu_motoru.js?v=9d5de0c"></script>
+<script src="pdf/sure_motoru.js?v=9d5de0c"></script>
+<script src="pdf/proje_kayit.js?v=9d5de0c"></script>
+<script src="pdf/studyo.js?v=9d5de0c"></script>
+<script src="tezgahlar/atolye_motoru.js?v=9d5de0c"></script>
+<script src="tezgahlar/modeller.js?v=9d5de0c"></script>
+<script src="tezgahlar/oda_arayuz.js?v=9d5de0c"></script>
+<script src="kutuphane/katalog.js?v=9d5de0c"></script>
+<script src="kutuphane/arayuz.js?v=9d5de0c"></script>
+<script src="final/sozlesme.js?v=9d5de0c"></script>
+<script src="final/ornekler/ornekler.js?v=9d5de0c"></script>
+<script src="final/ai/analiz.js?v=9d5de0c"></script>
+<script src="final/belge/belge_motoru.js?v=9d5de0c"></script>
+<script src="final/inceleme/inceleme.js?v=9d5de0c"></script>
+<script src="final/geometri/geometri.js?v=9d5de0c"></script>
+<script src="final/ucboyut/ucboyut.js?v=9d5de0c"></script>
+<script src="final/atolye/atolye_rota.js?v=9d5de0c"></script>
+<script src="final/kesim/kesim_butce.js?v=9d5de0c"></script>
+<script src="final/zaman/zaman_motoru.js?v=9d5de0c"></script>
+<script src="final/ogren/usta_ogren.js?v=9d5de0c"></script>
+<script src="final/arsiv/arsiv.js?v=9d5de0c"></script>
+<script src="final/arayuz/studio_ui.js?v=9d5de0c"></script>
+<script src="final/deneyler/deneyler.js?v=9d5de0c"></script>
+<script src="final/entegrasyon.js?v=9d5de0c"></script>
+<script src="cekirdek/uygulama.js?v=9d5de0c"></script>
 <script>TALAS.uygulama.init();</script>
-</body>
+<script src="sosyal/pano.js?v=9d5de0c"></script><script src="sosyal/film.js?v=9d5de0c"></script></body>
 </html>

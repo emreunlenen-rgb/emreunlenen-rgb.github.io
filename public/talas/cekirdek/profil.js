@@ -6,6 +6,8 @@ window.TALAS = window.TALAS || {};
 window.TALAS.profil = (function(){
  const KEY = 'talas.profil.1';
  const BACKUP_KEYS = [
+  'talasDers',
+  'talas.pano.1',
   'talas.profil.1',
   'talas.akademi.1',
   'talas.akademi.2',
@@ -13,7 +15,10 @@ window.TALAS.profil = (function(){
   'talas.alet_puan.1',
   'talas.ekipman.1',
   'talas.maliyet.1',
-  'talas.pdf.projeler.1'
+  'talas.pdf.projeler.1',
+  'talas.final.projeler.1',
+  'talas.final.atolye.1',
+  'talas.tezgah_atolye.1'
  ];
 
  const TIER_POINTS = [40, 60, 90, 120, 160]; // Baslangic -> Profesyonel

@@ -61,7 +61,7 @@ window.TALAS.foy = (function(){
    '<p>'+task[1]+'</p>'+
    '<table><tr><th>Parça / Kalem</th><th>Boy (mm)</th><th>En (mm)</th><th>Kalınlık (mm)</th><th>Adet</th></tr>'+tableRows+'</table>'+
    '<h3>Referans ve Doğrulama Kuralları</h3>'+notes+extra+
-   '<p><strong>Uyarı:</strong> Bu föy eğitim amaçlıdır. Taşıma kapasitesi, gerçek malzeme nemi, makine ayarı ve donanım dayanımı test edilmemiştir. Gerçek imalattan önce planı ve fiziksel prototipi deneyimli bir usta ile doğrula.</p>';
+   '<p><strong>Uyarı:</strong> Bu föy eğitim amaçlıdır. Taşıma kapasitesi, gerçek malzeme nemi, makine ayarı ve donanım dayanımı test edilmemiştir. Gerçek imalattan önce planı ve fiziksel prototipi deneyimli bir usta ile doğrula.</p>'+window.Kesim3B.lesson(track,row);
  }
 
  return { render };

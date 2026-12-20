@@ -39,7 +39,7 @@ window.TALAS.uygulama = (function(){
  }
 
  function setNavActive(which){
-  const map = { home: 'nav-home', library: 'nav-library', hub: 'nav-hub', profile: 'nav-profile' };
+  const map = { project: 'nav-project', home: 'nav-home', library: 'nav-library', hub: 'nav-hub', profile: 'nav-profile' };
   Object.keys(map).forEach(k => {
    const el = document.getElementById(map[k]);
    if(el) el.classList.toggle('is-nav-active', k === which);
@@ -71,14 +71,29 @@ window.TALAS.uygulama = (function(){
  function setPage(html, isWorkshop){
   if(window.TALAS.pdf && window.TALAS.pdf.studyo) window.TALAS.pdf.studyo.unmount();
   if(window.TALAS.kutuphaneUI) window.TALAS.kutuphaneUI.unmount();
+  if(window.TALAS.final && window.TALAS.final.entegrasyon) window.TALAS.final.entegrasyon.unmountProjemiYap();
   if(!isWorkshop) destroyScene();
   document.body.classList.toggle('is-workshop', !!isWorkshop);
   appEl.innerHTML = html;
   if(!isWorkshop) window.scrollTo(0, 0);
  }
 
+ function openProjectStudio(opts){
+  if(window.TALAS.pdf && window.TALAS.pdf.studyo) window.TALAS.pdf.studyo.unmount();
+  if(window.TALAS.kutuphaneUI) window.TALAS.kutuphaneUI.unmount();
+  destroyScene();
+  currentScreen = 'project';
+  setNavActive('project');
+  document.body.classList.remove('is-workshop');
+  if(window.TALAS.final && window.TALAS.final.entegrasyon){
+   window.TALAS.final.entegrasyon.openProjemiYap(appEl, opts || {});
+  }
+  window.scrollTo(0, 0);
+ }
+
  function openLibrary(){
   if(window.TALAS.pdf && window.TALAS.pdf.studyo) window.TALAS.pdf.studyo.unmount();
+  if(window.TALAS.final && window.TALAS.final.entegrasyon) window.TALAS.final.entegrasyon.unmountProjemiYap();
   destroyScene();
   currentScreen = 'library';
   setNavActive('library');
@@ -99,6 +114,7 @@ window.TALAS.uygulama = (function(){
  function openHub(tab){
   if(tab) activeHubTab = tab;
   if(window.TALAS.kutuphaneUI) window.TALAS.kutuphaneUI.unmount();
+  if(window.TALAS.final && window.TALAS.final.entegrasyon) window.TALAS.final.entegrasyon.unmountProjemiYap();
   if(activeHubTab !== 'pdf' && window.TALAS.pdf && window.TALAS.pdf.studyo) window.TALAS.pdf.studyo.unmount();
   destroyScene();
   currentScreen = 'hub';
@@ -106,6 +122,7 @@ window.TALAS.uygulama = (function(){
   document.body.classList.remove('is-workshop');
 
   const tabs = [
+   ['oda', '🏭 Oda Planı & Tezgâhlar'],
    ['maliyet', '💰 m³ Fiyat & Maliyet'],
    ['pafta', '📐 Levha Pafta & Kesim'],
    ['egitim', '⚡ Alet Eğitimi'],
@@ -132,7 +149,11 @@ window.TALAS.uygulama = (function(){
   });
 
   const bodyEl = document.getElementById('hub-body');
-  if(activeHubTab === 'maliyet' && window.TALAS.maliyet){
+  if(activeHubTab === 'oda' && window.TALAS.tezgahlar && window.TALAS.tezgahlar.odaUI){
+   window.TALAS.tezgahlar.odaUI.mount(bodyEl, {
+    onOpen3D: id => { openLibrary(); if(window.TALAS.kutuphaneUI) window.TALAS.kutuphaneUI.openItem(id); }
+   });
+  }else if(activeHubTab === 'maliyet' && window.TALAS.maliyet){
    bodyEl.innerHTML = window.TALAS.maliyet.renderHubPanel();
    window.TALAS.maliyet.bindHubPanel(bodyEl);
   }else if(activeHubTab === 'pafta' && window.TALAS.pafta){
@@ -163,6 +184,7 @@ window.TALAS.uygulama = (function(){
  function openProfile(){
   if(window.TALAS.kutuphaneUI) window.TALAS.kutuphaneUI.unmount();
   if(window.TALAS.pdf && window.TALAS.pdf.studyo) window.TALAS.pdf.studyo.unmount();
+  if(window.TALAS.final && window.TALAS.final.entegrasyon) window.TALAS.final.entegrasyon.unmountProjemiYap();
   destroyScene();
   currentScreen = 'profile';
   setNavActive('profile');
@@ -181,11 +203,26 @@ window.TALAS.uygulama = (function(){
   const m = window.TALAS.maliyet;
   const pricePill = m ? ('Çam ' + m.fmtTL(m.getWoodPrice('pine')) + '/m³ · Meşe ' + m.fmtTL(m.getWoodPrice('oak')) + '/m³') : '';
   const careerHtml = window.TALAS.profil ? window.TALAS.profil.renderHomeStrip() : '';
+  const twoEntryHtml =
+   '<section class="career-strip" style="border-color:#193830;background:linear-gradient(135deg,#193830,#234a3f);color:#f5f0e2">' +
+    '<div class="career-row">' +
+     '<div style="flex:1;min-width:240px">' +
+      '<span class="tag" style="background:rgba(240,184,70,.2);color:#ffd27d;border:1px solid rgba(240,184,70,.45)">TALAŞ — İLK KESİMDEN ÖNCE · KİLİTSİZ ÜRETİM</span>' +
+      '<h2 style="margin:6px 0 4px;color:#fff;font-size:21px">🛠 Ustanın Defteri · Kendi Atölyeni &amp; Mobilyanı Planla</h2>' +
+      '<p style="margin:0;color:#d6e4dc;font-size:13.5px">Ders veya puan kilidi olmadan kendi fotoğrafınla, PDF kılavuzunla ya da <strong>“Atölyemi Kuruyorum”</strong> tezgâh senaryosuyla parametrik ön planını oluştur.</p>' +
+     '</div>' +
+     '<div class="line">' +
+      '<button type="button" class="go" id="home-go-project" style="background:#f0b846;color:#14241e;border:none;font-weight:800" onclick="TALAS.uygulama.openProjectStudio({initialExample:\'atolyemi_kuruyorum\'})">🛠 Ustanın Defteri (Atölyemi Kuruyorum) →</button>' +
+      '<button type="button" class="btn-dark" onclick="TALAS.uygulama.openProjectStudio({initialExample:\'ornek_a\'})">Örnek A (18→16 Raf)</button>' +
+     '</div>' +
+    '</div>' +
+   '</section>';
   setPage(
    '<div class="hero-bar"><small>TALAŞ · MİMARİ AHŞAP PLANLAMA &amp; 3D ATÖLYE · 25 UYGULAMA AÇIK</small>' +
    (pricePill ? '<button type="button" class="eco-pill" style="border:none" onclick="TALAS.uygulama.openHub(\'maliyet\')">💰 '+pricePill+' ✎</button>' : '') + '</div>' +
+   twoEntryHtml +
    careerHtml +
-   '<h1>Üretmek istediğin modeli seç.</h1>' +
+   '<h1>Bana Öğret · Üretmek istediğin modeli seç.</h1>' +
    '<section class="grid">' +
    tracks.map((t, i) => {
     const k = kayit.getProof(t);
@@ -259,7 +296,7 @@ window.TALAS.uygulama = (function(){
   setPage(
    '<div class="paper">' +
     stepperHtml(0) +
-    headingHtml() +
+    (track.id==='raf'?window.TALAS.rafPlan.html(track.rows[j],levels[j],hasWorkshop):headingHtml() +
     cizim.legendHtml() +
     '<section class="manual-grid">' +
     track.steps.map((stepText, k) =>
@@ -268,7 +305,7 @@ window.TALAS.uygulama = (function(){
     '</section>' +
     '<div class="spec-pills" aria-label="Hazır hedef ölçüler">' +
      task[2].map(([lbl, val]) => '<div class="spec-pill"><small>'+lbl+'</small><strong>'+val+'</strong></div>').join('') +
-    '</div>' +
+    '</div>') +
     (window.TALAS.ekipman ? window.TALAS.ekipman.renderBomAndEquipBlock(track.id, track.rows[j]) : '') +
     (window.TALAS.maliyet ? window.TALAS.maliyet.renderCostCard(window.TALAS.maliyet.partsForTrack(track.id, track.rows[j]), { woodMat: 'pine', hardwareItems: 2, dark: false, uid: 'manual-cost' }) : '') +
     '<div class="tier-note"><strong>'+tier.name+':</strong> '+tier.proof+'</div>' +
@@ -280,6 +317,7 @@ window.TALAS.uygulama = (function(){
    '</div>',
    false
   );
+  if(track.id==='raf')window.TALAS.rafPlan.bind(appEl,track.rows[j]);
   if(window.TALAS.ekipman) window.TALAS.ekipman.bindBlock(appEl, () => manual(index));
   if(window.TALAS.maliyet){
    window.TALAS.maliyet.bindCostCard(appEl, window.TALAS.maliyet.partsForTrack(track.id, track.rows[j]), { woodMat: 'pine', hardwareItems: 2, uid: 'manual-cost' });
@@ -1184,6 +1222,7 @@ window.TALAS.uygulama = (function(){
  return {
   init,
   home,
+  openProjectStudio,
   openProfile,
   openEquipModal,
   openHub,
