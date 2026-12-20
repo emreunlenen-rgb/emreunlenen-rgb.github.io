@@ -181,6 +181,7 @@ window.TALAS.sahne3d = (function(){
   };
 
   let callouts = [];
+  let measureCallout = null;
   let calloutsVisible = true;
   const calloutLayer = document.createElement('div');
   calloutLayer.className = 'ws-callouts';
@@ -272,6 +273,7 @@ window.TALAS.sahne3d = (function(){
 
   let fallbackText = '';
   let fallbackCanvas = null;
+  let fallbackShapes = [];
 
   function drawFallback(){
    if(!fallbackCanvas) return;
@@ -281,16 +283,57 @@ window.TALAS.sahne3d = (function(){
     fallbackCanvas.width = w; fallbackCanvas.height = h;
    }
    const g = fallbackCanvas.getContext('2d');
-   g.fillStyle = '#26332c';
+   g.fillStyle = '#182620';
    g.fillRect(0, 0, w, h);
-   g.strokeStyle = '#7b8c80';
-   g.strokeRect(14, 14, w - 28, h - 28);
-   g.fillStyle = '#f5eedc';
-   g.font = 'bold 14px monospace';
-   g.fillText('TALAŞ 3D Tezgâh (2D Yedek Görünüm)', 26, 40);
-   g.font = '13px system-ui';
-   const lines = String(fallbackText || 'Sahne hazır.').split('\n');
-   lines.forEach((ln, idx) => g.fillText(ln, 26, 68 + idx * 20));
+
+   // İnce teknik çizim ızgarası
+   g.strokeStyle = 'rgba(200,220,210,0.08)';
+   g.lineWidth = 1;
+   for(let gx = 0; gx < w; gx += 28){ g.beginPath(); g.moveTo(gx, 0); g.lineTo(gx, h); g.stroke(); }
+   for(let gy = 0; gy < h; gy += 28){ g.beginPath(); g.moveTo(0, gy); g.lineTo(w, gy); g.stroke(); }
+
+   // 2B üstten ortografik parça & tezgâh projeksiyonu
+   if(fallbackShapes.length){
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    fallbackShapes.forEach(s => {
+     minX = Math.min(minX, s.x - s.w / 2);
+     maxX = Math.max(maxX, s.x + s.w / 2);
+     minZ = Math.min(minZ, s.z - s.d / 2);
+     maxZ = Math.max(maxZ, s.z + s.d / 2);
+    });
+    const spanX = Math.max(40, maxX - minX);
+    const spanZ = Math.max(40, maxZ - minZ);
+    const pad = 54;
+    const sc = Math.min((w - pad * 2) / spanX, (h - pad * 2) / spanZ);
+    const cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
+    fallbackShapes.forEach(s => {
+     const rx = w / 2 + (s.x - cx - s.w / 2) * sc;
+     const ry = h / 2 + (s.z - cz - s.d / 2) * sc;
+     const rw = Math.max(2, s.w * sc);
+     const rh = Math.max(2, s.d * sc);
+     g.fillStyle = s.color;
+     g.fillRect(rx, ry, rw, rh);
+     g.strokeStyle = 'rgba(245,238,220,0.45)';
+     g.lineWidth = 1;
+     g.strokeRect(rx, ry, rw, rh);
+    });
+   }
+
+   // Temiz durum rozeti
+   g.fillStyle = 'rgba(18,32,26,0.9)';
+   g.fillRect(14, 14, 240, 28);
+   g.strokeStyle = '#5a786b';
+   g.strokeRect(14, 14, 240, 28);
+   g.fillStyle = '#f5d48c';
+   g.font = 'bold 12px monospace';
+   g.fillText('2B Teknik Çizim Modu · WebGL kapalı', 24, 32);
+
+   if(fallbackText){
+    g.fillStyle = '#d6e3da';
+    g.font = '12.5px system-ui';
+    const lines = String(fallbackText).split('\n').slice(0, 4);
+    lines.forEach((ln, idx) => g.fillText(ln, 20, h - 18 - (lines.length - 1 - idx) * 18));
+   }
   }
 
   let renderer = null;
@@ -308,6 +351,26 @@ window.TALAS.sahne3d = (function(){
    container.prepend(fallbackCanvas);
    api.ready = true;
    api.webgl = false;
+   api.clearStage = () => { fallbackShapes = []; };
+   api.box = (x, y, z, w, h, d, mat) => {
+    const col = mat && mat.color && typeof mat.color.getStyle === 'function' ? mat.color.getStyle() : '#c99b62';
+    fallbackShapes.push({ x: Number(x) || 0, z: Number(z) || 0, w: Math.max(1, Number(w) || 4), d: Math.max(1, Number(d) || 4), color: col });
+    return { position: { x, y, z }, rotation: { x: 0, y: 0, z: 0 } };
+   };
+   api.cyl = (x, y, z, rt, rb, h, mat) => {
+    const r = Math.max(Number(rt) || 2, Number(rb) || 2) * 2;
+    const col = mat && mat.color && typeof mat.color.getStyle === 'function' ? mat.color.getStyle() : '#d8b47c';
+    fallbackShapes.push({ x: Number(x) || 0, z: Number(z) || 0, w: r, d: r, color: col });
+    return { position: { x, y, z }, rotation: { x: 0, y: 0, z: 0 } };
+   };
+   api.line = (p1, p2, color) => {
+    const x = ((p1[0] || 0) + (p2[0] || 0)) / 2;
+    const z = ((p1[2] || 0) + (p2[2] || 0)) / 2;
+    const w = Math.max(1.5, Math.abs((p2[0] || 0) - (p1[0] || 0)));
+    const d = Math.max(1.5, Math.abs((p2[2] || 0) - (p1[2] || 0)));
+    fallbackShapes.push({ x, z, w, d, color: '#' + (Number(color) || 0xf5bc55).toString(16).padStart(6, '0') });
+    return null;
+   };
    api.setFallbackInfo = text => { fallbackText = text; drawFallback(); };
    api.render = () => { drawFallback(); updateCalloutPositions(null); };
    const ro = new ResizeObserver(() => { drawFallback(); updateCalloutPositions(null); });
@@ -658,7 +721,6 @@ window.TALAS.sahne3d = (function(){
   // 3D Iki Nokta Lazer Serit Metre (1 birim = 10 mm)
   let measureMode = false;
   let measurePoints = [];
-  let measureCallout = null;
   let defaultPreset = { x: 0, y: 96, z: 0, dist: 245, angle: 0.42, elev: 0.48 };
   let woodOverride = null;
 
@@ -997,6 +1059,7 @@ window.TALAS.sahne3d = (function(){
 
   function onKey(e){
    if(e.target && e.target.matches('input,select,textarea')) return;
+   try{ if(localStorage.getItem('talas.shortcuts.1') === '0') return; }catch(_){}
    const k = e.key.toLowerCase();
    if(k === 'r'){ e.preventDefault(); resetCamera(); return; }
    if(k === 'escape' && measureMode){ e.preventDefault(); clearMeasure(); return; }

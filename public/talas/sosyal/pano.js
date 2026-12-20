@@ -77,8 +77,9 @@ function show(){
  const title=author?author+' · Atölye':code?find(code).name:tab==='mine'?'Vitrinim':tab==='saved'?'Kaydettiklerim':'Usta Vitrini'
  T.uygulama.home()
  document.querySelectorAll('header nav .is-nav-active').forEach(b=>b.classList.remove('is-nav-active'))
- document.querySelector('header [data-board]').classList.add('is-nav-active')
- app.innerHTML='<div class="pano" id="p-page"><div class="p-line"><div><small>TALAŞ　/　TOPLULUK DEMOSU</small><h1>'+e(title)+'</h1></div>'+btn('add','＋ Ürün sergile',code,'go')+'</div><p>Fotoğrafa dokun, aynı modeli yapanların notlarını keşfet. Demo adları ve yorumlar kurgusal. Referans fotoğrafları planın birebir uygulaması değildir. Kayıtlar bu tarayıcıda kalır.</p><div class="p-line p-tabs">'+[['all','Keşfet'],['mine','Vitrinim'],['saved','Kaydettiklerim']].map(([id,s])=>btn('tab',s,id,tab===id&&!author?'go':'')).join('')+'<input aria-label="Vitrinde ara" id="p-q" value="'+e(q)+'" placeholder="Ahşap, usta veya ipucu ara…"><select aria-label="Ürün seç" id="p-filter"><option value="">Tüm ürünler</option>'+opts(code)+'</select></div>'+(code?btn('model','3B planda incele →',code):'')+'<div id="p-results"></div></div>'
+ document.querySelector('#nav-library')?.classList.add('is-nav-active')
+ const seg='<div class="d2-seg-bar" role="tablist" aria-label="Keşfet sekmeleri"><button type="button" role="tab" aria-selected="false" class="d2-seg-btn" onclick="TALAS.uygulama.openLibrary()">Mobilya Kütüphanesi ('+models().length+')</button><button type="button" role="tab" aria-selected="true" class="d2-seg-btn is-active">Usta Vitrini</button></div>'
+ app.innerHTML='<div class="pano" id="p-page">'+seg+'<div class="p-line"><div><small>TALAŞ　/　TOPLULUK DEMOSU</small><h1>'+e(title)+'</h1></div>'+btn('add','＋ Ürün sergile',code,'go')+'</div><p>Fotoğrafa dokun, aynı modeli yapanların notlarını keşfet. Demo adları ve yorumlar kurgusal. Referans fotoğrafları planın birebir uygulaması değildir. Kayıtlar bu tarayıcıda kalır.</p><div class="p-line p-tabs">'+[['all','Keşfet'],['mine','Vitrinim'],['saved','Kaydettiklerim']].map(([id,s])=>btn('tab',s,id,tab===id&&!author?'go':'')).join('')+'<input aria-label="Vitrinde ara" id="p-q" value="'+e(q)+'" placeholder="Ahşap, usta veya ipucu ara…"><select aria-label="Ürün seç" id="p-filter"><option value="">Tüm ürünler</option>'+opts(code)+'</select></div>'+(code?btn('model','3B planda incele →',code):'')+'<div id="p-results"></div></div>'
  document.querySelector('#p-q').oninput=o=>{q=o.target.value;filter()}
  document.querySelector('#p-filter').onchange=o=>{code=o.target.value;show()}
  filter();scrollTo(0,0)
@@ -197,11 +198,9 @@ document.addEventListener('click',o=>{
  case 'remove':if(confirm('Bu ürünü vitrinden kaldırmak istiyor musun?')&&edit(db=>{db.posts=db.posts.filter(p=>p.id!==id||p.owner!==owner());if(db.comments[owner()])delete db.comments[owner()][id]}))open('mine');break
  }
 })
-const navTarget=document.querySelector('#nav-project')||document.querySelector('#nav-profile')
-if(navTarget)navTarget.insertAdjacentHTML('beforebegin',btn('tab','Usta Vitrini','all','btn-dark'))
+// Design 2.0: Usta Vitrini üst menüye ekstra düğme eklemez; Keşfet altında birleşik sekme olarak sunulur.
 function attach(){
  if(document.getElementById('p-page'))return
- document.querySelector('header [data-board]')?.classList.remove('is-nav-active')
  const form=document.querySelector('#prof-login-form'),vitrinSlot=document.querySelector('#home-vitrin-slot'),home=document.querySelector('#home-go-project')
  if(form?.closest('.pdf-panel-grid')&&owner()&&!document.getElementById('p-mine')){
   const mine=posts().filter(p=>!p.sample)

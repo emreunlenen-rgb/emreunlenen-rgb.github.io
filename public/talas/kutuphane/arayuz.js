@@ -1448,14 +1448,24 @@ window.TALAS.kutuphaneUI = (function(){
       '<span><strong>' + esc(item.code) + ' · ' + esc(item.name) + '</strong> <small>(' + item.dims.w + '×' + item.dims.d + '×' + item.dims.h + ' mm)</small></span>' +
      '</div>' +
      '<div class="ws-cams">' +
-      '<button type="button" class="cam-btn active" id="lib-labels">Etiketler</button>' +
       '<button type="button" class="cam-btn" id="lib-measure">📏 Metre</button>' +
-      '<button type="button" class="cam-btn" id="lib-xray">🔍 Röntgen</button><button type="button" class="cam-btn" id="lib-face">Yüzey incele</button><button type="button" class="cam-btn" id="lib-solo" hidden>Parça / Tümü</button><small id="lib-normal"></small>' +
+      '<button type="button" class="cam-btn" id="lib-xray">🔍 Röntgen</button>' +
       '<button type="button" class="cam-btn" id="lib-voice-mic" data-vu-mic="1" aria-pressed="false" title="Sesli komut: Sıradaki parça, önceki, tekrarla, uygula">🎤 Sesli Usta</button>' +
-      '<button type="button" class="cam-btn" id="lib-voice-read" title="Aktif parçayı sesli oku">🔊 Oku</button>' +
-      '<button type="button" class="cam-btn" id="lib-reset" title="Sıfırla (R)">↺</button>' +
-      '<button type="button" class="cam-btn" id="lib-zin">+</button>' +
-      '<button type="button" class="cam-btn" id="lib-zout">−</button>' +
+      '<details class="ws-tools-menu" id="lib-tools-menu">' +
+       '<summary>⚙ Araçlar ▾</summary>' +
+       '<div class="ws-tools-pop">' +
+        '<button type="button" class="cam-btn active" id="lib-labels">Etiketler: Açık</button>' +
+        '<button type="button" class="cam-btn" id="lib-face">Yüzey incele</button>' +
+        '<button type="button" class="cam-btn" id="lib-solo" hidden>Parça / Tümü</button>' +
+        '<small id="lib-normal"></small>' +
+        '<button type="button" class="cam-btn" id="lib-voice-read">🔊 Aktif Parçayı Oku</button>' +
+        '<div class="ws-pop-row">' +
+         '<button type="button" class="cam-btn" id="lib-reset" title="Sıfırla (R)">↺ Sıfırla</button>' +
+         '<button type="button" class="cam-btn" id="lib-zin">+</button>' +
+         '<button type="button" class="cam-btn" id="lib-zout">−</button>' +
+        '</div>' +
+       '</div>' +
+      '</details>' +
      '</div>' +
     '</div>' +
     '<div class="ws-mobile-toggle" role="group" aria-label="Görünüm seçimi">' +
@@ -1691,6 +1701,10 @@ window.TALAS.kutuphaneUI = (function(){
 
   hostEl.innerHTML =
    '<div class="paper" style="max-width:1120px">' +
+    '<div class="d2-seg-bar" role="tablist" aria-label="Keşfet sekmeleri">' +
+     '<button type="button" role="tab" aria-selected="true" class="d2-seg-btn is-active">Mobilya Kütüphanesi (' + all.length + ')</button>' +
+     '<button type="button" role="tab" aria-selected="false" class="d2-seg-btn" id="lib-go-vitrin">Usta Vitrini</button>' +
+    '</div>' +
     '<h1>Mobilya Kütüphanesi</h1>' +
     '<p class="lead" style="margin:4px 0 12px">' + all.length + ' özgün ahşap planı · Büyük plakadan kesim, iki düzlemli cm/mm tezgâh cetvelinde ölçüm ve adım adım 3D montaj.</p>' +
     '<div class="line" style="justify-content:space-between;margin:10px 0">' +
@@ -1699,22 +1713,33 @@ window.TALAS.kutuphaneUI = (function(){
      '</div>' +
      '<input id="lib-search" placeholder="Model veya ahşap ara…" value="'+esc(searchQuery)+'" style="max-width:300px;margin:0">' +
     '</div>' +
-    '<section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">' +
-     filtered.map(it => {
-      const doneLib = window.TALAS.profil && window.TALAS.profil.isLibraryCompleted(it.id);
-      return '<div class="lib-card">' +
-       '<div class="line" style="justify-content:space-between"><span class="tag tag-doc">'+esc(it.categoryLabel)+'</span>' +
-       (doneLib ? '<span class="tag tag-doc" style="background:#2d6f5a;color:#fff">✓ Üretildi (+150 TP)</span>' : '<small>'+esc(it.code)+'</small>') + '</div>' +
-       modelThumbnailSvg(it) +
-       '<h2>'+esc(it.name)+'</h2>' +
-       '<p style="margin:0;font:bold 12.5px monospace">'+it.dims.w+' × '+it.dims.d+' × '+it.dims.h+' mm</p>' +
-       '<p class="muted" style="margin:4px 0 10px">🪵 '+esc(it.wood)+' · '+it.parts.reduce((s,p)=>s+p.adet,0)+' parça</p>' +
-       '<button type="button" class="go btn-sm" style="margin-top:auto" data-lib-open="'+esc(it.id)+'">'+(doneLib ? 'Tekrar İncele / Üret →' : 'Adım Adım Yapıma Başla →')+'</button>' +
-      '</div>';
-     }).join('') +
-    '</section>' +
+    (filtered.length
+     ? '<section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">' +
+       filtered.map(it => {
+        const doneLib = window.TALAS.profil && window.TALAS.profil.isLibraryCompleted(it.id);
+        return '<div class="lib-card">' +
+         '<div class="line" style="justify-content:space-between"><span class="tag tag-doc">'+esc(it.categoryLabel)+'</span>' +
+         (doneLib ? '<span class="tag tag-doc" style="background:#2d6f5a;color:#fff">✓ Üretildi (+150 TP)</span>' : '<small>'+esc(it.code)+'</small>') + '</div>' +
+         modelThumbnailSvg(it) +
+         '<h2>'+esc(it.name)+'</h2>' +
+         '<p style="margin:0;font:bold 12.5px monospace">'+it.dims.w+' × '+it.dims.d+' × '+it.dims.h+' mm</p>' +
+         '<p class="muted" style="margin:4px 0 10px">🪵 '+esc(it.wood)+' · '+it.parts.reduce((s,p)=>s+p.adet,0)+' parça</p>' +
+         '<button type="button" class="go btn-sm" style="margin-top:auto" data-lib-open="'+esc(it.id)+'">'+(doneLib ? 'Tekrar İncele / Üret →' : 'Adım Adım Yapıma Başla →')+'</button>' +
+        '</div>';
+       }).join('') +
+      '</section>'
+     : '<div class="d2-empty" id="lib-empty-state"><strong>Sonuç bulunamadı</strong><p class="muted" style="margin:0">Aradığın ölçütlere uyan model yok. Filtreyi temizleyerek tüm modelleri görebilirsin.</p><button type="button" class="go" id="lib-clear-filter">Filtreyi temizle</button></div>') +
    '</div>';
 
+  const clrBtn = hostEl.querySelector('#lib-clear-filter');
+  if(clrBtn){
+   clrBtn.addEventListener('click', () => { searchQuery = ''; activeCat = 'tumu'; render(); });
+  }
+
+  const vitBtn = hostEl.querySelector('#lib-go-vitrin');
+  if(vitBtn){
+   vitBtn.addEventListener('click', () => { if(window.TALAS.pano) window.TALAS.pano.open('all'); });
+  }
   hostEl.querySelectorAll('[data-lib-cat]').forEach(b => {
    b.addEventListener('click', () => { activeCat = b.dataset.libCat; render(); });
   });
@@ -1741,6 +1766,7 @@ window.TALAS.kutuphaneUI = (function(){
  function mount(appElement, sheetElement){
   hostEl = appElement;
   sheetEl = sheetElement;
+  selectedId = null;
   render();
  }
 

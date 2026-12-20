@@ -70,7 +70,8 @@ window.TALAS.sesliUsta = (function(){
    window.speechSynthesis.cancel();
    const u = new SpeechSynthesisUtterance(String(text));
    u.lang = 'tr-TR';
-   u.rate = 0.98;
+   const a11yRate = window.TALAS && window.TALAS.erisilebilirlik ? Number(window.TALAS.erisilebilirlik.get().voiceRate) : 0.98;
+   u.rate = Number.isFinite(a11yRate) && a11yRate >= 0.6 && a11yRate <= 1.5 ? a11yRate : 0.98;
    u.pitch = 1.0;
    const v = pickTurkishVoice();
    if(v) u.voice = v;

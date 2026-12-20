@@ -6,11 +6,9 @@
  const frame=film.querySelector('iframe')
  function mount(){
   const slot=app.querySelector('#home-video-slot')
-  const isHome=!!(slot||app.querySelector('#home-go-project'))
-  if(!isHome||film.isConnected)return
+  if(!slot||film.isConnected)return
   if(!frame.src)frame.src='https://www.youtube-nocookie.com/embed/juLez4Lw_dI?playsinline=1&rel=0'
-  if(slot)slot.append(film)
-  else app.prepend(film)
+  slot.append(film)
  }
  new MutationObserver(mount).observe(app,{childList:true})
  mount()

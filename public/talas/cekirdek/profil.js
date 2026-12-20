@@ -324,8 +324,8 @@ window.TALAS.profil = (function(){
      '<button type="button" class="btn-sm" id="home-open-profile">Profil &amp; Yedekleme →</button>' +
     '</div>' +
     '<form id="home-quick-login" class="quick-login-form">' +
-     '<input id="ql-name" placeholder="Adın veya Atölye Adı (örn: Emre)" value="' + esc(p.displayName) + '" required>' +
-     '<input id="ql-email" type="email" placeholder="E-posta (isteğe bağlı — ileride bulut eşitleme)" value="' + esc(p.email) + '">' +
+     '<label for="ql-name" style="margin:0"><small>Ad Soyad / Atölye Adı</small><input id="ql-name" placeholder="Örn: Emre" value="' + esc(p.displayName) + '" required></label>' +
+     '<label for="ql-email" style="margin:0"><small>E-posta (isteğe bağlı)</small><input id="ql-email" type="email" placeholder="ornek@alan.com" value="' + esc(p.email) + '"></label>' +
      '<button type="submit" class="go">Giriş Yap &amp; Puanları Kaydet →</button>' +
     '</form>' +
    '</section>';

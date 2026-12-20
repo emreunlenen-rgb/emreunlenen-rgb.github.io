@@ -629,8 +629,10 @@ window.TALAS.atolyeler.raf = (function(){
   const verifiedCount = state.pieces.filter(p => p.status === 'dogrulandi').length;
   const remainingNeed = Math.max(0, state.targetCount - verifiedCount);
   const maxPossibleFromMain = Math.floor(state.mainStock / (state.targetLen + state.kerf));
+  const pendingPiece = state.pieces.find(p => p.status === 'bekliyor') || null;
+  const pendingMatchingCount = state.pieces.filter(p => p.status === 'bekliyor' && Math.abs(p.len - state.targetLen) < EPS).length;
   const oversizedCount = state.pieces.filter(p => p.status === 'uzun' || (p.status === 'bekliyor' && p.len > state.targetLen + EPS)).length;
-  const stockExhausted = remainingNeed > 0 && state.activeMode === 'main' && (maxPossibleFromMain + oversizedCount) < remainingNeed;
+  const stockExhausted = remainingNeed > 0 && state.activeMode === 'main' && (maxPossibleFromMain + oversizedCount + pendingMatchingCount) < remainingNeed;
 
   let html = '<div class="tier-banner"><b>'+levels[state.levelIdx]+' · '+state.tier.help+'</b><span>Geçiş kanıtı: '+state.tier.proof+'</span></div>';
 
@@ -701,7 +703,9 @@ window.TALAS.atolyeler.raf = (function(){
      '<button type="button" data-nudge="5">+5 mm</button>' +
     '</div>';
 
-   if(state.tier.liveMeasure && prev){
+   if(pendingPiece){
+    html += '<div class="live-readout" style="border-color:#45b87d;background:#13261d;color:#d8fae7">✓ Kesilen <strong>Parça #' + pendingPiece.id + ' (' + fmt(pendingPiece.len) + ' mm)</strong> hazır. Sıradaki tek adım: aşağıdan <strong>Ölçümü onayla</strong>.</div>';
+   }else if(state.tier.liveMeasure && prev){
     html += '<div class="live-readout">Önizleme: Net <b>'+fmt(prev.net)+' mm</b> · İz <b>'+fmt(prev.kerf)+' mm</b> · Kalan <b>'+fmt(prev.after)+' mm</b></div>';
    }else if(!state.tier.liveMeasure){
     html += '<div class="live-readout muted">Bu kademede canlı önizleme kapalı. İşareti ve iz yönünü teknik plandan belirle, kesim sonrası ölçüm aracıyla doğrula.</div>';
