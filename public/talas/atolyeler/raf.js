@@ -869,18 +869,44 @@ window.TALAS.atolyeler.raf = (function(){
   const cutBtn = panelEl.querySelector('#raf-cut');
   if(cutBtn){
    cutBtn.addEventListener('click', () => {
+    if(state.isCutting) return;
     if(posInput){
      const parsed = parseNum(posInput.value);
      state.markPos = Number.isFinite(parsed) ? parsed : NaN;
     }
-    const res = executeCut(state);
-    if(res.ok && ctx.fx){
-     ctx.fx.play('cut');
-     if(ctx.fx.sawPass) ctx.fx.sawPass(0, 81, 4, 28, state.angle);
-     else ctx.fx.sawdust([0, 82, 16], 22);
+    const activeLen = getActiveStockLength(state);
+    const prev = getCutPreview(state);
+    const isValid = !(state.faultySample && !state.faultySample.resolved) &&
+     state.clamped && Number(state.angle) === 90 && !!state.kerfSide &&
+     Number.isFinite(Number(state.markPos)) && Number(state.markPos) > 0 &&
+     prev && prev.net > 0 && prev.after >= -EPS;
+
+    if(!isValid || !ctx.fx || !ctx.fx.sawPass){
+     const res = executeCut(state);
+     if(res.ok && ctx.fx){
+      ctx.fx.play('cut');
+      ctx.fx.sawdust([0, 82, 16], 22);
+     }
+     ctx.message(res.ok ? res.message : res.error, res.ok ? 'ok' : 'err');
+     ctx.refresh();
+     return;
     }
-    ctx.message(res.ok ? res.message : res.error, res.ok ? 'ok' : 'err');
-    ctx.refresh();
+
+    // Testere tam kırmızı kesim çizgisinin (bladeCenterX) üzerinden geçer;
+    // parça kesim boyunca yerinden oynamaz, kesim bitince inceleme alanına aktarılır!
+    const x0 = -Math.min(132, (Math.max(activeLen, state.targetLen) * S) / 2);
+    const bladeCenterX = x0 + (prev.net + state.kerf / 2) * S;
+    state.isCutting = true;
+    cutBtn.disabled = true;
+    cutBtn.textContent = '🪚 Kesiliyor…';
+    ctx.fx.play('cut');
+    ctx.fx.sawPass(bladeCenterX, 81, 4, 28, state.angle);
+    setTimeout(() => {
+     state.isCutting = false;
+     const res = executeCut(state);
+     ctx.message(res.ok ? res.message : res.error, res.ok ? 'ok' : 'err');
+     ctx.refresh();
+    }, 560);
    });
   }
 
