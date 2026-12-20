@@ -20,14 +20,18 @@
 .pano .p-save{padding:5px 9px;border-radius:20px;font-size:12px;font-weight:700;margin-left:auto}
 #p-entry,#p-mine{padding:14px 18px;background:#e0e7d7;border-radius:14px;margin:15px auto}
 html.p-modal-open,body.p-modal-open{overflow:hidden!important}
-.p-modal{width:min(520px,94vw);border:none;padding:0;border-radius:18px;background:#fffdf5;max-height:90dvh;overflow:hidden;box-shadow:0 20px 56px rgba(10,24,19,.42)}
+.p-modal{width:min(680px,94vw);height:auto;max-height:92dvh;border:none;padding:0;border-radius:18px;background:#fffdf5;overflow:hidden;box-shadow:0 20px 56px rgba(10,24,19,.42)}
 .p-modal[open]{display:flex;flex-direction:column}
-.p-modal.p-modal-wide{width:min(960px,94vw);height:min(660px,90dvh)}
+.p-modal.p-modal-wide{width:min(960px,94vw);height:min(640px,90dvh)}
 .p-modal::backdrop{background:rgba(16,34,28,.76);backdrop-filter:blur(2px)}
-.p-modal-bar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-bottom:1px solid #d9dccf;background:#f7f5ec}
+.p-modal-bar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 18px;border-bottom:1px solid #d9dccf;background:#f7f5ec}
 .p-close-btn{padding:6px 12px;font-weight:700;border-radius:8px;background:#193830;color:#fff;border:none}
-.p-modal-body{flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:16px 18px}
-.p-modal:not(.p-modal-wide) .p-modal-body{overflow-y:auto}
+.p-modal-body{flex:0 1 auto;overflow-y:auto;display:flex;flex-direction:column;padding:16px 20px}
+.p-modal.p-modal-wide .p-modal-body{flex:1 1 0;min-height:0;overflow:hidden;padding:14px 18px}
+.p-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;align-items:start}
+.p-form-grid label{margin:0;font-size:13.5px;font-weight:600}
+.p-form-full{grid-column:1 / -1}
+@media(max-width:680px){.p-form-grid{grid-template-columns:1fr}}
 .p-modal-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,1fr);gap:18px;flex:1 1 0;min-height:0;overflow:hidden}
 .p-modal-media{display:flex;flex-direction:column;min-height:0;gap:8px;overflow:hidden}
 .p-preview{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;background:#eceade;border-radius:12px;overflow:hidden;padding:6px}
