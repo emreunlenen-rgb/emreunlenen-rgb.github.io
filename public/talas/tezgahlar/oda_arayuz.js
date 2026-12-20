@@ -421,27 +421,33 @@ window.TALAS.tezgahlar.odaUI = (function(){
     ) +
    '</div>';
 
-  // Canlı Durum & Güvenlik Denetimi kutusu (ASLA yanlış "güvenli" etiketi vermez!)
+  // Canlı Durum & Güvenlik Denetimi — tek satır özet + açılır ayrıntı (göz yormaz, tüm güvenlik maddeleri korunur)
+  const errCount = audit.outOfRoom.length + audit.collisions.length;
   const auditCard =
-   '<div class="oda-card" style="margin-top:14px">' +
-    '<h3>🛡️ Canlı Durum & Güvenlik Denetimi</h3>' +
-    '<div class="oda-audit-warn"><b>Doğrulama Durumu:</b> Fiziksel açıklıklar doğrulanmadığı için bu yerleşim <b>güvenli olarak işaretlenmez</b> (yalnızca yerleşim taslağıdır).</div>' +
-    (audit.outOfRoom.length
-     ? audit.outOfRoom.map(e => '<div class="oda-audit-err">⛔ '+esc(e.message)+'</div>').join('')
-     : '<div class="oda-audit-ok">✓ Oda dışı taşma yok ('+audit.roomW+'×'+audit.roomD+' mm sınırları içinde).</div>') +
-    (audit.collisions.length
-     ? audit.collisions.map(c => '<div class="oda-audit-err">⛔ '+esc(c.message)+'</div>').join('')
-     : '<div class="oda-audit-ok">✓ İstasyon fiziksel tabanları arasında çakışma yok.</div>') +
-    (audit.clearanceWarnings.length
-     ? '<div style="margin-top:6px"><b style="font-size:12px;color:#f6d365">Çalışma Alanı Örtüşmeleri ('+audit.clearanceWarnings.length+'):</b>' +
-       audit.clearanceWarnings.slice(0, 4).map(w => '<div class="oda-audit-warn">⚠ '+esc(w.message)+'</div>').join('') + '</div>'
-     : '') +
-    '<div style="margin-top:8px"><b style="font-size:12px;color:#e8cfa0">Henüz Doğrulanmamış Fiziksel Açıklıklar (Zorunlu Liste):</b>' +
-     '<ul style="margin:4px 0 0;padding-left:18px;font-size:12px;color:#cddbd5">' +
-      audit.unverifiedChecks.map(u => '<li style="margin:3px 0">'+esc(u.label)+'</li>').join('') +
-     '</ul>' +
+   '<details class="oda-card" style="margin-top:10px">' +
+    '<summary style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:13.5px;color:#f6e9cc;list-style:none">' +
+     '<span>🛡️ Güvenlik &amp; Doğrulama (' + (errCount ? ('⛔ ' + errCount + ' hata') : '✓ Taşma/çakışma yok') + ' · ' + audit.unverifiedChecks.length + ' kontrol bekliyor)</span>' +
+     '<small style="color:#ffd27d">Ayrıntı ▾</small>' +
+    '</summary>' +
+    '<div style="margin-top:10px">' +
+     '<div class="oda-audit-warn"><b>Doğrulama Durumu:</b> Fiziksel açıklıklar doğrulanmadığı için bu yerleşim <b>güvenli olarak işaretlenmez</b> (yalnızca yerleşim taslağıdır).</div>' +
+     (audit.outOfRoom.length
+      ? audit.outOfRoom.map(e => '<div class="oda-audit-err">⛔ '+esc(e.message)+'</div>').join('')
+      : '<div class="oda-audit-ok">✓ Oda dışı taşma yok ('+audit.roomW+'×'+audit.roomD+' mm).</div>') +
+     (audit.collisions.length
+      ? audit.collisions.map(c => '<div class="oda-audit-err">⛔ '+esc(c.message)+'</div>').join('')
+      : '<div class="oda-audit-ok">✓ İstasyon fiziksel tabanları arasında çakışma yok.</div>') +
+     (audit.clearanceWarnings.length
+      ? '<div style="margin-top:6px"><b style="font-size:12px;color:#f6d365">Çalışma Alanı Örtüşmeleri ('+audit.clearanceWarnings.length+'):</b>' +
+        audit.clearanceWarnings.slice(0, 4).map(w => '<div class="oda-audit-warn">⚠ '+esc(w.message)+'</div>').join('') + '</div>'
+      : '') +
+     '<div style="margin-top:8px"><b style="font-size:12px;color:#e8cfa0">Henüz Doğrulanmamış Fiziksel Açıklıklar:</b>' +
+      '<ul style="margin:4px 0 0;padding-left:18px;font-size:12px;color:#cddbd5">' +
+       audit.unverifiedChecks.map(u => '<li style="margin:2px 0">'+esc(u.label)+'</li>').join('') +
+      '</ul>' +
+     '</div>' +
     '</div>' +
-   '</div>';
+   '</details>';
 
   // Sağ kolon: Seçili İstasyon Denetçisi + TZ-08 → TT-02 Kartı
   let inspectorHtml = '';
@@ -494,14 +500,14 @@ window.TALAS.tezgahlar.odaUI = (function(){
       '</div>' +
      '</div>' +
 
-     // Eksik makine verileri
+     // Eksik makine verileri (açılır özet)
      ((selModel.missingSpecs && selModel.missingSpecs.length)
-      ? '<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(180,210,200,0.14)">' +
-         '<div style="font-size:12px;font-weight:700;color:#f2b866">Bilinmeyen / Doğrulanacak Ölçüler:</div>' +
+      ? '<details style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(180,210,200,0.14)">' +
+         '<summary style="cursor:pointer;font-size:12px;font-weight:700;color:#f2b866">Doğrulanacak makine ölçüleri (' + selModel.missingSpecs.length + ') ▾</summary>' +
          '<ul style="margin:4px 0 0;padding-left:16px;font-size:11.8px;color:#d6c8ad">' +
           selModel.missingSpecs.map(ms => '<li style="margin:2px 0">'+esc(ms)+'</li>').join('') +
          '</ul>' +
-        '</div>'
+        '</details>'
       : '') +
     '</div>';
   }else{
@@ -529,19 +535,19 @@ window.TALAS.tezgahlar.odaUI = (function(){
     '</div>' +
    '</div>';
 
-  // Geçici tezgâhlar ve bağımsız taşınabilir aletler özeti
+  // Geçici tezgâhlar ve bağımsız taşınabilir aletler özeti (açılır)
   const extrasCard = state.profileLoaded
-   ? '<div class="oda-card" style="margin-top:14px">' +
-      '<h3>🧰 Geçici İstasyonlar & Bağımsız Taşınabilir Aletler</h3>' +
-      '<div style="font-size:12px;color:#b8ccc4">' +
-       '<b>Kalıcı modellerden ayrı geçici kaynaklar:</b> ' +
+   ? '<details class="oda-card" style="margin-top:10px">' +
+      '<summary style="cursor:pointer;font-weight:700;font-size:13px;color:#f6e9cc;list-style:none;display:flex;justify-content:space-between"><span>🧰 Geçici İstasyonlar &amp; Taşınabilir Aletler</span><small style="color:#ffd27d">Aç ▾</small></summary>' +
+      '<div style="font-size:12px;color:#b8ccc4;margin-top:8px">' +
+       '<b>Geçici kaynaklar:</b> ' +
        state.temporaryStations.map(t => esc(t.name)).join(' · ') +
       '</div>' +
       '<div style="font-size:12px;color:#b8ccc4;margin-top:6px">' +
-       '<b>Bağımsız kullanılabilir aletler:</b> ' +
+       '<b>Taşınabilir aletler:</b> ' +
        state.portableTools.map(t => esc(t)).join(' · ') +
       '</div>' +
-     '</div>'
+     '</details>'
    : '';
 
   return styleBlock +
