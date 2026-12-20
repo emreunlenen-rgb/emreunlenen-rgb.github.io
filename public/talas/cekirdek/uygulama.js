@@ -267,15 +267,50 @@ window.TALAS.uygulama = (function(){
      })()
    : 'TALAS.uygulama.series(0);TALAS.uygulama.manual(0)';
 
+  const rawPreset = (window.TALAS.ekipman && window.TALAS.ekipman.getPreset) ? window.TALAS.ekipman.getPreset() : 'hobi';
+  const activePreset = typeof rawPreset === 'string' ? rawPreset : ((rawPreset && rawPreset.id) || 'hobi');
+  const expCopy = {
+   ev: {
+    badge: '🪚 EVDE TEMEL ALETLER DENEYİMİ',
+    title: 'Basit el aletleriyle ilk mobilyanı güvenle üret.',
+    lead: 'Büyük plakaları yapı markette kestirip evde gönye, matkap ve kavela ile temizce birleştireceğin sade atölye akışı.'
+   },
+   hobi: {
+    badge: '⚡ HOBİ TEZGÂHI DENEYİMİ',
+    title: 'Ahşabı kendi hızında öğren, güvenle üret.',
+    lead: 'Daire/gönye testere ve kavela şablonuyla kesim payını 3B prova et; 21 hazır modelden seç veya kendi mobilyanı tasarla.'
+   },
+   atolye: {
+    badge: '🏭 TAM MARANGOZHANE DENEYİMİ',
+    title: '3 mm kerf paftası ve 6000×4000 mm atölye planıyla üret.',
+    lead: 'Tezgâh testere, planya ve MATRIX istasyonlarıyla profesyonel kesim optimizasyonu ve hassas 3B montaj.'
+   }
+  }[activePreset] || {
+   badge: 'İLK KESİMDEN ÖNCE · GÜVENLİ 3B ATÖLYE',
+   title: 'Ahşabı kendi hızında öğren, güvenle üret.',
+   lead: 'Ölçü almayı, kesim payını ve birleşimleri 3B tezgâhta prova et; 21 hazır modelden seç veya kendi mobilyanı tasarla.'
+  };
+
+  const expSwitcherHtml =
+   '<div class="d2-exp-strip" role="group" aria-label="Program deneyimi (ekipman seçimi)">' +
+    [['ev', '🪚 Evde Temel'], ['hobi', '⚡ Hobi Tezgâhı'], ['atolye', '🏭 Tam Marangozhane']].map(([id, lbl]) =>
+     '<button type="button" class="d2-exp-pill' + (activePreset === id ? ' is-active' : '') + '" data-home-preset="' + id + '">' + lbl + '</button>'
+    ).join('') +
+   '</div>';
+
   const heroHtml =
    '<section class="d2-hero" aria-label="Başlangıç">' +
     '<div>' +
-     '<span class="d2-eyebrow">İLK KESİMDEN ÖNCE · GÜVENLİ 3B ATÖLYE</span>' +
-     '<h1>Ahşabı kendi hızında öğren, güvenle üret.</h1>' +
-     '<p class="d2-hero-lead">Ölçü almayı, kesim payını ve birleşimleri 3B tezgâhta prova et; 21 hazır modelden seç veya kendi mobilyanı tasarla.</p>' +
+     '<div class="line" style="justify-content:space-between;align-items:center;margin-bottom:6px">' +
+      '<span class="d2-eyebrow" style="margin:0">' + expCopy.badge + '</span>' +
+      expSwitcherHtml +
+     '</div>' +
+     '<h1>' + expCopy.title + '</h1>' +
+     '<p class="d2-hero-lead">' + expCopy.lead + '</p>' +
      '<div class="d2-hero-cta-row">' +
       '<button type="button" class="d2-hero-cta" id="home-primary-cta" onclick="' + primaryAction + '">' + primaryLabel + '</button>' +
       '<button type="button" class="d2-hero-subbtn" id="home-go-project" onclick="TALAS.uygulama.openProjectStudio()">Kendi mobilyamı tasarla</button>' +
+      (activePreset === 'atolye' ? '<button type="button" class="d2-ghost-btn" onclick="TALAS.uygulama.openHub(\'oda\')">🏭 Oda Planı →</button>' : '') +
      '</div>' +
     '</div>' +
     '<div class="d2-hero-meta">' +
@@ -313,6 +348,12 @@ window.TALAS.uygulama = (function(){
    '</div>',
    false
   );
+  appEl.querySelectorAll('[data-home-preset]').forEach(btn => {
+   btn.addEventListener('click', () => {
+    if(window.TALAS.ekipman) window.TALAS.ekipman.setPreset(btn.dataset.homePreset);
+    home();
+   });
+  });
  }
 
  function series(i){

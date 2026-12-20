@@ -42,33 +42,53 @@ window.TALAS.intro = (function(){
  }
 
  function renderJointSvg(pct){
-  const gap = Math.round((100 - pct) * 0.42);
+  const gap = Math.round((100 - pct) * 0.44);
   const locked = pct >= 95;
-  return '<svg viewBox="0 0 340 130" style="width:100%;height:auto;display:block;border-radius:8px;background:#1A2E26" role="img" aria-label="Kavela birleşim örneği">' +
+  const rightX = 136 + gap;
+  // Kavela önce (arkada) çizilir; iki ahşap panel üzerine kapanarak kavelayı içine alır!
+  return '<svg viewBox="0 0 340 132" style="width:100%;height:auto;display:block;border-radius:10px;background:#1A2E26" role="img" aria-label="Kavela birleşim örneği">' +
+   // 1. Kavela pimi (ahşap panellerin ARKA katmanında — birleşince içeri gömülür)
+   '<rect x="' + (116 + Math.round(gap * 0.45)) + '" y="58" width="48" height="14" rx="5" fill="#8C623D" stroke="#593B20" stroke-width="1.2"/>' +
+   // 2. Sol Yan Panel (ön katman — kavelanın sol yarısını örter)
    '<rect x="26" y="42" width="110" height="46" rx="4" fill="#C99B62" stroke="#F5D48C" stroke-width="1.5"/>' +
-   '<text x="81" y="70" fill="#1C1914" font-size="12" font-family="monospace" font-weight="bold" text-anchor="middle">YAN PANEL</text>' +
-   // Kavela pimi
-   '<rect x="' + (126 + Math.round(gap * 0.4)) + '" y="58" width="44" height="14" rx="4" fill="#805B3D" stroke="#F5D48C" stroke-width="1.2"/>' +
-   // Sağ raf parçası
-   '<rect x="' + (136 + gap) + '" y="42" width="136" height="46" rx="4" fill="#DFBA86" stroke="' + (locked ? '#6BF0A8' : '#F5D48C') + '" stroke-width="2"/>' +
-   '<text x="' + (204 + gap) + '" y="70" fill="#1C1914" font-size="12" font-family="monospace" font-weight="bold" text-anchor="middle">RAF PARÇASI</text>' +
+   // Sol panel içi gizli delik yuvası (ince kesikli röntgen çizgisi)
+   '<rect x="114" y="57" width="22" height="16" rx="3" fill="rgba(26,46,38,0.18)" stroke="rgba(41,30,18,0.45)" stroke-width="1" stroke-dasharray="3 2"/>' +
+   '<text x="74" y="70" fill="#1C1914" font-size="11.5" font-family="monospace" font-weight="bold" text-anchor="middle">YAN PANEL</text>' +
+   // 3. Sağ Raf Parçası (ön katman — kaydıkça kavelanın sağ yarısını örter)
+   '<rect x="' + rightX + '" y="42" width="136" height="46" rx="4" fill="#DFBA86" stroke="' + (locked ? '#6BF0A8' : '#F5D48C') + '" stroke-width="2"/>' +
+   // Sağ panel içi gizli delik yuvası (2 mm dip boşluklu)
+   '<rect x="' + rightX + '" y="57" width="26" height="16" rx="3" fill="rgba(26,46,38,0.18)" stroke="rgba(41,30,18,0.45)" stroke-width="1" stroke-dasharray="3 2"/>' +
+   '<text x="' + (rightX + 74) + '" y="70" fill="#1C1914" font-size="11.5" font-family="monospace" font-weight="bold" text-anchor="middle">RAF PARÇASI</text>' +
    '<text x="170" y="116" fill="' + (locked ? '#6BF0A8' : '#FFE099') + '" font-size="12" font-family="monospace" font-weight="bold" text-anchor="middle">' +
-    (locked ? '✓ Birleşim oturdu — 2 mm tutkal boşluğu korundu' : ('Kalan boşluk: ' + Math.round((100 - pct) * 0.4) + ' mm · Birleştirmek için kaydır')) +
+    (locked ? '✓ Kavela yuvasına oturdu — 2 mm tutkal boşluğu korundu' : ('Kalan boşluk: ' + Math.round((100 - pct) * 0.4) + ' mm · Birleştirmek için kaydır')) +
    '</text>' +
   '</svg>';
  }
 
  const STEPS = [
   {
-   kicker: 'ADIM 1 / 5 · HOŞ GELDİN',
-   title: 'Her ürün bir fikirle başlar.',
-   body: 'TALAŞ, kendi hızında ahşap işçiliğini öğrenmen, ölçüleri güvenle denemen ve ilk kesimden önce kendi mobilyanı planlaman için tasarlandı.',
-   renderStage: () =>
-    '<div class="d2-intro-stage">' +
-     '<strong>30 saniyede keşfet:</strong>' +
-     '<p style="margin:0;font-size:14px">Bu kısa tur gerçek kayıtlarını değiştirmez. İstediğin zaman <strong>Atla</strong> diyebilir veya üstteki <strong>?</strong> menüsünden tekrar açabilirsin.</p>' +
-    '</div>',
-   nextLabel: 'Başla →'
+   kicker: 'ADIM 1 / 5 · EKİPMANINI SEÇ',
+   title: 'Atölye ekipmanını seç — deneyim sana göre şekillensin.',
+   body: 'Elindeki aletlere göre kesim önerileri, kütüphane rotası ve çalışma adımları otomatik uyarlanır. İstediğin zaman değiştirebilirsin.',
+   renderStage: () => {
+    const rawP = (window.TALAS && window.TALAS.ekipman && window.TALAS.ekipman.getPreset) ? window.TALAS.ekipman.getPreset() : 'hobi';
+    const cur = typeof rawP === 'string' ? rawP : ((rawP && rawP.id) || 'hobi');
+    const opts = [
+     ['ev', '🪚', 'Evde Temel Aletler', 'El testeresi, metre, gönye, matkap · Yapı market kestirmeli kolay başlangıç'],
+     ['hobi', '⚡', 'Hobi Tezgâhı', 'Daire/gönye testere, işkence, kavela kılavuzu · Verev açılı kendin yap deneyimi'],
+     ['atolye', '🏭', 'Tam Marangozhane', 'Tezgâh testere, planya, freze · 3 mm kerf paftası ve 6000×4000 mm atölye planı']
+    ];
+    return '<div class="d2-exp-grid" role="group" aria-label="Ekipman deneyimi seçimi">' +
+     opts.map(([id, ico, nm, ds]) =>
+      '<button type="button" class="d2-exp-btn' + (cur === id ? ' is-selected' : '') + '" data-intro-preset="' + id + '">' +
+       '<span class="d2-exp-ico">' + ico + '</span>' +
+       '<strong>' + nm + '</strong>' +
+       '<small>' + ds + '</small>' +
+      '</button>'
+     ).join('') +
+    '</div>';
+   },
+   nextLabel: 'Seçimle Devam Et →'
   },
   {
    kicker: 'ADIM 2 / 5 · ÖLÇÜ VE ARAÇLAR',
@@ -160,6 +180,18 @@ window.TALAS.intro = (function(){
     }
    }
   };
+
+  d.querySelectorAll('[data-intro-preset]').forEach(btn => {
+   btn.onclick = () => {
+    const id = btn.dataset.introPreset;
+    if(window.TALAS && window.TALAS.ekipman) window.TALAS.ekipman.setPreset(id);
+    try{ localStorage.setItem('talas.exp_chosen.1', id); }catch(_){}
+    d.querySelectorAll('[data-intro-preset]').forEach(b => b.classList.toggle('is-selected', b === btn));
+    if(window.TALAS && window.TALAS.uygulama && window.TALAS.uygulama.getScreen && window.TALAS.uygulama.getScreen() === 'home'){
+     window.TALAS.uygulama.home();
+    }
+   };
+  });
 
   const rng = d.querySelector('#d2-intro-joint');
   const snap = d.querySelector('#d2-intro-snap');
