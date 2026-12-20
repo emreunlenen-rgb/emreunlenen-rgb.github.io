@@ -87,15 +87,23 @@ window.TALAS.final.entegrasyon = (function(){
  function openProjemiYap(container, opts){
   unmountProjemiYap();
   const F = window.TALAS.final || {};
+  const cfg = opts || {};
+
+  // Varsayılan kullanıcı akışı: 5 adımlı, ilk açılışta boş "Ustanın Defteri · Kendi mobilyamı tasarla" asistanı
+  if(!cfg.initialExample && !cfg.exampleKey && F.defterAsistan && typeof F.defterAsistan.mount === 'function'){
+   container.innerHTML = '<div id="final-studio-host"></div>';
+   const studioHost = container.querySelector('#final-studio-host');
+   activeStudioHandle = F.defterAsistan.mount(studioHost, cfg);
+   return activeStudioHandle;
+  }
+
   if(!container || !F.arayuz || typeof F.arayuz.mount !== 'function'){
    if(container) container.innerHTML = '<div class="paper"><h1>Ustanın Defteri</h1><p>Stüdyo modülü yüklenemedi.</p></div>';
    return null;
   }
 
-  const cfg = opts || {};
-  container.innerHTML = '<div id="final-studio-host"></div><div id="final-exp-host" style="max-width:1280px;margin:14px auto 0"></div>';
+  container.innerHTML = '<div id="final-studio-host"></div>';
   const studioHost = container.querySelector('#final-studio-host');
-  const expHost = container.querySelector('#final-exp-host');
 
   activeStudioHandle = F.arayuz.mount(studioHost, {
    exampleKey: cfg.initialExample || cfg.exampleKey || 'atolyemi_kuruyorum',
@@ -107,23 +115,6 @@ window.TALAS.final.entegrasyon = (function(){
     if(window.TALAS.uygulama) window.TALAS.uygulama.openLibrary();
    }
   });
-
-  // Paket 12: Varsayilan KAPALI ileri urun deneyleri (ana akistan tamamen ayri acilir kutu)
-  if(F.deneyler && expHost){
-   const renderExp = () => {
-    const curProj = activeStudioHandle && activeStudioHandle.getState ? activeStudioHandle.getState().project : null;
-    expHost.innerHTML =
-     '<details class="paper" style="margin:0;padding:12px 16px;border:1px dashed #93a69c">' +
-      '<summary style="cursor:pointer;font-weight:700;color:#193830">🧪 İleri Ürün Deneyleri (Paket 12 · Varsayılan Kapalı Prototipler)</summary>' +
-      '<div id="final-exp-inner" style="margin-top:12px">' +
-       F.deneyler.renderExperimentsPanel(curProj) +
-      '</div>' +
-     '</details>';
-    const inner = expHost.querySelector('#final-exp-inner');
-    if(inner) F.deneyler.bindExperimentsPanel(inner, curProj, () => renderExp());
-   };
-   renderExp();
-  }
 
   return activeStudioHandle;
  }

@@ -6,9 +6,9 @@
 <title>Talaş • 3D Masa Atölyesi</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;color:#f5eedc;background:#191e1b;font:15px/1.45 system-ui,-apple-system,sans-serif}
+body{margin:0;color:#f5eedc;background:#191e1b;font:15px/1.45 system-ui,-apple-system,sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-header{padding:10px 2.5%;border-bottom:1px solid #3c473e;background:#1d2520}
+header{flex:0 0 auto;padding:8px 2.5%;border-bottom:1px solid #3c473e;background:#1d2520}
 .brand-row{display:flex;align-items:center;gap:12px}
 strong.brand{font:bold 22px Georgia,serif;letter-spacing:3px;color:#fff}
 .back-link{color:#f5d48c;text-decoration:none;font:bold 13px system-ui;padding:6px 10px;border:1px solid #4d5c52;border-radius:6px;background:#26302a}
@@ -16,8 +16,8 @@ strong.brand{font:bold 22px Georgia,serif;letter-spacing:3px;color:#fff}
 small,b{color:#ecb872;font:bold 12.5px monospace}
 button{cursor:pointer;background:#2e3831;color:#f5eedc;border:1px solid #556358;padding:7px 11px;border-radius:6px;font-weight:700;font-size:13px}
 button:hover,.active{border-color:#ffc16d;color:#ffc16d;background:#222c25}
-main{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:calc(100dvh - 58px)}
-#view{position:relative;min-width:0;overflow:hidden;background:#212a2f}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,390px);flex:1 1 0;min-height:0;overflow:hidden}
+#view{position:relative;min-width:0;min-height:0;overflow:hidden;background:#212a2f}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #hud-phys{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;pointer-events:none;z-index:5}
 .hud-pill{background:#141b17e6;border:1px solid #48584d;color:#f5eedc;padding:7px 12px;border-radius:7px;font:600 12.5px/1.35 system-ui;pointer-events:auto;max-width:100%}
@@ -65,16 +65,16 @@ a{color:inherit}
 table{border-collapse:collapse;width:100%}
 td,th{padding:5px;border-bottom:1px solid #999;text-align:left}
 @media(max-width:860px){
- main{display:block;height:auto}
- #view{height:50dvh;min-height:280px}
- aside{padding:14px;border-left:none;border-top:1px solid #3c473e}
- header{padding:9px 3%}
+ main{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden}
+ #view{flex:0 0 44%;min-height:180px}
+ aside{flex:1 1 0;min-height:0;padding:12px;border-left:none;border-top:1px solid #3c473e;overflow-y:auto}
+ header{padding:7px 3%}
  nav{order:3;width:100%}
- h2{font-size:21px}
+ h2{font-size:20px}
 }
 @media print{
- body,main,#sheet{display:block;height:auto;background:white;color:#111}
- header,#view,aside{display:none}
+ body,main,#sheet{display:block!important;height:auto!important;overflow:visible!important;background:white;color:#111}
+ header,#view,aside{display:none!important}
  #sheet p,#sheet b{color:#222}
  #sheet{font-size:11pt}
  a{color:#111}
@@ -140,9 +140,9 @@ td,th{padding:5px;border-bottom:1px solid #999;text-align:left}
  </aside>
  <article id="sheet"></article>
 </main>
-<script src="three.min.js?v=9d5de0c"></script>
-<script src="../cekirdek/ses.js?v=9d5de0c"></script>
-<script src="../cekirdek/maliyet.js?v=9d5de0c"></script>
+<script src="three.min.js?v=86f55e9"></script>
+<script src="../cekirdek/ses.js?v=86f55e9"></script>
+<script src="../cekirdek/maliyet.js?v=86f55e9"></script>
 <script>
 const $ = id => document.getElementById(id);
 const T = THREE;
@@ -1053,7 +1053,7 @@ const jobs = [
  ['Ceviz sehpa', 95, 55, 45, 'dark']
 ];
 </script>
-<script src="../ogren/cizim.js?v=9d5de0c"></script>
-<script src="atolye.js?v=9d5de0c"></script>
+<script src="../ogren/cizim.js?v=86f55e9"></script>
+<script src="atolye.js?v=86f55e9"></script>
 </body>
 </html>

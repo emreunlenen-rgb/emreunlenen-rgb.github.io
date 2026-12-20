@@ -7,7 +7,10 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f0e6;color:#193830;font:16px/1.5 system-ui,-apple-system,sans-serif}
-body.is-workshop{background:#181e1a;color:#f5eedc}
+body.is-workshop{background:#181e1a;color:#f5eedc;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+body.is-workshop header{flex:0 0 auto;padding:8px 3%}
+body.is-workshop main{width:100%;max-width:none;margin:0;flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+body.is-workshop footer{display:none}
 header{background:#193830;color:#fff;padding:14px 4%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 header button{font-weight:900;letter-spacing:4px;border:none;color:#fff;background:transparent;padding:6px 4px;font-size:18px}
 header nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:14px}
@@ -19,8 +22,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 button:hover:enabled{background:#f5bc55;color:#172a21;border-color:#d89c30}
 button:disabled{opacity:.48;cursor:not-allowed}
 main,footer{width:min(1160px,92%);margin:28px auto}
-body.is-workshop main{width:100%;max-width:none;margin:0}
-body.is-workshop footer{display:none}
 h1{font:bold clamp(28px,4.5vw,48px)/1.12 Georgia,serif;margin:10px 0}
 h2{line-height:1.2;font-family:Georgia,serif;margin:10px 0 6px}
 h3{font-family:Georgia,serif;margin:0 0 10px;font-size:17px}
@@ -62,9 +63,12 @@ output.is-ok{color:#1f6f4f}
 #warning{color:#a32c19;font-weight:700;display:block;margin-bottom:6px}
 #sheet{display:none}
 
-/* 3D Atolye Gorunumu */
-.workshop-shell{display:flex;flex-direction:column;height:calc(100dvh - 58px)}
-.ws-topbar{background:#212924;border-bottom:1px solid #3b463d;padding:10px 3%;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+/* 3D Atolye Gorunumu — dinamik 100dvh yerlesim (zoom/scale hilesi yok) */
+.workshop-shell{display:flex;flex-direction:column;flex:1 1 0;min-height:0;height:100%;overflow:hidden}
+.ws-topbar{flex:0 0 auto;background:#212924;border-bottom:1px solid #3b463d;padding:7px 2.5%;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ws-mobile-toggle{display:none;flex:0 0 auto;background:#19211c;border-bottom:1px solid #354238;padding:6px 10px;gap:6px}
+.ws-mobile-toggle button{flex:1;padding:6px 10px;font-size:12.5px;font-weight:700;background:#28332c;color:#dce6df;border:1px solid #49594e;border-radius:6px}
+.ws-mobile-toggle button.active{background:#f5bc55;color:#16241d;border-color:#f5bc55}
 .ws-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .ws-cams{display:flex;gap:6px;flex-wrap:wrap}
 .btn-dark,.cam-btn{background:#2e3831;color:#f5eedc;border:1px solid #4e5b51;padding:7px 10px;font-size:12.5px;font-weight:700}
@@ -184,19 +188,19 @@ dialog#help-dialog kbd{background:#2f3a34;border:1px solid #59695e;border-radius
 dialog#equip-dialog{border:1px solid #4e5b51;border-radius:10px;background:#1c2420;color:#f5eedc;padding:20px;max-width:540px;width:94%}
 dialog#equip-dialog::backdrop{background:rgba(10,16,14,.68)}
 
-/* Ustalik Defteri Canli "Simdi Bunu Yap" Adim Kocu Pop-Up'i */
-.ws-coach{position:absolute;left:12px;right:12px;bottom:38px;z-index:24;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 14px;border-radius:11px;background:rgba(18,31,26,.94);border:2px solid #f0b846;box-shadow:0 10px 28px rgba(0,0,0,.48);color:#f5f0e2;backdrop-filter:blur(6px)}
-.ws-coach.is-done{border-color:#45d48a;background:rgba(17,36,28,.95)}
-.ws-coach-body{display:flex;flex-direction:column;gap:2px;flex:1;min-width:220px}
-.ws-coach-top{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#ffd27d;text-transform:uppercase;letter-spacing:.4px;font-weight:700}
+/* Ustalik Defteri Kompakt Canli Adim Kocu */
+.ws-coach{position:absolute;left:10px;right:10px;bottom:34px;z-index:24;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:7px 11px;border-radius:9px;background:rgba(18,31,26,.92);border:1.5px solid #f0b846;box-shadow:0 6px 18px rgba(0,0,0,.42);color:#f5f0e2;backdrop-filter:blur(5px)}
+.ws-coach.is-done{border-color:#45d48a;background:rgba(17,36,28,.94)}
+.ws-coach-body{display:flex;flex-direction:column;gap:1px;flex:1;min-width:190px}
+.ws-coach-top{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#ffd27d;text-transform:uppercase;letter-spacing:.4px;font-weight:700}
 .ws-coach.is-done .ws-coach-top{color:#6bf0a8}
-.ws-coach-title{font-size:14px;font-weight:700;color:#fff;line-height:1.3}
-.ws-coach-hint{font-size:12px;color:#c2d4ca;line-height:1.3}
-.ws-coach-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.ws-coach-btn{padding:9px 14px;border:none;border-radius:8px;background:#f0b846;color:#14241e;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 3px 10px rgba(240,184,70,.3)}
+.ws-coach-title{font-size:13px;font-weight:700;color:#fff;line-height:1.25}
+.ws-coach-hint{font-size:11.5px;color:#c2d4ca;line-height:1.25}
+.ws-coach-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ws-coach-btn{padding:7px 11px;border:none;border-radius:7px;background:#f0b846;color:#14241e;font-weight:800;font-size:12.5px;cursor:pointer}
 .ws-coach-btn:hover{background:#ffd27d}
 .ws-coach.is-done .ws-coach-btn{background:#3bb575;color:#fff}
-.ws-coach-min{padding:6px 10px;border:1px solid #4d675c;border-radius:7px;background:transparent;color:#c8d8ce;font-size:12px;cursor:pointer}
+.ws-coach-min{padding:5px 8px;border:1px solid #4d675c;border-radius:6px;background:transparent;color:#c8d8ce;font-size:11.5px;cursor:pointer}
 .coach-pulse{outline:2px solid #f0b846!important;outline-offset:2px;box-shadow:0 0 0 4px rgba(240,184,70,.28)!important}
 .quick-preset-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
 .quick-preset-btn{padding:6px 10px;border:1px solid #4b6e60;border-radius:6px;background:#1d342b;color:#dff0e6;font-size:12px;font-weight:600;cursor:pointer}
@@ -243,8 +247,8 @@ dialog#equip-dialog::backdrop{background:rgba(10,16,14,.68)}
 .q-opt:hover{border-color:#32735e;background:#eef5f0}
 .q-fb{margin:4px 0 0;font-size:12.5px}
 @media(max-width:860px){.bom-cols,.eq-check-grid,.train-grid{grid-template-columns:1fr}}
-.ws-main{display:grid;grid-template-columns:minmax(0,1fr) 410px;flex:1;min-height:0}
-.ws-view{position:relative;min-width:0;min-height:460px;background:#26332c;overflow:hidden}
+.ws-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);flex:1 1 0;min-height:0;overflow:hidden}
+.ws-view{position:relative;min-width:0;min-height:0;height:100%;background:#26332c;overflow:hidden}
 .stage-canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 .ws-hud{position:absolute;top:10px;left:12px;right:12px;background:#151c18de;color:#f5eedc;padding:8px 12px;border-radius:6px;font:bold 12.5px monospace;pointer-events:none;border:1px solid #445347}
 .ws-walk{position:absolute;top:52px;left:12px;display:flex;gap:6px}
@@ -259,7 +263,10 @@ dialog#equip-dialog::backdrop{background:rgba(10,16,14,.68)}
 .ws-callout.tone-warn{border-color:#f5bc55;background:#2a2210f0;color:#ffebc2}
 .ws-callout.tone-ref{border-color:#3ea87b;background:#13261eee;color:#bff2d9}
 .ws-callout.tone-info{border-color:#7aa6b8;background:#142128ee;color:#dceff7}
-.ws-aside{background:#222924;color:#f5eedc;padding:14px 16px;overflow-y:auto;border-left:1px solid #3c473e;display:flex;flex-direction:column;gap:12px}
+.ws-aside{background:#222924;color:#f5eedc;border-left:1px solid #3c473e;display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0}
+.ws-aside-top{flex:0 0 auto;padding:10px 14px 8px;border-bottom:1px solid #354038;display:flex;flex-direction:column;gap:6px;background:#1e2621}
+.ws-aside-scroll{flex:1 1 0;min-height:0;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.ws-aside-actions{flex:0 0 auto;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid #3c4a40;background:#1a221d;display:flex;flex-direction:column;gap:7px}
 .ws-aside input:not([type=checkbox]):not([type=range]),.ws-aside select{background:#141a17;color:#f5eedc;border-color:#58685c}
 .ws-aside button{color:#f5eedc;border-color:#59685c;background:#2f3932}
 .ws-aside button.btn-primary{background:#f5b454;color:#1e160d;border-color:#f5b454}
@@ -294,8 +301,8 @@ dialog#equip-dialog::backdrop{background:rgba(10,16,14,.68)}
 .measure-box p{margin:6px 0 10px}
 .panel-finish{margin-top:4px}
 .btn-full{width:100%;padding:13px;font-size:15px}
-.ws-footer-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px;border-top:1px solid #354038}
-.ws-footer-actions button{flex:1;font-size:13px;padding:8px 10px}
+.ws-footer-actions{display:flex;gap:6px;flex-wrap:wrap;padding-top:4px;border-top:1px solid #303b34}
+.ws-footer-actions button{flex:1;font-size:12px;padding:6px 8px}
 .diagram-box svg{width:100%;background:#132120;border-radius:6px;display:block;margin:8px 0}
 
 /* PDF Atolye Studyosu */
@@ -367,33 +374,60 @@ body.is-workshop .pdf-studio-head{background:#193830;padding:10px 3%}
 .pdf-ws{min-height:calc(100dvh - 116px)}
 
 @media(max-width:860px){
- .workshop-shell{height:auto;min-height:calc(100dvh - 58px)}
- .ws-main{display:flex;flex-direction:column}
- .ws-view{height:44dvh;min-height:240px}
- .ws-aside{border-left:none;border-top:1px solid #3c473e;overflow:visible}
+ body.is-workshop header{padding:6px 3%}
+ body.is-workshop header nav{gap:6px}
+ body.is-workshop header .btn-dark{padding:5px 8px;font-size:11.5px}
+ .ws-topbar{padding:6px 3%;gap:6px}
+ .ws-mobile-toggle{display:flex}
+ .ws-main{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden}
+ .ws-view{flex:0 0 42%;min-height:170px}
+ .ws-aside{flex:1 1 0;min-height:0;border-left:none;border-top:1px solid #3c473e;overflow:hidden}
+ .workshop-shell[data-mobile-view="scene"] .ws-view{flex:1 1 0;min-height:0}
+ .workshop-shell[data-mobile-view="scene"] .ws-aside{display:none}
+ .workshop-shell[data-mobile-view="steps"] .ws-view{display:none}
+ .workshop-shell[data-mobile-view="steps"] .ws-aside{flex:1 1 0}
+ .ws-coach-hint{display:none}
  .pair,.pdf-panel-grid,.evidence-layout,.missing-grid,.mode-compare{grid-template-columns:1fr}
  .g-row{grid-template-columns:1fr}
  .grid,.manual-grid{grid-template-columns:1fr}
  header{padding:12px 4%}
  main,footer{width:94%;margin:18px auto}
 }
+@media(max-height:540px){
+ body.is-workshop header{padding:4px 2.5%;flex-wrap:nowrap;overflow-x:auto}
+ body.is-workshop header nav{flex-wrap:nowrap;gap:5px}
+ body.is-workshop header .btn-dark{padding:4px 7px;font-size:11px;white-space:nowrap}
+ .ws-topbar{padding:4px 2.5%;flex-wrap:nowrap;overflow-x:auto}
+ .ws-title,.ws-cams{flex-wrap:nowrap;white-space:nowrap}
+ .ws-cams .cam-btn,.ws-cams .cam-select{padding:4px 7px!important;font-size:11px!important;white-space:nowrap}
+ .ws-mobile-toggle{display:none}
+ .ws-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,320px);flex:1 1 0;min-height:0;overflow:hidden}
+ .ws-view{min-height:0;height:100%}
+ .ws-aside{min-height:0;border-left:1px solid #3c473e;border-top:none;overflow:hidden}
+ .ws-aside-top{padding:5px 10px}
+ .ws-aside-scroll{padding:7px 10px;gap:6px}
+ .ws-aside-actions{padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));gap:4px}
+ .ws-aside-actions .lego-action{padding:7px 10px!important;font-size:12.5px!important}
+ .ws-coach{padding:5px 8px;bottom:8px}
+ .ws-coach-hint,.ws-tip{display:none}
+}
 @media print{
- body,body.is-workshop,main,#sheet{display:block!important;background:#fff!important;color:#111!important;margin:0;width:100%}
+ body,body.is-workshop,main,#sheet{display:block!important;height:auto!important;overflow:visible!important;background:#fff!important;color:#111!important;margin:0;width:100%}
  header,footer,#app{display:none!important}
  #sheet{padding:12mm;font-size:11pt}
  #sheet table{border-collapse:collapse;width:100%;margin:12px 0}
  #sheet th,#sheet td{border:1px solid #666;padding:6px 8px;text-align:left}
 }
 </style>
-<link rel="stylesheet" href="sosyal/pano.css?v=9d5de0c"></head>
+<link rel="stylesheet" href="sosyal/pano.css?v=86f55e9"></head>
 <body>
 <header>
  <button type="button" onclick="TALAS.uygulama.home()">TALAŞ</button>
  <nav aria-label="Ana bölümler">
-  <button type="button" class="btn-dark" id="nav-project" onclick="TALAS.uygulama.openProjectStudio()">🛠 Ustanın Defteri</button>
   <button type="button" class="btn-dark is-nav-active" id="nav-home" onclick="TALAS.uygulama.home()">Bana Öğret</button>
   <button type="button" class="btn-dark" id="nav-library" onclick="TALAS.uygulama.openLibrary()">Mobilya Kütüphanesi</button>
   <button type="button" class="btn-dark" id="nav-hub" onclick="TALAS.uygulama.openHub('maliyet')">Atölye Merkezi</button>
+  <button type="button" class="btn-dark" id="nav-project" onclick="TALAS.uygulama.openProjectStudio()">🛠 Ustanın Defteri</button>
   <button type="button" class="btn-dark" id="nav-profile" onclick="TALAS.uygulama.openProfile()">🪵 Çırak · 0 TP</button>
  </nav>
 </header>
@@ -417,61 +451,63 @@ body.is-workshop .pdf-studio-head{background:#193830;padding:10px 3%}
  <span id="warning"></span>
  Eğitim amaçlı ölçü ve 3D atölye alıştırmalarıdır. Gerçek imalat için malzeme, donanım ve güvenlik koşullarını uzmanla doğrula. İlerleme bu tarayıcıda tutulur.
 </footer>
-<script src="atolye/three.min.js?v=9d5de0c"></script>
-<script src="bolumler.js?v=9d5de0c"></script>
-<script src="cekirdek/kayit.js?v=9d5de0c"></script>
-<script src="cekirdek/profil.js?v=9d5de0c"></script>
-<script src="cekirdek/kodlama.js?v=9d5de0c"></script>
-<script src="cekirdek/ses.js?v=9d5de0c"></script>
-<script src="cekirdek/araclar.js?v=9d5de0c"></script>
-<link rel="stylesheet" href="ogren/rehber.css?v=9d5de0c">
-<script src="ogren/raf.js?v=9d5de0c"></script>
-<script src="ogren/dersler.js?v=9d5de0c"></script>
-<script src="ogren/kesit.js?v=9d5de0c"></script>
-<script src="ogren/rehber.js?v=9d5de0c"></script>
-<script src="ogren/cizim.js?v=9d5de0c"></script>
-<script src="ogren/yuz.js?v=9d5de0c"></script>
-<script src="cekirdek/egitim_seti.js?v=9d5de0c"></script>
-<script src="cekirdek/ekipman.js?v=9d5de0c"></script>
-<script src="cekirdek/maliyet.js?v=9d5de0c"></script>
-<script src="cekirdek/pafta.js?v=9d5de0c"></script>
-<script src="cekirdek/cizim.js?v=9d5de0c"></script>
-<script src="cekirdek/foy.js?v=9d5de0c"></script>
-<script src="cekirdek/sahne3d.js?v=9d5de0c"></script>
-<script src="atolyeler/raf.js?v=9d5de0c"></script>
-<script src="atolyeler/kutu.js?v=9d5de0c"></script>
-<script src="atolyeler/cerceve.js?v=9d5de0c"></script>
-<script src="atolyeler/cekmece.js?v=9d5de0c"></script>
-<script src="atolyeler/masa.js?v=9d5de0c"></script>
-<script src="pdf/ocr_adaptor.js?v=9d5de0c"></script>
-<script src="pdf/ayristirici.js?v=9d5de0c"></script>
-<script src="pdf/sentetik_belge.js?v=9d5de0c"></script>
-<script src="pdf/pdf_okuyucu.js?v=9d5de0c"></script>
-<script src="pdf/olcu_motoru.js?v=9d5de0c"></script>
-<script src="pdf/sure_motoru.js?v=9d5de0c"></script>
-<script src="pdf/proje_kayit.js?v=9d5de0c"></script>
-<script src="pdf/studyo.js?v=9d5de0c"></script>
-<script src="tezgahlar/atolye_motoru.js?v=9d5de0c"></script>
-<script src="tezgahlar/modeller.js?v=9d5de0c"></script>
-<script src="tezgahlar/oda_arayuz.js?v=9d5de0c"></script>
-<script src="kutuphane/katalog.js?v=9d5de0c"></script>
-<script src="kutuphane/arayuz.js?v=9d5de0c"></script>
-<script src="final/sozlesme.js?v=9d5de0c"></script>
-<script src="final/ornekler/ornekler.js?v=9d5de0c"></script>
-<script src="final/ai/analiz.js?v=9d5de0c"></script>
-<script src="final/belge/belge_motoru.js?v=9d5de0c"></script>
-<script src="final/inceleme/inceleme.js?v=9d5de0c"></script>
-<script src="final/geometri/geometri.js?v=9d5de0c"></script>
-<script src="final/ucboyut/ucboyut.js?v=9d5de0c"></script>
-<script src="final/atolye/atolye_rota.js?v=9d5de0c"></script>
-<script src="final/kesim/kesim_butce.js?v=9d5de0c"></script>
-<script src="final/zaman/zaman_motoru.js?v=9d5de0c"></script>
-<script src="final/ogren/usta_ogren.js?v=9d5de0c"></script>
-<script src="final/arsiv/arsiv.js?v=9d5de0c"></script>
-<script src="final/arayuz/studio_ui.js?v=9d5de0c"></script>
-<script src="final/deneyler/deneyler.js?v=9d5de0c"></script>
-<script src="final/entegrasyon.js?v=9d5de0c"></script>
-<script src="cekirdek/uygulama.js?v=9d5de0c"></script>
+<script src="atolye/three.min.js?v=86f55e9"></script>
+<script src="bolumler.js?v=86f55e9"></script>
+<script src="cekirdek/kayit.js?v=86f55e9"></script>
+<script src="cekirdek/profil.js?v=86f55e9"></script>
+<script src="cekirdek/kodlama.js?v=86f55e9"></script>
+<script src="cekirdek/ses.js?v=86f55e9"></script>
+<script src="cekirdek/sesli_usta.js?v=86f55e9"></script>
+<script src="cekirdek/araclar.js?v=86f55e9"></script>
+<link rel="stylesheet" href="ogren/rehber.css?v=86f55e9">
+<script src="ogren/raf.js?v=86f55e9"></script>
+<script src="ogren/dersler.js?v=86f55e9"></script>
+<script src="ogren/kesit.js?v=86f55e9"></script>
+<script src="ogren/rehber.js?v=86f55e9"></script>
+<script src="ogren/cizim.js?v=86f55e9"></script>
+<script src="ogren/yuz.js?v=86f55e9"></script>
+<script src="cekirdek/egitim_seti.js?v=86f55e9"></script>
+<script src="cekirdek/ekipman.js?v=86f55e9"></script>
+<script src="cekirdek/maliyet.js?v=86f55e9"></script>
+<script src="cekirdek/pafta.js?v=86f55e9"></script>
+<script src="cekirdek/cizim.js?v=86f55e9"></script>
+<script src="cekirdek/foy.js?v=86f55e9"></script>
+<script src="cekirdek/sahne3d.js?v=86f55e9"></script>
+<script src="atolyeler/raf.js?v=86f55e9"></script>
+<script src="atolyeler/kutu.js?v=86f55e9"></script>
+<script src="atolyeler/cerceve.js?v=86f55e9"></script>
+<script src="atolyeler/cekmece.js?v=86f55e9"></script>
+<script src="atolyeler/masa.js?v=86f55e9"></script>
+<script src="pdf/ocr_adaptor.js?v=86f55e9"></script>
+<script src="pdf/ayristirici.js?v=86f55e9"></script>
+<script src="pdf/sentetik_belge.js?v=86f55e9"></script>
+<script src="pdf/pdf_okuyucu.js?v=86f55e9"></script>
+<script src="pdf/olcu_motoru.js?v=86f55e9"></script>
+<script src="pdf/sure_motoru.js?v=86f55e9"></script>
+<script src="pdf/proje_kayit.js?v=86f55e9"></script>
+<script src="pdf/studyo.js?v=86f55e9"></script>
+<script src="tezgahlar/atolye_motoru.js?v=86f55e9"></script>
+<script src="tezgahlar/modeller.js?v=86f55e9"></script>
+<script src="tezgahlar/oda_arayuz.js?v=86f55e9"></script>
+<script src="kutuphane/katalog.js?v=86f55e9"></script>
+<script src="kutuphane/arayuz.js?v=86f55e9"></script>
+<script src="final/sozlesme.js?v=86f55e9"></script>
+<script src="final/ornekler/ornekler.js?v=86f55e9"></script>
+<script src="final/ai/analiz.js?v=86f55e9"></script>
+<script src="final/belge/belge_motoru.js?v=86f55e9"></script>
+<script src="final/inceleme/inceleme.js?v=86f55e9"></script>
+<script src="final/geometri/geometri.js?v=86f55e9"></script>
+<script src="final/ucboyut/ucboyut.js?v=86f55e9"></script>
+<script src="final/atolye/atolye_rota.js?v=86f55e9"></script>
+<script src="final/kesim/kesim_butce.js?v=86f55e9"></script>
+<script src="final/zaman/zaman_motoru.js?v=86f55e9"></script>
+<script src="final/ogren/usta_ogren.js?v=86f55e9"></script>
+<script src="final/arsiv/arsiv.js?v=86f55e9"></script>
+<script src="final/arayuz/studio_ui.js?v=86f55e9"></script>
+<script src="final/arayuz/defter_asistan.js?v=86f55e9"></script>
+<script src="final/deneyler/deneyler.js?v=86f55e9"></script>
+<script src="final/entegrasyon.js?v=86f55e9"></script>
+<script src="cekirdek/uygulama.js?v=86f55e9"></script>
 <script>TALAS.uygulama.init();</script>
-<script src="sosyal/pano.js?v=9d5de0c"></script><script src="sosyal/film.js?v=9d5de0c"></script></body>
+<script src="sosyal/pano.js?v=86f55e9"></script><script src="sosyal/film.js?v=86f55e9"></script></body>
 </html>

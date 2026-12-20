@@ -1295,6 +1295,7 @@ window.TALAS.kutuphaneUI = (function(){
   if(hud) hud.textContent = item.code + ' · ' + (activeStep === 0 ? 'Tam Gösterim' : 'Adım ' + activeStep + '/8 · ' + cur.title);
 
   const cardHost = document.getElementById('lego-card-host');
+  const actionHost = document.getElementById('lego-action-bar');
   if(cardHost){
    const isRulerStep = activeStep === 2;
    const curP = isRulerStep ? item.parts[Math.max(0, Math.min(item.parts.length - 1, measuredPartIdx))] : null;
@@ -1322,21 +1323,24 @@ window.TALAS.kutuphaneUI = (function(){
         cur.chips.map(c => '<span class="lego-chip"><b>' + esc(c.qty) + '</b> ' + esc(c.name) + ' <small style="color:#9fc4b2">(' + esc(c.size) + ')</small></span>').join('') +
        '</div>') +
 
-    '<button type="button" class="lego-action' + (isDone ? ' is-done' : '') + '" id="lego-do-btn">' + esc(isDone ? cur.doneLabel : cur.actionLabel) + '</button>' +
-
     ((activeStep === 8 && isDone)
-     ? '<div class="live-readout" style="margin:2px 0;border-color:#45d48a;background:rgba(45,111,90,.28)">🎉 <strong>' + esc(item.code + ' · ' + item.name) + '</strong> tamamlandı! Bitmiş ürünü 360° döndürüp inceleyebilir, hazır olduğunda Ana Sayfaya dönebilirsin.</div>' +
-       '<button type="button" class="lego-action" id="lego-go-home" style="background:#f0b846;color:#14241e">🏠 Ana Sayfaya Dön →</button>'
-     : '') +
+     ? '<div class="live-readout" style="margin:2px 0;border-color:#45d48a;background:rgba(45,111,90,.28)">🎉 <strong>' + esc(item.code + ' · ' + item.name) + '</strong> tamamlandı! Bitmiş ürünü 360° döndürüp inceleyebilir, hazır olduğunda Ana Sayfaya dönebilirsin.</div>'
+     : '');
 
-    ((activeStep === 0 || activeStep === 1)
-     ? '<button type="button" class="btn-sm" id="skip-to-ruler" style="width:100%">⏭ Plaka Kesimini Geç · Kesik Parçaları Cetvele Yatır →</button>'
-     : '') +
-
-    '<div class="line" style="justify-content:space-between">' +
-     '<button type="button" class="btn-sm" id="stp-prev"' + (activeStep <= 0 ? ' disabled' : '') + '>◀ Önceki</button>' +
-     '<button type="button" class="btn-sm" id="stp-next">' + (activeStep < 8 ? 'İleri ▶' : '🏠 Ana Sayfa') + '</button>' +
-    '</div>';
+   if(actionHost){
+    actionHost.innerHTML =
+     '<button type="button" class="lego-action' + (isDone ? ' is-done' : '') + '" id="lego-do-btn">' + esc(isDone ? cur.doneLabel : cur.actionLabel) + '</button>' +
+     ((activeStep === 8 && isDone)
+      ? '<button type="button" class="lego-action" id="lego-go-home" style="background:#f0b846;color:#14241e">🏠 Ana Sayfaya Dön →</button>'
+      : '') +
+     ((activeStep === 0 || activeStep === 1)
+      ? '<button type="button" class="btn-sm" id="skip-to-ruler" style="width:100%">⏭ Plaka Kesimini Geç · Cetvele Yatır →</button>'
+      : '') +
+     '<div class="line" style="justify-content:space-between">' +
+      '<button type="button" class="btn-sm" id="stp-prev" style="flex:1"' + (activeStep <= 0 ? ' disabled' : '') + '>◀ Önceki</button>' +
+      '<button type="button" class="btn-sm" id="stp-next" style="flex:1">' + (activeStep < 8 ? 'İleri ▶' : '🏠 Ana Sayfa') + '</button>' +
+     '</div>';
+   }
 
    const finishToHome = () => {
     selectedId = null;
@@ -1428,6 +1432,8 @@ window.TALAS.kutuphaneUI = (function(){
   }
   updateLegoCardDom(item);
   renderFurniture3D(item);
+  const scrollBox = document.getElementById('lib-aside-scroll');
+  if(scrollBox) scrollBox.scrollTop = 0;
  }
 
  function renderDetail(item){
@@ -1435,7 +1441,7 @@ window.TALAS.kutuphaneUI = (function(){
   const cost = window.TALAS.maliyet ? window.TALAS.maliyet.calculate(item.parts, { woodMat: item.woodMat, hardware: item.hardware }) : null;
 
   hostEl.innerHTML =
-   '<div class="workshop-shell">' +
+   '<div class="workshop-shell" id="lib-ws-shell">' +
     '<div class="ws-topbar">' +
      '<div class="ws-title">' +
       '<button type="button" class="btn-dark" id="lib-back">← Kütüphane</button>' +
@@ -1445,10 +1451,17 @@ window.TALAS.kutuphaneUI = (function(){
       '<button type="button" class="cam-btn active" id="lib-labels">Etiketler</button>' +
       '<button type="button" class="cam-btn" id="lib-measure">📏 Metre</button>' +
       '<button type="button" class="cam-btn" id="lib-xray">🔍 Röntgen</button><button type="button" class="cam-btn" id="lib-face">Yüzey incele</button><button type="button" class="cam-btn" id="lib-solo" hidden>Parça / Tümü</button><small id="lib-normal"></small>' +
+      '<button type="button" class="cam-btn" id="lib-voice-mic" data-vu-mic="1" aria-pressed="false" title="Sesli komut: Sıradaki parça, önceki, tekrarla, uygula">🎤 Sesli Usta</button>' +
+      '<button type="button" class="cam-btn" id="lib-voice-read" title="Aktif parçayı sesli oku">🔊 Oku</button>' +
       '<button type="button" class="cam-btn" id="lib-reset" title="Sıfırla (R)">↺</button>' +
       '<button type="button" class="cam-btn" id="lib-zin">+</button>' +
       '<button type="button" class="cam-btn" id="lib-zout">−</button>' +
      '</div>' +
+    '</div>' +
+    '<div class="ws-mobile-toggle" role="group" aria-label="Görünüm seçimi">' +
+     '<button type="button" class="active" data-lib-mview="split">Bölünmüş</button>' +
+     '<button type="button" data-lib-mview="scene">3B Sahne</button>' +
+     '<button type="button" data-lib-mview="steps">Adımlar</button>' +
     '</div>' +
     '<div class="ws-main">' +
      '<div class="ws-view" id="lib-3d-view">' +
@@ -1456,65 +1469,81 @@ window.TALAS.kutuphaneUI = (function(){
       '<div class="ws-tip">3D modeli 360° döndür · Adım 2’de herhangi bir parçaya tıklayıp iki düzlemli cm/mm cetvelinde ölç</div>' +
      '</div>' +
      '<aside class="ws-aside">' +
-      '<div class="step-pills" aria-label="Yapım adımları">' +
-       pSteps.map(s => '<button type="button" class="step-pill-btn' + (s.id === activeStep ? ' active' : '') + '" data-step-idx="' + s.id + '">' + esc(s.short) + '</button>').join('') +
+      '<div class="ws-aside-top">' +
+       '<div class="step-pills" aria-label="Yapım adımları">' +
+        pSteps.map(s => '<button type="button" class="step-pill-btn' + (s.id === activeStep ? ' active' : '') + '" data-step-idx="' + s.id + '">' + esc(s.short) + '</button>').join('') +
+       '</div>' +
       '</div>' +
+      '<div class="ws-aside-scroll" id="lib-aside-scroll">' +
+       '<div class="lego-card" id="lego-card-host"></div>' +
 
-      '<div class="lego-card" id="lego-card-host"></div>' +
+       (item.category === 'tezgah' && window.TALAS.tezgahlar && window.TALAS.tezgahlar.motor ? (function(){
+        const M = window.TALAS.tezgahlar.motor;
+        const st = M.loadState();
+        const rec = st && st.stations && st.stations[item.code];
+        const curStat = rec ? rec.status : 'taslak';
+        return '<div class="lego-details" style="padding:10px;border:1px solid #3c544a;border-radius:8px;background:rgba(255,255,255,.04)">' +
+         '<div style="font-size:12px;color:#ffd27d;font-weight:700;margin-bottom:6px">🏭 Atölye Durumu: ' + esc(curStat) + '</div>' +
+         '<div class="line" style="gap:6px">' +
+          '<button type="button" class="btn-sm" id="lib-tz-confirm" style="flex:1;background:#2d6f5a;color:#fff">' + (curStat === 'atolyemde_hazir' ? '✓ Atölyemde Hazır' : '✓ Gerçekte Kurdum') + '</button>' +
+          '<button type="button" class="btn-sm" id="lib-tz-room">Oda Planı →</button>' +
+         '</div>' +
+        '</div>';
+       })() : '') +
 
-      '<div class="line">' +
-       '<button type="button" class="btn-sm" id="lib-send-pafta" style="flex:1">📐 2D Levha Paftası (3 mm İz) →</button>' +
-       '<button type="button" class="btn-sm" id="lib-print">🖨 Yazdır</button>' +
-      '</div>' +
+       (item.id === 'ucgen_tabure' && window.TALAS.tezgahlar && window.TALAS.tezgahlar.motor ? (function(){
+        const M = window.TALAS.tezgahlar.motor;
+        const st = M.loadState();
+        const readyTz08 = (st && st.stations && st.stations['TZ-08'] && st.stations['TZ-08'].status === 'atolyemde_hazir') ? st.stations['TZ-08'] : null;
+        if(!readyTz08) return '<div class="lego-details" style="padding:9px;font-size:12.5px;color:#c9d6cf">ℹ TZ-08 Merkez Montaj Adası henüz fiziksel olarak kurulmadığı için hazır kaynaklar arasında gösterilmiyor.</div>';
+        const fit = M.evaluateAssemblyFit({ code: 'TT-02', name: item.name, dims: item.dims }, readyTz08);
+        return '<div class="live-readout" style="margin:0;border-color:#45d48a;background:rgba(45,111,90,.25)"><strong>✓ Önerilen İstasyon: TZ-08 Merkez Montaj Adası</strong><br>' + esc(fit.reason || 'Tabure ve işkence alanı bu yüzeye sığıyor') + '</div>';
+       })() : '') +
 
-      (item.category === 'tezgah' && window.TALAS.tezgahlar && window.TALAS.tezgahlar.motor ? (function(){
-       const M = window.TALAS.tezgahlar.motor;
-       const st = M.loadState();
-       const rec = st && st.stations && st.stations[item.code];
-       const curStat = rec ? rec.status : 'taslak';
-       return '<div class="lego-details" style="padding:10px;border:1px solid #3c544a;border-radius:8px;background:rgba(255,255,255,.04)">' +
-        '<div style="font-size:12px;color:#ffd27d;font-weight:700;margin-bottom:6px">🏭 Atölye Durumu: ' + esc(curStat) + '</div>' +
-        '<div class="line" style="gap:6px">' +
-         '<button type="button" class="btn-sm" id="lib-tz-confirm" style="flex:1;background:#2d6f5a;color:#fff">' + (curStat === 'atolyemde_hazir' ? '✓ Atölyemde Hazır' : '✓ Gerçekte Kurdum') + '</button>' +
-         '<button type="button" class="btn-sm" id="lib-tz-room">Oda Planı →</button>' +
+       '<details class="lego-details">' +
+        '<summary>💰 Ahşap Türü &amp; m³ Maliyet Hesabı' + (cost ? ' (' + window.TALAS.maliyet.fmtTL(cost.totalCost) + ')' : '') + '</summary>' +
+        '<div style="margin-top:10px">' +
+         (window.TALAS.maliyet ? window.TALAS.maliyet.renderCostCard(item.parts, { woodMat: item.woodMat, hardware: item.hardware, dark: true, uid: 'lib-cost' }) : '') +
         '</div>' +
-       '</div>';
-      })() : '') +
+       '</details>' +
 
-      (item.id === 'ucgen_tabure' && window.TALAS.tezgahlar && window.TALAS.tezgahlar.motor ? (function(){
-       const M = window.TALAS.tezgahlar.motor;
-       const st = M.loadState();
-       const readyTz08 = (st && st.stations && st.stations['TZ-08'] && st.stations['TZ-08'].status === 'atolyemde_hazir') ? st.stations['TZ-08'] : null;
-       if(!readyTz08) return '<div class="lego-details" style="padding:9px;font-size:12.5px;color:#c9d6cf">ℹ TZ-08 Merkez Montaj Adası henüz fiziksel olarak kurulmadığı için hazır kaynaklar arasında gösterilmiyor.</div>';
-       const fit = M.evaluateAssemblyFit({ code: 'TT-02', name: item.name, dims: item.dims }, readyTz08);
-       return '<div class="live-readout" style="margin:0;border-color:#45d48a;background:rgba(45,111,90,.25)"><strong>✓ Önerilen İstasyon: TZ-08 Merkez Montaj Adası</strong><br>' + esc(fit.reason || 'Tabure ve işkence alanı bu yüzeye sığıyor') + '</div>';
-      })() : '') +
-
-      '<details class="lego-details">' +
-       '<summary>💰 Ahşap Türü &amp; m³ Maliyet Hesabı' + (cost ? ' (' + window.TALAS.maliyet.fmtTL(cost.totalCost) + ')' : '') + '</summary>' +
-       '<div style="margin-top:10px">' +
-        (window.TALAS.maliyet ? window.TALAS.maliyet.renderCostCard(item.parts, { woodMat: item.woodMat, hardware: item.hardware, dark: true, uid: 'lib-cost' }) : '') +
+       '<details class="lego-details">' +
+        '<summary>🔎 Patlatılmış Görünüm &amp; Güvenlik Notu</summary>' +
+        '<div style="margin-top:8px">' +
+         '<label>Patlatılmış 3D: <b>%' + Math.round(exploded * 100) + '</b><input type="range" id="lib-explode" min="0" max="1" step="0.05" value="' + exploded + '"></label>' +
+         '<p class="box-alert" style="margin-top:8px"><strong>⚠ Güvenlik:</strong> ' + esc(item.safety) + '</p>' +
+        '</div>' +
+       '</details>' +
+       (item.photoUrl
+        ? '<details class="lego-details">' +
+           '<summary>📷 Referans Fotoğrafı Gör</summary>' +
+           '<div style="margin-top:8px">' +
+            '<img src="' + esc(item.photoUrl) + '" alt="' + esc(item.name) + '" style="width:100%;border-radius:8px;display:block;border:1px solid #3c544a">' +
+           '</div>' +
+          '</details>'
+        : '') +
+      '</div>' +
+      '<div class="ws-aside-actions">' +
+       '<div id="lego-action-bar" style="display:flex;flex-direction:column;gap:6px"></div>' +
+       '<div class="ws-footer-actions">' +
+        '<button type="button" class="btn-sm" id="lib-send-pafta" style="flex:1">📐 2D Pafta</button>' +
+        '<button type="button" class="btn-sm" id="lib-print">🖨 Yazdır</button>' +
        '</div>' +
-      '</details>' +
-
-      '<details class="lego-details">' +
-       '<summary>🔎 Patlatılmış Görünüm &amp; Güvenlik Notu</summary>' +
-       '<div style="margin-top:8px">' +
-        '<label>Patlatılmış 3D: <b>%' + Math.round(exploded * 100) + '</b><input type="range" id="lib-explode" min="0" max="1" step="0.05" value="' + exploded + '"></label>' +
-        '<p class="box-alert" style="margin-top:8px"><strong>⚠ Güvenlik:</strong> ' + esc(item.safety) + '</p>' +
-       '</div>' +
-      '</details>' +
-      (item.photoUrl
-       ? '<details class="lego-details">' +
-          '<summary>📷 Referans Fotoğrafı Gör</summary>' +
-          '<div style="margin-top:8px">' +
-           '<img src="' + esc(item.photoUrl) + '" alt="' + esc(item.name) + '" style="width:100%;border-radius:8px;display:block;border:1px solid #3c544a">' +
-          '</div>' +
-         '</details>'
-       : '') +
+      '</div>' +
      '</aside>' +
     '</div>' +
    '</div>';
+
+  const libShell = document.getElementById('lib-ws-shell');
+  if(libShell){
+   libShell.querySelectorAll('[data-lib-mview]').forEach(btn => {
+    btn.addEventListener('click', () => {
+     const v = btn.dataset.libMview;
+     libShell.dataset.mobileView = v === 'split' ? '' : v;
+     libShell.querySelectorAll('[data-lib-mview]').forEach(b => b.classList.toggle('active', b === btn));
+    });
+   });
+  }
 
   destroyScene();
   const viewEl = document.getElementById('lib-3d-view');
@@ -1565,7 +1594,49 @@ window.TALAS.kutuphaneUI = (function(){
    });
   }
 
-  document.getElementById('lib-back').addEventListener('click', () => { selectedId = null; activeStep = 0; measuredPartIdx = 0; stepDone = {}; render(); });
+  document.getElementById('lib-back').addEventListener('click', () => {
+   if(window.TALAS.sesliUsta) window.TALAS.sesliUsta.detach();
+   selectedId = null; activeStep = 0; measuredPartIdx = 0; stepDone = {}; render();
+  });
+
+  if(window.TALAS.sesliUsta){
+   const buildPartInfo = () => {
+    const p = item.parts[Math.max(0, Math.min(item.parts.length - 1, measuredPartIdx))] || item.parts[0];
+    const curStep = getBuildSteps(item)[activeStep];
+    return {
+     code: p.kod,
+     name: p.ad,
+     qty: p.adet,
+     length: p.boy,
+     width: p.en,
+     thickness: p.kalinlik,
+     angleL: p.aciSol || '90°',
+     angleR: p.aciSag || p.aciSol || '90°',
+     hint: curStep ? ('Adım ' + activeStep + ': ' + curStep.title) : ''
+    };
+   };
+   const focusPartOnRuler = (idx) => {
+    measuredPartIdx = ((idx % item.parts.length) + item.parts.length) % item.parts.length;
+    if(activeStep === 0 || activeStep === 1) goStep(2);
+    else { updateLegoCardDom(item); renderFurniture3D(item); }
+    return buildPartInfo();
+   };
+   window.TALAS.sesliUsta.attach({
+    containerEl: viewEl,
+    getPartInfo: buildPartInfo,
+    nextPart: () => focusPartOnRuler(measuredPartIdx + 1),
+    prevPart: () => focusPartOnRuler(measuredPartIdx - 1),
+    triggerAction: () => {
+     const b = document.getElementById('lego-do-btn');
+     if(b) b.click();
+     return { spoken: 'Adım tamamlandı.' };
+    }
+   });
+   const vMic = document.getElementById('lib-voice-mic');
+   const vRead = document.getElementById('lib-voice-read');
+   if(vMic) vMic.addEventListener('click', () => window.TALAS.sesliUsta.toggleListening());
+   if(vRead) vRead.addEventListener('click', () => window.TALAS.sesliUsta.speakCurrent());
+  }
   document.getElementById('lib-print').addEventListener('click', () => {
    if(sheetEl) sheetEl.innerHTML = renderPrintableManual(item);
    window.print();

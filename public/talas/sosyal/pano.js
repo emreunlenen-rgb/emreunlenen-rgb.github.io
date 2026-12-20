@@ -85,14 +85,72 @@ function show(){
 }
 const modal=document.createElement('dialog')
 modal.className='pano p-modal';document.body.append(modal)
-function dialog(body){
- modal.innerHTML='<div class="p-line"><small>TALAŞ　 /　 YEREL DEMO</small>'+btn('close','Kapat ×')+'</div>'+body
- if(!modal.open)modal.showModal();modal.scrollTop=0
+let lastTrigger=null,savedScrollY=0,modalTab='product',commentPage=0,tipExpanded=false,activeDetailId=null
+function lockBg(on){
+ document.documentElement.classList.toggle('p-modal-open',!!on)
+ document.body.classList.toggle('p-modal-open',!!on)
 }
-function detail(p){
+modal.addEventListener('close',()=>{
+ lockBg(false)
+ if(savedScrollY)window.scrollTo(0,savedScrollY)
+ if(lastTrigger&&lastTrigger.isConnected){try{lastTrigger.focus({preventScroll:true})}catch(_){}}
+})
+function dialog(body,isDetail=false){
+ if(!modal.open){
+  savedScrollY=window.scrollY||0
+  lastTrigger=document.activeElement instanceof HTMLElement?document.activeElement:null
+ }
+ modal.classList.toggle('p-modal-wide',!!isDetail)
+ modal.innerHTML='<div class="p-modal-bar"><small>TALAŞ · USTA VİTRİNİ</small>'+btn('close','Kapat ×','','p-close-btn')+'</div><div class="p-modal-body">'+body+'</div>'
+ if(!modal.open){modal.showModal();lockBg(true)}
+ modal.scrollTop=0
+}
+function detail(p,opts){
+ if(!p)return
+ const o=opts||{}
+ if(activeDetailId!==p.id&&!o.keepTab){modalTab='product';commentPage=0;tipExpanded=false}
+ activeDetailId=p.id
+ if(o.tab)modalTab=o.tab
  const replies=read().comments[owner()]?.[p.id]||[]
- dialog('<h2>'+e(p.title)+'</h2><p>'+e(p.name)+' · '+e(p.wood)+(p.sample?' · Örnek paylaşım':'')+'</p><div class="p-preview">'+art(p)+'</div>'+credit(p)+'<p>'+e(p.tip)+'</p><div class="p-line">'+btn('product',find(p.code).name,p.code)+btn('model','3B plan',p.code)+btn('save',saved(p.id)?'✓ Kayıtlı':'＋ Kaydet',p.id)+(p.sample?'':btn('remove','Vitrinden kaldır',p.id))+'</div>'+other(p)+'<h3>Yorumlar</h3>'+(p.sample?'<p class="p-comment"><b>'+notes[p.idx][0]+' · Demo</b><br>'+notes[p.idx][3]+'</p>':'')+replies.map(t=>'<p><b>'+e(user().displayName)+'</b><br>'+e(t)+'</p>').join('')+(owner()?'<form id="p-reply"><label>Bir yorum ekle<input name="reply" required maxlength="300"></label><button class="go">Yorumu kaydet</button></form>':btn('login','Yorum için profil aç')))
- if(owner())modal.querySelector('form').onsubmit=o=>{o.preventDefault();let t=o.target.reply.value.trim();if(t&&edit(db=>{const replies=db.comments[owner()]??={};(replies[p.id]??=[]).push(t)}))detail(p)}
+ const allComments=[...(p.sample?[{who:notes[p.idx][0]+' · Demo',text:notes[p.idx][3],demo:true}]:[]),...replies.map(t=>({who:user().displayName,text:t,demo:false}))]
+ const perPage=5,totalPages=Math.max(1,Math.ceil(allComments.length/perPage))
+ commentPage=Math.max(0,Math.min(commentPage,totalPages-1))
+ const pageItems=allComments.slice(commentPage*perPage,(commentPage+1)*perPage)
+ const longTip=p.tip&&p.tip.length>180
+ const tipText=longTip&&!tipExpanded?(e(p.tip.slice(0,180))+'… <button type="button" class="p-more-btn" data-p-more="1">Devamını oku</button>'):e(p.tip)
+ const otherHtml=other(p)||'<p class="p-muted">Bu model için henüz başka usta paylaşımı yok.</p>'
+ const tabsHtml='<div class="p-mtabs" role="tablist">'+
+  [['product','Ürün'],['others','Başka ustalar'],['comments','Yorumlar ('+allComments.length+')']].map(([id,lbl])=>
+   '<button type="button" role="tab" aria-selected="'+(modalTab===id)+'" class="p-mtab'+(modalTab===id?' is-active':'')+'" data-p-mtab="'+id+'">'+lbl+'</button>'
+  ).join('')+'</div>'
+ const bodyHtml=
+  '<div class="p-modal-grid">'+
+   '<div class="p-modal-media"><div class="p-preview">'+art(p)+'</div>'+credit(p)+'</div>'+
+   '<div class="p-modal-side">'+
+    '<div class="p-modal-head"><h2>'+e(p.title)+'</h2><p class="p-sub">'+e(p.name)+' · '+e(p.wood)+(p.sample?' · Örnek paylaşım':'')+'</p>'+tabsHtml+'</div>'+
+    '<div class="p-modal-tabbody">'+
+     '<div class="p-mpanel" data-p-panel="product"'+(modalTab==='product'?'':' hidden')+'>'+
+      '<p class="p-tip-text">'+tipText+'</p>'+
+     '</div>'+
+     '<div class="p-mpanel" data-p-panel="others"'+(modalTab==='others'?'':' hidden')+'>'+otherHtml+'</div>'+
+     '<div class="p-mpanel" data-p-panel="comments"'+(modalTab==='comments'?'':' hidden')+'>'+
+      (pageItems.length?pageItems.map(c=>'<p class="p-comment"><b>'+e(c.who)+'</b><br>'+e(c.text)+'</p>').join(''):'<p class="p-muted">Henüz yorum yok. İlk yorumu sen bırak.</p>')+
+      (totalPages>1?'<div class="p-line p-pager"><button type="button" class="btn-sm" data-p-cpage="'+(commentPage-1)+'"'+(commentPage<=0?' disabled':'')+'>◀ Önceki</button><small>'+(commentPage+1)+' / '+totalPages+'</small><button type="button" class="btn-sm" data-p-cpage="'+(commentPage+1)+'"'+(commentPage>=totalPages-1?' disabled':'')+'>Sonraki ▶</button></div>':'')+
+      (owner()?'<form id="p-reply"><label>Bir yorum ekle<input name="reply" required maxlength="300" placeholder="Kısa bir not veya soru yaz…"></label><button class="go">Yorumu kaydet</button></form>':btn('login','Yorum için profil aç'))+
+     '</div>'+
+    '</div>'+
+    '<div class="p-modal-actions">'+btn('product',find(p.code).name,p.code)+btn('model','3B plan',p.code)+btn('save',saved(p.id)?'✓ Kayıtlı':'＋ Kaydet',p.id)+(p.sample?'':btn('remove','Vitrinden kaldır',p.id))+'</div>'+
+   '</div>'+
+  '</div>'
+ dialog(bodyHtml,true)
+ modal.querySelectorAll('[data-p-mtab]').forEach(b=>b.onclick=()=>{modalTab=b.dataset.pMtab;detail(p,{keepTab:true})})
+ const moreBtn=modal.querySelector('[data-p-more]')
+ if(moreBtn)moreBtn.onclick=()=>{tipExpanded=true;detail(p,{keepTab:true})}
+ modal.querySelectorAll('[data-p-cpage]').forEach(b=>b.onclick=()=>{commentPage=Number(b.dataset.pCpage);detail(p,{keepTab:true})})
+ if(owner()){
+  const rf=modal.querySelector('#p-reply')
+  if(rf)rf.onsubmit=o=>{o.preventDefault();let t=o.target.reply.value.trim();if(t&&edit(db=>{const replies=db.comments[owner()]??={};(replies[p.id]??=[]).push(t)})){commentPage=999;detail(p,{tab:'comments',keepTab:true})}}
+ }
 }
 async function picture(file){
  if(!file?.size)return ''
@@ -124,9 +182,10 @@ document.addEventListener('click',o=>{
  if(a==='save'){
   if(edit(db=>{let s=new Set(db.saved[owner()]);if(s.has(id))s.delete(id);else s.add(id);db.saved[owner()]=[...s]})){
    if(document.querySelector('#p-results'))filter()
-   if(modal.open)detail(posts().find(p=>p.id===id))
+   if(modal.open)detail(posts().find(p=>p.id===id),{keepTab:true})
   }return
  }
+ if(a==='detail'){detail(posts().find(p=>p.id===id));return}
  modal.close()
  switch(a){
  case 'tab':open(id);break
@@ -134,23 +193,24 @@ document.addEventListener('click',o=>{
  case 'author':open('all','',id);break
  case 'product':open('all',id);break
  case 'model':T.uygulama.openLibrary();T.kutuphaneUI.openItem(find(id).id);break
- case 'detail':detail(posts().find(p=>p.id===id));break
  case 'add':add(id);break
  case 'remove':if(confirm('Bu ürünü vitrinden kaldırmak istiyor musun?')&&edit(db=>{db.posts=db.posts.filter(p=>p.id!==id||p.owner!==owner());if(db.comments[owner()])delete db.comments[owner()][id]}))open('mine');break
  }
 })
-const nav=document.querySelector('#nav-profile')
-nav.insertAdjacentHTML('beforebegin',btn('tab','Usta Vitrini','all','btn-dark'))
+const navTarget=document.querySelector('#nav-project')||document.querySelector('#nav-profile')
+if(navTarget)navTarget.insertAdjacentHTML('beforebegin',btn('tab','Usta Vitrini','all','btn-dark'))
 function attach(){
  if(document.getElementById('p-page'))return
  document.querySelector('header [data-board]')?.classList.remove('is-nav-active')
- const form=document.querySelector('#prof-login-form'),home=document.querySelector('#home-go-project')
+ const form=document.querySelector('#prof-login-form'),vitrinSlot=document.querySelector('#home-vitrin-slot'),home=document.querySelector('#home-go-project')
  if(form?.closest('.pdf-panel-grid')&&owner()&&!document.getElementById('p-mine')){
   const mine=posts().filter(p=>!p.sample)
   form.closest('.pdf-panel-grid').insertAdjacentHTML('beforebegin','<div id="p-mine" class="pano"><div class="p-line"><h2>Vitrinim · '+mine.length+'</h2>'+btn('add','＋ Ürün sergile','','go')+btn('tab','Tümünü gör','mine')+'</div>'+(mine.length?cards(mine.slice(0,3)):'<p>Yaptığın ürünü, ahşap tercihini ve uygulama notunu burada sergile.</p>')+'</div>')
  }
- if(home?.closest('.career-strip')&&!document.getElementById('p-entry')){
-  home.closest('.career-strip').insertAdjacentHTML('afterend','<div id="p-entry" class="pano p-line"><strong>Usta Vitrini</strong><span>Ahşap seçimleri ve yapım ipuçları</span>'+btn('tab','Usta Vitrini →','all','go')+'</div>')
+ if(!document.getElementById('p-entry')){
+  const entryHtml='<div id="p-entry" class="pano p-line"><strong>Usta Vitrini</strong><span>Ahşap seçimleri ve yapım ipuçları</span>'+btn('tab','Usta Vitrini →','all','go')+'</div>'
+  if(vitrinSlot)vitrinSlot.innerHTML=entryHtml
+  else if(home?.closest('.career-strip'))home.closest('.career-strip').insertAdjacentHTML('afterend',entryHtml)
  }
  document.querySelectorAll('.lib-card [data-lib-open]').forEach(b=>{
   let m=T.kutuphane.getById(b.dataset.libOpen)

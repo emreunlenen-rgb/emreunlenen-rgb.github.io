@@ -36,6 +36,7 @@ window.TALAS.uygulama = (function(){
    activeScene.dispose();
    activeScene = null;
   }
+  if(window.TALAS.sesliUsta) window.TALAS.sesliUsta.detach();
  }
 
  function setNavActive(which){
@@ -135,7 +136,10 @@ window.TALAS.uygulama = (function(){
    '<div class="paper" style="max-width:1120px">' +
     '<div class="line" style="justify-content:space-between">' +
      '<h1 style="margin:4px 0">Atölye Merkezi</h1>' +
-     '<a href="atolye/index.html" class="btn-dark" style="text-decoration:none;border-radius:6px">Bağımsız 3D Masa Atölyesi ↗</a>' +
+     '<div class="line">' +
+      '<button type="button" class="btn-dark" onclick="TALAS.uygulama.openProjectStudio({initialExample:\'atolyemi_kuruyorum\'})">🔨 Atölyemi Kuruyorum Planı</button>' +
+      '<a href="atolye/index.html" class="btn-dark" style="text-decoration:none;border-radius:6px">Bağımsız 3D Masa Atölyesi ↗</a>' +
+     '</div>' +
     '</div>' +
     '<div class="hub-tabs" role="tablist">' +
      tabs.map(([id, lbl]) => '<button type="button" role="tab" class="hub-tab'+(activeHubTab===id?' active':'')+'" data-hub-tab="'+id+'">'+lbl+'</button>').join('') +
@@ -203,24 +207,30 @@ window.TALAS.uygulama = (function(){
   const m = window.TALAS.maliyet;
   const pricePill = m ? ('Çam ' + m.fmtTL(m.getWoodPrice('pine')) + '/m³ · Meşe ' + m.fmtTL(m.getWoodPrice('oak')) + '/m³') : '';
   const careerHtml = window.TALAS.profil ? window.TALAS.profil.renderHomeStrip() : '';
-  const twoEntryHtml =
-   '<section class="career-strip" style="border-color:#193830;background:linear-gradient(135deg,#193830,#234a3f);color:#f5f0e2">' +
+  const defterCardHtml =
+   '<section class="career-strip" id="home-defter-card" style="margin-top:18px;border-color:#193830;background:linear-gradient(135deg,#193830,#234a3f);color:#f5f0e2">' +
     '<div class="career-row">' +
      '<div style="flex:1;min-width:240px">' +
-      '<span class="tag" style="background:rgba(240,184,70,.2);color:#ffd27d;border:1px solid rgba(240,184,70,.45)">TALAŞ — İLK KESİMDEN ÖNCE · KİLİTSİZ ÜRETİM</span>' +
-      '<h2 style="margin:6px 0 4px;color:#fff;font-size:21px">🛠 Ustanın Defteri · Kendi Atölyeni &amp; Mobilyanı Planla</h2>' +
-      '<p style="margin:0;color:#d6e4dc;font-size:13.5px">Ders veya puan kilidi olmadan kendi fotoğrafınla, PDF kılavuzunla ya da <strong>“Atölyemi Kuruyorum”</strong> tezgâh senaryosuyla parametrik ön planını oluştur.</p>' +
+      '<h2 style="margin:0 0 4px;color:#fff;font-size:22px">Ustanın Defteri</h2>' +
+      '<p style="margin:0;color:#d6e4dc;font-size:14px">Fotoğrafını ekle, ölçülerini kontrol et, kesim ve montaj planını çıkar.</p>' +
      '</div>' +
      '<div class="line">' +
-      '<button type="button" class="go" id="home-go-project" style="background:#f0b846;color:#14241e;border:none;font-weight:800" onclick="TALAS.uygulama.openProjectStudio({initialExample:\'atolyemi_kuruyorum\'})">🛠 Ustanın Defteri (Atölyemi Kuruyorum) →</button>' +
-      '<button type="button" class="btn-dark" onclick="TALAS.uygulama.openProjectStudio({initialExample:\'ornek_a\'})">Örnek A (18→16 Raf)</button>' +
+      '<button type="button" class="go" id="home-go-project" style="background:#f0b846;color:#14241e;border:none;font-weight:800" onclick="TALAS.uygulama.openProjectStudio()">Kendi mobilyamı tasarla</button>' +
      '</div>' +
     '</div>' +
    '</section>';
+  const quickHubHtml =
+   '<div class="line" style="margin:14px 0;justify-content:space-between;background:#eae7db;padding:12px 16px;border-radius:10px;border:1px solid #c6ccbe">' +
+    '<div><strong>Eğitim ve Mobilya Kütüphanesi</strong><br><small style="color:#3d574f">Elektrikli alet güvenliğini tamamla veya 21 hazır ahşap modeli 3B incele.</small></div>' +
+    '<div class="line">' +
+     '<button type="button" onclick="TALAS.uygulama.openHub(\'egitim\')">⚡ Alet Eğitimi</button>' +
+     '<button type="button" class="go" onclick="TALAS.uygulama.openLibrary()">Mobilya Kütüphanesi →</button>' +
+    '</div>' +
+   '</div>';
   setPage(
+   '<div id="home-video-slot"></div>' +
    '<div class="hero-bar"><small>TALAŞ · MİMARİ AHŞAP PLANLAMA &amp; 3D ATÖLYE · 25 UYGULAMA AÇIK</small>' +
    (pricePill ? '<button type="button" class="eco-pill" style="border:none" onclick="TALAS.uygulama.openHub(\'maliyet\')">💰 '+pricePill+' ✎</button>' : '') + '</div>' +
-   twoEntryHtml +
    careerHtml +
    '<h1>Bana Öğret · Üretmek istediğin modeli seç.</h1>' +
    '<section class="grid">' +
@@ -234,7 +244,10 @@ window.TALAS.uygulama = (function(){
      '<div class="bar"><div style="width:'+(20 * k)+'%"></div></div>' +
     '</button>';
    }).join('') +
-   '</section>',
+   '</section>' +
+   quickHubHtml +
+   '<div id="home-vitrin-slot"></div>' +
+   defterCardHtml,
    false
   );
   if(window.TALAS.profil) window.TALAS.profil.bindHomeStrip(appEl, () => home());
@@ -424,7 +437,7 @@ window.TALAS.uygulama = (function(){
   const sesOn = window.TALAS.ses ? window.TALAS.ses.isEnabled() : false;
   let coachVisible = true;
   setPage(
-   '<div class="workshop-shell">' +
+   '<div class="workshop-shell" id="ws-shell">' +
     '<div class="ws-topbar">' +
      '<div class="ws-title">' +
       '<button type="button" class="btn-dark" onclick="TALAS.uygulama.manual('+index+')">← Kılavuz (tezgâhı koru)</button>' +
@@ -446,11 +459,18 @@ window.TALAS.uygulama = (function(){
        '<option value="dark">Ceviz</option>' +
       '</select>' +
       '<button type="button" class="cam-btn'+(sesOn?' active':'')+'" id="cam-sound" aria-pressed="'+sesOn+'">'+(sesOn?'🔊 Ses':'🔇 Sessiz')+'</button>' +
+      '<button type="button" class="cam-btn" id="ws-voice-mic" data-vu-mic="1" aria-pressed="false" title="Sesli komut: Sıradaki parça, tekrarla, uygula">🎤 Sesli Usta</button>' +
+      '<button type="button" class="cam-btn" id="ws-voice-read" title="Aktif adım ve ölçüyü sesli oku">🔊 Oku</button>' +
       '<button type="button" class="cam-btn" id="cam-reset" title="Kamerayı sıfırla (R)">↺</button>' +
       '<button type="button" class="cam-btn" id="cam-zin" aria-label="Yakınlaştır">+</button>' +
       '<button type="button" class="cam-btn" id="cam-zout" aria-label="Uzaklaştır">−</button>' +
       '<button type="button" class="cam-btn" id="cam-help" title="Klavye kısayolları">?</button>' +
      '</div>' +
+    '</div>' +
+    '<div class="ws-mobile-toggle" role="group" aria-label="Görünüm seçimi">' +
+     '<button type="button" class="active" data-ws-mview="split">Bölünmüş</button>' +
+     '<button type="button" data-ws-mview="scene">3B Sahne</button>' +
+     '<button type="button" data-ws-mview="steps">Adımlar</button>' +
     '</div>' +
     '<div class="ws-main">' +
      '<div class="ws-view" id="ws-view">' +
@@ -465,11 +485,19 @@ window.TALAS.uygulama = (function(){
       '<div class="ws-tip" id="ws-tip">Sürükle ve döndür · Tekerlek veya iki parmakla yakınlaş</div>' +
      '</div>' +
      '<aside class="ws-aside">' +
-      '<div id="ws-msg" class="ws-msg" role="status"></div>' +
-      '<div id="ws-panel"></div>' +
-      '<div class="ws-footer-actions">' +
-       '<button type="button" id="ws-print">İş föyünü yazdır</button>' +
-       '<button type="button" id="ws-reset">Tezgâhı sıfırla</button>' +
+      '<div class="ws-aside-top">' +
+       '<div id="ws-step-status" style="font:bold 12px monospace;color:#ffd27d"></div>' +
+       '<div id="ws-msg" class="ws-msg" role="status"></div>' +
+      '</div>' +
+      '<div class="ws-aside-scroll" id="ws-aside-scroll">' +
+       '<div id="ws-panel"></div>' +
+      '</div>' +
+      '<div class="ws-aside-actions" id="ws-aside-actions">' +
+       '<button type="button" class="lego-action" id="ws-primary-action"></button>' +
+       '<div class="ws-footer-actions">' +
+        '<button type="button" id="ws-print">İş föyünü yazdır</button>' +
+        '<button type="button" id="ws-reset">Tezgâhı sıfırla</button>' +
+       '</div>' +
       '</div>' +
      '</aside>' +
     '</div>' +
@@ -490,6 +518,51 @@ window.TALAS.uygulama = (function(){
   const walkEl = document.getElementById('ws-walk');
   const msgEl = document.getElementById('ws-msg');
   const panelEl = document.getElementById('ws-panel');
+  const stepStatusEl = document.getElementById('ws-step-status');
+  const primaryActEl = document.getElementById('ws-primary-action');
+  const shellEl = document.getElementById('ws-shell');
+
+  if(shellEl){
+   shellEl.querySelectorAll('[data-ws-mview]').forEach(btn => {
+    btn.addEventListener('click', () => {
+     const v = btn.dataset.wsMview;
+     shellEl.dataset.mobileView = v === 'split' ? '' : v;
+     shellEl.querySelectorAll('[data-ws-mview]').forEach(b => b.classList.toggle('active', b === btn));
+    });
+   });
+  }
+
+  if(window.TALAS.sesliUsta){
+   const getWsVoiceInfo = () => {
+    const c = computeWorkshopCoach();
+    return {
+     code: track.name,
+     name: (c && c.step ? c.step + ' · ' : '') + track.rows[index][0],
+     qty: state.targetCount || 1,
+     length: state.targetLen || state.markPos || null,
+     width: state.width || null,
+     thickness: state.thick || null,
+     angleL: (state.angle !== undefined ? (state.angle + '°') : '90°'),
+     angleR: (state.angle !== undefined ? (state.angle + '°') : '90°'),
+     hint: c ? c.title.replace(/^Şimdi bunu yap:\s*/i, '') : ''
+    };
+   };
+   window.TALAS.sesliUsta.attach({
+    containerEl: viewEl,
+    getPartInfo: getWsVoiceInfo,
+    nextPart: getWsVoiceInfo,
+    prevPart: getWsVoiceInfo,
+    triggerAction: () => {
+     const c = computeWorkshopCoach();
+     if(c && typeof c.run === 'function') c.run();
+     return { spoken: 'Adım uygulandı.' };
+    }
+   });
+   const vMic = document.getElementById('ws-voice-mic');
+   const vRead = document.getElementById('ws-voice-read');
+   if(vMic) vMic.addEventListener('click', () => window.TALAS.sesliUsta.toggleListening());
+   if(vRead) vRead.addEventListener('click', () => window.TALAS.sesliUsta.speakCurrent());
+  }
 
   const coachToggle = document.getElementById('cam-coach');
   function updateCoachVisibility(){
@@ -976,8 +1049,24 @@ window.TALAS.uygulama = (function(){
   }
 
   function renderCoach(){
-   if(!coachEl) return;
    const c = computeWorkshopCoach();
+   if(stepStatusEl){
+    stepStatusEl.textContent = c ? ('🧭 ' + c.step + ' · ' + c.title.replace(/^Şimdi bunu yap:\s*/i, '')) : '';
+   }
+   if(primaryActEl){
+    if(c){
+     primaryActEl.hidden = false;
+     primaryActEl.textContent = c.action;
+     primaryActEl.classList.toggle('is-done', !!c.done);
+     primaryActEl.onclick = () => {
+      if(window.TALAS.ses) window.TALAS.ses.play('pick');
+      c.run();
+     };
+    }else{
+     primaryActEl.hidden = true;
+    }
+   }
+   if(!coachEl) return;
    if(!c){ coachEl.hidden = true; return; }
    coachEl.className = 'ws-coach' + (c.done ? ' is-done' : '');
    coachEl.innerHTML =

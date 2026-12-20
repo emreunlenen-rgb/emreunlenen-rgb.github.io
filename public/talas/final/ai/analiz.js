@@ -15,6 +15,32 @@ window.TALAS.final.ai = (function(){
  const FORBIDDEN_KEYS = { '__proto__': true, 'constructor': true, 'prototype': true };
  const UNSAFE_PATTERN = /<\s*script\b|javascript\s*:|on[a-z]+\s*=|\beval\s*\(|\bnew\s+Function\s*\(/i;
 
+ // Onaylanmış kullanıcı ölçülerini yalnız güvenli sayısal alan+birim olarak süzgeçler (serbest metin / dosya adı almaz)
+ function sanitizeApprovedMeasurements(list){
+  if(!Array.isArray(list)) return [];
+  const ALLOWED_UNITS = { mm: true, cm: true, m: true, 'in': true };
+  const out = [];
+  for(let i = 0; i < Math.min(list.length, 24); i++){
+   const m = list[i];
+   if(!m || typeof m !== 'object') continue;
+   const field = typeof m.field === 'string' ? m.field.replace(/[^a-zA-Z0-9_.-]/g, '').slice(0, 48) : '';
+   const val = Number(m.valueMm);
+   const unit = typeof m.unit === 'string' && ALLOWED_UNITS[m.unit.trim().toLowerCase()] ? m.unit.trim().toLowerCase() : 'mm';
+   if(!field || !Number.isFinite(val) || val <= 0 || val > 20000) continue;
+   out.push({ field, valueMm: Number(val.toFixed(2)), unit });
+  }
+  return out;
+ }
+
+ // Canlı GitHub Pages / HTTPS sitesinde 127.0.0.1:8787'ye otomatik bağlanmaz!
+ function detectSafeEndpoint(explicitEndpoint){
+  if(typeof explicitEndpoint === 'string' && explicitEndpoint.trim()) return explicitEndpoint.trim();
+  if(typeof window !== 'undefined' && typeof window.TALAS_VISION_ENDPOINT === 'string' && window.TALAS_VISION_ENDPOINT.trim()){
+   return window.TALAS_VISION_ENDPOINT.trim();
+  }
+  return '';
+ }
+
  function getContract(){
   return (window.TALAS && window.TALAS.final && window.TALAS.final.sozlesme) || null;
  }
@@ -624,7 +650,7 @@ window.TALAS.final.ai = (function(){
    });
   }
 
-  // İsteğe bağlı etiketli aday ölçüler (yalnız varsayım adayı olarak işlenir)
+  // İsteğe bağlı etiketli aday ölçüler (yalnız varsayım/çizim adayı olarak işlenir)
   const labeledCandidates = [];
   if(Array.isArray(parsed.labeledCandidates)){
    for(let i = 0; i < Math.min(parsed.labeledCandidates.length, 30); i++){
@@ -638,7 +664,8 @@ window.TALAS.final.ai = (function(){
      id: idCheck.value,
      label: lblCheck.value,
      valueMm: val,
-     originalUnit: typeof lc.originalUnit === 'string' ? lc.originalUnit.trim().slice(0, 16) : 'mm'
+     originalUnit: typeof lc.originalUnit === 'string' ? lc.originalUnit.trim().slice(0, 16) : 'mm',
+     independentlyVerified: lc.independentlyVerified === true
     });
    }
   }
@@ -936,6 +963,8 @@ window.TALAS.final.ai = (function(){
   }, timeoutMs);
 
   // DİKKAT: Gönderilen JSON gövdesinde fileName / dosya adı ASLA yer almaz!
+  // Yalnızca açık onaylı sayısal kullanıcı ölçüleri (varsa) eklenir.
+  const approvedMeasurements = sanitizeApprovedMeasurements(o.approvedMeasurements);
   const requestPayload = {
    imageDataUrl: prepared.dataUrl,
    mimeType: prepared.mimeType,
@@ -944,6 +973,9 @@ window.TALAS.final.ai = (function(){
    maxCostUsd,
    estimatedCostUsd
   };
+  if(approvedMeasurements.length){
+   requestPayload.approvedMeasurements = approvedMeasurements;
+  }
 
   try{
    const resp = await fetchImpl(endpoint, {
@@ -1308,6 +1340,8 @@ window.TALAS.final.ai = (function(){
   buildDisclosure,
   validateVisionResponse,
   analyzeImage,
+  sanitizeApprovedMeasurements,
+  detectSafeEndpoint,
   toProjectPatch,
   getSavedExamples
  };
