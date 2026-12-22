@@ -36,7 +36,38 @@ window.TALAS.pafta = (function(){
    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
  }
 
- // Tezgah testereye %100 uygun Giyotin Serit (Rip -> Crosscut) yerlestirme + kesin bıcak izi (kerf) hesabi
+ const SEMANTIC_LEGEND = [
+  { code: 'A', label: 'Ayak' },
+  { code: 'B', label: 'Basamak' },
+  { code: 'D', label: 'Dikme / Destek' },
+  { code: 'K', label: 'Kiriş / Kayıt' },
+  { code: 'T', label: 'Tabla / Üst' },
+  { code: 'O', label: 'Oturak' },
+  { code: 'S', label: 'Sırt / Kolçak' },
+  { code: 'Y', label: 'Yan Panel' },
+  { code: 'R', label: 'Raf' },
+  { code: 'C', label: 'Çerçeve / Çekmece' },
+  { code: 'P', label: 'Parça' }
+ ];
+
+ // Parca adindan anlamli harf kodu uretir (Tabure basamagi -> B, Ayak -> A, Kiris/Kayit -> K, Dikme -> D...)
+ function getSemanticPrefix(ad, fallbackKod){
+  const s = String(ad || '').toLocaleLowerCase('tr-TR');
+  if(/basamak/.test(s)) return 'B';
+  if(/ayak/.test(s)) return 'A';
+  if(/dikme|destek|orta/.test(s)) return 'D';
+  if(/tabla|üst\s*panel|üst\s*kapak/.test(s)) return 'T';
+  if(/oturak|minder|koltuk/.test(s)) return 'O';
+  if(/sırt|kolçak|yaslan/.test(s)) return 'S';
+  if(/kiriş|kayıt|gergi|çapraz|çıta|travers|takoz/.test(s)) return 'K';
+  if(/yan\s|yan$|kenar/.test(s)) return 'Y';
+  if(/raf/.test(s)) return 'R';
+  if(/çekmece|çerçeve|ön\s*panel|arka\s*panel/.test(s)) return 'C';
+  const m = String(fallbackKod || '').match(/^([A-Z])/i);
+  return m ? m[1].toUpperCase() : 'P';
+ }
+
+ // Tezgah testereye %100 uygun Giyotin Serit (Rip -> Crosscut) yerlestirme + kesin bicak izi (kerf) + 0-0 mm koordinat hesabi
  function computeLayout(partsList, options){
   const o = Object.assign({ sheetW: 2440, sheetH: 1220, kerf: 3, trim: 10, lockGrain: true }, options || {});
   const sheetW = Math.max(100, Number(o.sheetW) || 2440);
@@ -47,18 +78,26 @@ window.TALAS.pafta = (function(){
   const usableW = Math.max(1, sheetW - 2 * trim);
   const usableH = Math.max(1, sheetH - 2 * trim);
 
-  // Parcalari adet kadar ac ve once enine (yukseklik), sonra boyuna gore buyukten kucuge sirala
+  // Parcalari adet kadar ac, anlamli harf+numara (A1, A2, B1, K1, D1...) ata ve buyukten kucuge sirala
   const expanded = [];
+  const prefixCount = {};
   (partsList || []).forEach(p => {
    const n = Math.max(0, Math.round(Number(p.adet) || 0));
    const boy = Math.max(1, Number(p.boy) || 0);
    const en = Math.max(1, Number(p.en) || 0);
+   const kalinlik = Math.max(1, Number(p.kalinlik) || 18);
+   const pref = getSemanticPrefix(p.ad, p.kod);
    for(let i = 0; i < n; i++){
+    prefixCount[pref] = (prefixCount[pref] || 0) + 1;
+    const tag = pref + prefixCount[pref];
     expanded.push({
-     kod: p.kod || 'P01',
+     tag,
+     prefix: pref,
+     kod: p.kod || tag,
      ad: p.ad || 'Parça',
      boy,
      en,
+     kalinlik,
      idx: i + 1,
      totalAdet: n,
      aci: p.aciSol && p.aciSol !== '90°' ? p.aciSol : ''
@@ -126,9 +165,17 @@ window.TALAS.pafta = (function(){
      });
     }
     bestStrip.items.push({
-     kod: item.kod, ad: item.ad, aci: item.aci,
+     tag: item.tag, prefix: item.prefix, kod: item.kod, ad: item.ad, aci: item.aci, kalinlik: item.kalinlik,
      x: trim + xStart,
      y: trim + bestStrip.y,
+     x0: Math.round(xStart),
+     x1: Math.round(xStart + bestOri.w),
+     y0: Math.round(bestStrip.y),
+     y1: Math.round(bestStrip.y + bestOri.h),
+     stripNo: bestStrip.stripNo,
+     kerfBeforeX: bestStrip.items.length > 0 ? kerf : 0,
+     kerfBeforeY: bestStrip.stripNo > 1 ? kerf : 0,
+     kerf,
      w: bestOri.w,
      h: bestOri.h,
      rot: bestOri.rot
@@ -157,9 +204,17 @@ window.TALAS.pafta = (function(){
       h: ori.h,
       cursorX: ori.w,
       items: [{
-       kod: item.kod, ad: item.ad, aci: item.aci,
+       tag: item.tag, prefix: item.prefix, kod: item.kod, ad: item.ad, aci: item.aci, kalinlik: item.kalinlik,
        x: trim,
        y: trim + yStart,
+       x0: 0,
+       x1: Math.round(ori.w),
+       y0: Math.round(yStart),
+       y1: Math.round(yStart + ori.h),
+       stripNo: sheet.strips.length + 1,
+       kerfBeforeX: 0,
+       kerfBeforeY: sheet.strips.length > 0 ? kerf : 0,
+       kerf,
        w: ori.w,
        h: ori.h,
        rot: ori.rot
@@ -228,9 +283,10 @@ window.TALAS.pafta = (function(){
    const seq = [];
    if(trim > 0) seq.push('Kenar gönyeleme: Levhanın 4 kenarından ' + trim + ' mm tıraşla (net alan ' + usableW + ' × ' + usableH + ' mm).');
    sh.strips.forEach((st, idx) => {
-    seq.push('Şerit ' + (idx + 1) + ' (Boyuna Rip): Dayamayı ' + st.h + ' mm ayarla ve boydan boya kes (' + kerf + ' mm bıçak izi düşülür).');
-    const piecesTxt = st.items.map(it => it.kod + ' (' + it.w + ' mm' + (it.rot ? ' ↻' : '') + ')').join(' → ');
-    seq.push('Şerit ' + (idx + 1) + ' (Enine Crosscut): Gönye kızağıyla sırayla ' + piecesTxt + ' kes (her kesimde +' + kerf + ' mm bıçak izi).');
+    const y0 = Math.round(st.y), y1 = Math.round(st.y + st.h);
+    seq.push('Şerit ' + (idx + 1) + ' (Boyuna Rip · Y: ' + y0 + '–' + y1 + ' mm): Dayamayı ' + st.h + ' mm ayarla ve boydan boya kes (' + kerf + ' mm bıçak izi).');
+    const piecesTxt = st.items.map(it => it.tag + ' ' + it.ad + ' [X: ' + it.x0 + '–' + it.x1 + ' mm · ' + it.w + '×' + it.h + (it.rot ? ' ↻' : '') + ']').join(' → +' + kerf + 'mm → ');
+    seq.push('Şerit ' + (idx + 1) + ' (Enine 0–0 mm İşaretleme): ' + piecesTxt);
    });
    sh.sequence = seq;
   });
@@ -282,16 +338,29 @@ window.TALAS.pafta = (function(){
   if(sheet.trim > 0){
    inner += '<rect x="' + sx(sheet.trim) + '" y="' + sy(sheet.trim) + '" width="' + sw(sheet.usableW) + '" height="' + sw(sheet.usableH) + '" fill="#22302e" stroke="#5b7a70" stroke-dasharray="4 3" stroke-width="1"/>';
   }
-  // Yerlestirilen parcalar
+  // 0,0 mm sifir referans kosesi ve X ekseni milimetre cetveli
+  inner += '<circle cx="' + sx(sheet.trim) + '" cy="' + sy(sheet.trim) + '" r="4" fill="#e04a32" stroke="#fff" stroke-width="1.2"/>';
+  inner += '<text x="' + (Number(sx(sheet.trim)) + 6).toFixed(1) + '" y="' + (padT - 3) + '" fill="#ff9f87" font-size="9" font-family="monospace" font-weight="bold">0,0 mm</text>';
+  for(let mm = 500; mm < sheet.usableW; mm += 500){
+   const tx = sx(sheet.trim + mm);
+   inner += '<line x1="' + tx + '" y1="' + (padT - 4) + '" x2="' + tx + '" y2="' + padT + '" stroke="#9eb8ae" stroke-width="1"/>';
+   inner += '<text x="' + tx + '" y="' + (padT - 5) + '" text-anchor="middle" fill="#9eb8ae" font-size="8" font-family="monospace">' + mm + '</text>';
+  }
+  // Yerlestirilen parcalar (anlamli harf kodu + 0-0 mm kerf koordinati + hover veri nitelikleri)
   sheet.strips.forEach(st => {
    st.items.forEach(it => {
     const px = Number(sx(it.x)), py = Number(sy(it.y)), pw = Number(sw(it.w)), ph = Number(sw(it.h));
-    inner += '<rect x="' + px + '" y="' + py + '" width="' + pw + '" height="' + ph + '" fill="' + pieceColor(it.kod) + '" stroke="#2c1a0a" stroke-width="1"/>';
-    if(pw > 34 && ph > 14){
-     inner += '<text x="' + (px + pw / 2).toFixed(1) + '" y="' + (py + ph / 2 + 3.5).toFixed(1) + '" text-anchor="middle" fill="#1e1307" font-size="' + (ph < 20 ? 8.5 : 10) + '" font-family="monospace" font-weight="bold">' +
-      esc(it.kod) + (pw > 72 ? ' ' + it.w + '×' + it.h : '') + (it.aci && pw > 98 ? ' (' + esc(it.aci.split(' ')[0]) + ')' : '') +
-     '</text>';
+    const tag = it.tag || it.kod;
+    inner += '<g class="pf-part-g" style="cursor:pointer" data-tag="' + esc(tag) + '" data-ad="' + esc(it.ad) + '" data-w="' + it.w + '" data-h="' + it.h + '" data-kal="' + (it.kalinlik || 18) + '" data-x0="' + it.x0 + '" data-x1="' + it.x1 + '" data-y0="' + it.y0 + '" data-y1="' + it.y1 + '" data-kerf="' + sheet.kerf + '" data-strip="' + (it.stripNo || 1) + '" data-aci="' + esc(it.aci || '') + '">';
+    inner += '<rect class="pf-part-rect" x="' + px + '" y="' + py + '" width="' + pw + '" height="' + ph + '" fill="' + pieceColor(tag) + '" stroke="#2c1a0a" stroke-width="1"/>';
+    if(pw > 26 && ph > 12){
+     const mainLbl = esc(tag) + (pw > 62 ? ' · ' + it.x0 + '–' + it.x1 : '');
+     inner += '<text x="' + (px + pw / 2).toFixed(1) + '" y="' + (py + ph / 2 + (ph > 26 ? -1 : 3.2)).toFixed(1) + '" text-anchor="middle" fill="#1e1307" font-size="' + (ph < 18 ? 8 : 9.5) + '" font-family="monospace" font-weight="bold" pointer-events="none">' + mainLbl + '</text>';
+     if(ph > 26 && pw > 56){
+      inner += '<text x="' + (px + pw / 2).toFixed(1) + '" y="' + (py + ph / 2 + 10).toFixed(1) + '" text-anchor="middle" fill="#472c12" font-size="8" font-family="monospace" pointer-events="none">' + it.w + '×' + it.h + ' mm</text>';
+     }
     }
+    inner += '</g>';
    });
   });
 
@@ -470,6 +539,46 @@ window.TALAS.pafta = (function(){
    });
   });
 
+  // 2D Pafta uzerinde kirmizi acilan parca olcu & 0-0 mm kerf koordinat popup'i
+  let pop = document.getElementById('pf-red-popup');
+  if(!pop){
+   pop = document.createElement('div');
+   pop.id = 'pf-red-popup';
+   pop.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;display:none;min-width:220px;max-width:290px;background:#1e1312;color:#fff6ef;border:2px solid #e04a32;border-radius:10px;box-shadow:0 12px 28px rgba(0,0,0,.45);overflow:hidden;font-family:system-ui,sans-serif;font-size:12px;';
+   document.body.appendChild(pop);
+  }
+  rootEl.querySelectorAll('.pf-part-g').forEach(g => {
+   g.addEventListener('pointerenter', () => {
+    const d = g.dataset;
+    const rect = g.querySelector('.pf-part-rect');
+    if(rect){ rect.setAttribute('stroke', '#ff4b2b'); rect.setAttribute('stroke-width', '2.4'); }
+    pop.innerHTML =
+     '<div style="background:#c9332b;padding:6px 10px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px">' +
+      '<span>' + esc(d.tag) + ' · ' + esc(d.ad) + '</span>' +
+      '<span style="background:rgba(0,0,0,.28);padding:1px 6px;border-radius:5px;font-size:11px">Şerit ' + esc(d.strip) + '</span>' +
+     '</div>' +
+     '<div style="padding:8px 10px;display:grid;gap:4px">' +
+      '<div><strong>Net Ölçü:</strong> ' + esc(d.w) + ' × ' + esc(d.h) + ' × ' + esc(d.kal) + ' mm' + (d.aci ? ' · <em>' + esc(d.aci) + '</em>' : '') + '</div>' +
+      '<div style="border-top:1px solid rgba(255,255,255,.12);padding-top:4px">' +
+       '<div><strong style="color:#ff9f87">X (0–0 mm):</strong> ' + esc(d.x0) + ' – ' + esc(d.x1) + ' mm' + (Number(d.x0) > 0 ? ' <small style="color:#ffd27d">(+' + esc(d.kerf) + ' mm kerf)</small>' : ' <small style="color:#8cf2be">(başlangıç)</small>') + '</div>' +
+       '<div><strong style="color:#ff9f87">Y (0–0 mm):</strong> ' + esc(d.y0) + ' – ' + esc(d.y1) + ' mm' + (Number(d.y0) > 0 ? ' <small style="color:#ffd27d">(+' + esc(d.kerf) + ' mm kerf)</small>' : '') + '</div>' +
+      '</div>' +
+     '</div>';
+    pop.style.display = 'block';
+   });
+   g.addEventListener('pointermove', e => {
+    const x = Math.min(window.innerWidth - 300, e.clientX + 14);
+    const y = Math.min(window.innerHeight - 130, e.clientY + 14);
+    pop.style.left = Math.max(8, x) + 'px';
+    pop.style.top = Math.max(8, y) + 'px';
+   });
+   g.addEventListener('pointerleave', () => {
+    const rect = g.querySelector('.pf-part-rect');
+    if(rect){ rect.setAttribute('stroke', '#2c1a0a'); rect.setAttribute('stroke-width', '1'); }
+    pop.style.display = 'none';
+   });
+  });
+
   const prBtn = rootEl.querySelector('#pf-print');
   if(prBtn){
    prBtn.addEventListener('click', () => {
@@ -486,6 +595,8 @@ window.TALAS.pafta = (function(){
 
  return {
   SHEET_PRESETS,
+  SEMANTIC_LEGEND,
+  getSemanticPrefix,
   getConfig: () => JSON.parse(JSON.stringify(cfg)),
   computeLayout,
   loadFromLibraryModel,

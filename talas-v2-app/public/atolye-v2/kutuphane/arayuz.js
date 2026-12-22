@@ -15,6 +15,8 @@ window.TALAS.kutuphaneUI = (function(){
  let measuredPartIdx = 0; // Adim 2'de cetvel uzerine yatirilan aktif parca indeksi
  let stepDone = {};  // stepIdx -> true
  let exploded = 0.0;
+ let sheetPickMeshes = [];
+ let hoveredSheetMesh = null;
 
  function esc(s){
   return String(s === null || s === undefined ? '' : s)
@@ -53,11 +55,23 @@ window.TALAS.kutuphaneUI = (function(){
    {
     id: 1, short: '1·Plaka', icon: '🪚',
     title: 'Büyük Plakadan Parçaları Kes',
-    instruction: 'Ham ahşap plakadan tüm parçaları 3 mm tezgâh testere iziyle ayır. Hazır kesik malzemen varsa bu adımı atlayıp doğrudan cetvele geçebilirsin.',
+    instruction: 'Ham ahşap plakadan tüm parçaları 0–0 mm sol üst referans ve 3 mm bıçak iziyle (kerf) işaretle. 3D plakada parçanın üzerine gelince kırmızı ölçü ve 0–0 mm çizim koordinatları açılır.',
     actionLabel: '🪚 Büyük Plakadan Parçaları Kes (' + totalPcs + ' parça)',
     doneLabel: '✓ Parçalar Plakadan Kesildi · Cetvele Geç →',
     sound: 'cut',
-    chips: item.parts.map(p => ({ qty: p.adet + '×', name: p.ad, size: p.boy + '×' + p.en + ' mm' }))
+    chips: (() => {
+     const Pf = window.TALAS.pafta;
+     const lay = Pf ? Pf.computeLayout(item.parts, { sheetW: 2440, sheetH: 1220, kerf: 3, trim: 0, lockGrain: true }) : null;
+     const sh0 = lay && lay.sheets[0];
+     if(sh0){
+      const out = [];
+      sh0.strips.forEach(st => st.items.forEach(it => {
+       out.push({ qty: it.tag, name: it.ad, size: it.w + '×' + it.h + ' mm · X:' + it.x0 + '–' + it.x1 });
+      }));
+      return out;
+     }
+     return item.parts.map(p => ({ qty: p.adet + '×', name: p.ad, size: p.boy + '×' + p.en + ' mm' }));
+    })()
    },
    {
     id: 2, short: '2·Cetvel', icon: '📏',
@@ -416,15 +430,88 @@ window.TALAS.kutuphaneUI = (function(){
   return mesh;
  }
 
- // ADIM 1: Buyuk ham plakadan 3 mm bicak iziyle parcalari kesme (3D plaka gorunumu)
+ // 3D Plaka uzerindeki parcanin ust yuzeyine anlamli harf kodu + 0-0 mm aralik yazan ahsap doku
+ function makeSheetPieceMat(tag, rangeTxt, isBrace){
+  const T = window.THREE;
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = isBrace ? '#b9834b' : '#d6a468';
+  ctx.fillRect(0, 0, 256, 128);
+  // Ince ahsap damar cizgileri
+  ctx.strokeStyle = isBrace ? 'rgba(72,40,14,0.22)' : 'rgba(92,56,22,0.18)';
+  ctx.lineWidth = 2;
+  for(let y = 8; y < 128; y += 11){
+   ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y + ((y % 22 === 0) ? 2 : -2)); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(35,18,6,0.55)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(2, 2, 252, 124);
+  // Anlamli harf kodu (A1, B1, D1, K1...) + 0-620 araligi
+  ctx.fillStyle = '#1b0f05';
+  ctx.font = 'bold 42px monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(tag, 128, 48);
+  ctx.fillStyle = '#5c1810';
+  ctx.font = 'bold 26px monospace';
+  ctx.fillText(rangeTxt, 128, 96);
+  const tex = new T.CanvasTexture(c);
+  if(T.SRGBColorSpace) tex.colorSpace = T.SRGBColorSpace;
+  return new T.MeshStandardMaterial({ map: tex, roughness: 0.72, metalness: 0.04 });
+ }
+
+ function makeSheetAxisRulerMat(maxMm){
+  const T = window.THREE;
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 96;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#1e2724';
+  ctx.fillRect(0, 0, 1024, 96);
+  ctx.fillStyle = '#c9332b';
+  ctx.fillRect(0, 0, 74, 96);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 24px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('0,0', 37, 56);
+  ctx.strokeStyle = '#ffd27d';
+  ctx.fillStyle = '#f5eedc';
+  ctx.font = 'bold 22px monospace';
+  for(let mm = 100; mm <= maxMm; mm += 100){
+   const x = (mm / maxMm) * 1024;
+   const major = (mm % 500 === 0);
+   ctx.lineWidth = major ? 3 : 1.5;
+   ctx.beginPath(); ctx.moveTo(x, 96); ctx.lineTo(x, major ? 44 : 68); ctx.stroke();
+   if(major && x > 80 && x < 990){
+    ctx.fillText(mm + 'mm', x, 30);
+   }
+  }
+  const tex = new T.CanvasTexture(c);
+  if(T.SRGBColorSpace) tex.colorSpace = T.SRGBColorSpace;
+  return new T.MeshStandardMaterial({ map: tex, roughness: 0.5, metalness: 0.1 });
+ }
+
+ function hideSheetOverlay(){
+  sheetPickMeshes = [];
+  hoveredSheetMesh = null;
+  const pop = document.getElementById('lib-sheet-popup');
+  if(pop) pop.style.display = 'none';
+  const bar = document.getElementById('lib-sheet-ruler-bar');
+  if(bar) bar.style.display = 'none';
+ }
+
+ // ADIM 1: Buyuk ham plakadan 0-0 mm referans & 3 mm bicak iziyle parcalari kesme (3D plaka gorunumu)
  function renderSheetCut3D(item, wood, braceWood){
   const stage = activeScene.stage;
   const benchY = 80;
   const isDone = !!stepDone[1];
   const Pf = window.TALAS.pafta;
   const sheetW = 2440, sheetH = 1220, kerf = 3;
-  const layout = Pf ? Pf.computeLayout(item.parts, { sheetW, sheetH, kerf, trim: 10, lockGrain: true }) : null;
+  // Sol ust kose tam 0-0 mm sifirlanmis referans (trim: 0) -> ilk parca 0-620, sonraki 623-1243!
+  const layout = Pf ? Pf.computeLayout(item.parts, { sheetW, sheetH, kerf, trim: 0, lockGrain: true }) : null;
   const sh = layout && layout.sheets[0];
+  sheetPickMeshes = [];
+  hoveredSheetMesh = null;
 
   const sc = 230 / sheetW; // ~230 birim x 115 birim tam tezgaha sigan buyuk plaka
   const pw = sheetW * sc, pd = sheetH * sc, pt = 2.6;
@@ -432,6 +519,10 @@ window.TALAS.kutuphaneUI = (function(){
 
   // Ham plaka zemini (artik alan koyu ahsap / tezgah kontrastli)
   activeScene.box(0, benchY + pt / 2, 0, pw, pt * 0.75, pd, activeScene.mats.darkMetal, stage);
+  // 0,0 mm sol ust sifir referans cetveli (ust kenar boyunca) + kirmizi 0-0 kose blogu
+  const axisMat = makeSheetAxisRulerMat(sheetW);
+  activeScene.box(0, benchY + pt * 0.65, z0 - 4.4, pw, 1.4, 8.2, axisMat, stage);
+  activeScene.box(x0 - 3.6, benchY + pt * 0.85, z0 - 4.4, 7.2, 2.0, 8.2, activeScene.mats.cutLine, stage);
 
   if(sh){
    sh.strips.forEach((st, sIdx) => {
@@ -440,8 +531,30 @@ window.TALAS.kutuphaneUI = (function(){
      const spreadZ = isDone ? (sIdx * 2.2) : 0;
      const px = x0 + (it.x + it.w / 2) * sc + spreadX;
      const pz = z0 + (it.y + it.h / 2) * sc + spreadZ;
-     const mat = /^K/i.test(it.kod) ? braceWood : wood;
-     activeScene.box(px, benchY + pt / 2 + (isDone ? 0.6 : 0.2), pz, Math.max(2, it.w * sc), pt, Math.max(2, it.h * sc), mat, stage);
+     const isBrace = /^K|^D/i.test(it.tag || it.kod);
+     const topMat = makeSheetPieceMat(it.tag || it.kod, it.x0 + '–' + it.x1, isBrace);
+     const mesh = activeScene.box(px, benchY + pt / 2 + (isDone ? 0.6 : 0.2), pz, Math.max(2, it.w * sc), pt, Math.max(2, it.h * sc), topMat, stage);
+     const nextInStrip = st.items[iIdx + 1] || null;
+     mesh.userData.sheetPart = {
+      tag: it.tag || it.kod,
+      kod: it.kod,
+      ad: it.ad,
+      w: it.w,
+      h: it.h,
+      kalinlik: it.kalinlik || 18,
+      aci: it.aci || '',
+      x0: it.x0,
+      x1: it.x1,
+      y0: it.y0,
+      y1: it.y1,
+      stripNo: it.stripNo || (sIdx + 1),
+      stripH: st.h,
+      kerf,
+      nextTag: nextInStrip ? (nextInStrip.tag || nextInStrip.kod) : null,
+      nextX0: nextInStrip ? nextInStrip.x0 : null,
+      nextX1: nextInStrip ? nextInStrip.x1 : null
+     };
+     sheetPickMeshes.push(mesh);
     });
    });
    // Kirmizi 3 mm boyuna (rip) ve enine (crosscut) tezgah testere bicak kesim hatlari
@@ -458,15 +571,145 @@ window.TALAS.kutuphaneUI = (function(){
    }
   }
 
+  // 0-0 mm Cizim Destek Seridi (alt panel) — serit serit 0-620 +3mm 623-1243 ozeti
+  const bar = document.getElementById('lib-sheet-ruler-bar');
+  if(bar && sh){
+   const firstStrip = sh.strips[0];
+   const stripHtml = sh.strips.slice(0, 3).map(st =>
+    '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">' +
+     '<strong style="color:#ff9f87;min-width:96px">Şerit ' + st.stripNo + ' (Y:' + Math.round(st.y) + '–' + Math.round(st.y + st.h) + ')</strong>' +
+     st.items.map((it, idx) =>
+      (idx > 0 ? '<span style="color:#ff6b4a;font-weight:800;font-size:10px">+' + kerf + '</span>' : '') +
+      '<button type="button" class="sheet-coord-pill" data-sheet-tag="' + esc(it.tag) + '" style="background:rgba(201,51,43,.22);border:1px solid rgba(224,74,50,.65);color:#fff4ec;border-radius:6px;padding:2px 7px;font-size:11px;font-family:monospace;cursor:pointer">' +
+       '<strong>' + esc(it.tag) + '</strong> ' + it.x0 + '–' + it.x1 + ' mm' +
+      '</button>'
+     ).join('') +
+    '</div>'
+   ).join('');
+   bar.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap">' +
+     '<span style="font-weight:800;color:#ffd27d;font-size:11px">📐 0–0 mm ÇİZİM DESTEĞİ · KERF: ' + kerf + ' mm</span>' +
+     '<span style="font-size:10.5px;color:#c9d6cf">A: Ayak · B: Basamak · D: Dikme · K: Kiriş · T: Tabla · Y: Yan</span>' +
+    '</div>' +
+    '<div style="display:grid;gap:4px">' + stripHtml + '</div>';
+   bar.style.display = 'block';
+   bar.querySelectorAll('.sheet-coord-pill').forEach(btn => {
+    btn.addEventListener('pointerenter', () => {
+     const m = sheetPickMeshes.find(x => x.userData.sheetPart && x.userData.sheetPart.tag === btn.dataset.sheetTag);
+     if(m) showSheetPartPopup(m, null);
+    });
+    btn.addEventListener('click', () => {
+     const m = sheetPickMeshes.find(x => x.userData.sheetPart && x.userData.sheetPart.tag === btn.dataset.sheetTag);
+     if(m) showSheetPartPopup(m, null);
+    });
+   });
+  }
+
   activeScene.setCallouts([
+   {
+    pos: [x0 + 8, benchY + 11, z0 - 4],
+    title: '0–0 mm Referans',
+    sub: 'Sol üst sıfır noktası · +' + kerf + ' mm kerf',
+    tone: 'err'
+   },
    {
     pos: [0, benchY + 12, -pd * 0.32],
     title: isDone ? '✓ Parçalar Plakadan Ayrıldı' : 'Ham Plaka 2440×1220 mm · 3 mm İz',
-    sub: sh ? (sh.ripCuts.length + ' boyuna · ' + sh.crossCuts.length + ' enine kesim hattı') : '3 mm tezgâh testere izi',
+    sub: sh ? (sh.ripCuts.length + ' boyuna · ' + sh.crossCuts.length + ' enine kesim · Üzerine gel → ölçüyü gör') : '3 mm tezgâh testere izi',
     tone: isDone ? 'ok' : 'err'
    }
   ]);
   activeScene.render();
+ }
+
+ function showSheetPartPopup(mesh, clientEvt){
+  const pop = document.getElementById('lib-sheet-popup');
+  const viewEl = document.getElementById('lib-3d-view');
+  if(!pop || !viewEl || !mesh || !mesh.userData.sheetPart) return;
+  if(hoveredSheetMesh && hoveredSheetMesh !== mesh && hoveredSheetMesh.material && hoveredSheetMesh.material.emissive){
+   hoveredSheetMesh.material.emissive.setHex(0x000000);
+  }
+  hoveredSheetMesh = mesh;
+  if(mesh.material && mesh.material.emissive){
+   mesh.material.emissive.setHex(0x631910);
+   if(activeScene) activeScene.render();
+  }
+  const d = mesh.userData.sheetPart;
+  pop.innerHTML =
+   '<div style="background:#c9332b;padding:7px 11px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px;color:#fff">' +
+    '<span>' + esc(d.tag) + ' · ' + esc(d.ad) + '</span>' +
+    '<span style="background:rgba(0,0,0,.28);padding:2px 6px;border-radius:5px;font-size:10.5px">Şerit ' + d.stripNo + '</span>' +
+   '</div>' +
+   '<div style="padding:9px 11px;display:grid;gap:5px;color:#fff6ef;font-size:12px">' +
+    '<div><strong>Net Ölçü:</strong> ' + d.w + ' × ' + d.h + ' × ' + d.kalinlik + ' mm' + (d.aci ? ' · <em style="color:#ffd27d">' + esc(d.aci) + '</em>' : '') + '</div>' +
+    '<div style="border-top:1px solid rgba(255,255,255,.14);padding-top:5px;display:grid;gap:3px">' +
+     '<div><strong style="color:#ff9f87">X (0–0 mm):</strong> <span style="font-family:monospace;font-weight:800;font-size:13px">' + d.x0 + ' – ' + d.x1 + ' mm</span>' + (d.x0 > 0 ? ' <small style="color:#ffd27d">(+' + d.kerf + ' mm kerf)</small>' : ' <small style="color:#8cf2be">(sıfır kenar)</small>') + '</div>' +
+     '<div><strong style="color:#ff9f87">Y (0–0 mm):</strong> <span style="font-family:monospace;font-weight:800">' + d.y0 + ' – ' + d.y1 + ' mm</span>' + (d.y0 > 0 ? ' <small style="color:#ffd27d">(+' + d.kerf + ' mm kerf)</small>' : '') + '</div>' +
+     (d.nextTag ? '<div style="font-size:11px;color:#d6e4dc;margin-top:2px">Sonraki (<strong>' + esc(d.nextTag) + '</strong>): <span style="font-family:monospace">' + d.nextX0 + '–' + d.nextX1 + ' mm</span></div>' : '') +
+    '</div>' +
+   '</div>';
+  const rect = viewEl.getBoundingClientRect();
+  let left = 16, top = 56;
+  if(clientEvt){
+   left = Math.min(rect.width - 285, Math.max(10, clientEvt.clientX - rect.left + 16));
+   top = Math.min(rect.height - 150, Math.max(46, clientEvt.clientY - rect.top - 18));
+  }
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+  pop.style.display = 'block';
+ }
+
+ function bindSheetHoverPopup(viewEl){
+  if(!viewEl) return;
+  let pop = document.getElementById('lib-sheet-popup');
+  if(!pop){
+   pop = document.createElement('div');
+   pop.id = 'lib-sheet-popup';
+   pop.style.cssText = 'position:absolute;z-index:26;pointer-events:none;display:none;width:270px;background:rgba(28,17,16,.96);border:2px solid #e04a32;border-radius:11px;box-shadow:0 14px 32px rgba(0,0,0,.5);overflow:hidden;font-family:system-ui,sans-serif;';
+   viewEl.appendChild(pop);
+  }
+  let bar = document.getElementById('lib-sheet-ruler-bar');
+  if(!bar){
+   bar = document.createElement('div');
+   bar.id = 'lib-sheet-ruler-bar';
+   bar.style.cssText = 'position:absolute;left:12px;right:12px;bottom:34px;z-index:22;display:none;background:rgba(20,27,25,.92);border:1px solid rgba(224,74,50,.55);border-radius:10px;padding:8px 11px;backdrop-filter:blur(6px);max-height:112px;overflow-y:auto;';
+   viewEl.appendChild(bar);
+  }
+  const T = window.THREE;
+  if(!T) return;
+  const raycaster = new T.Raycaster();
+  const mouse = new T.Vector2();
+  viewEl.addEventListener('pointermove', e => {
+   if(activeStep !== 1 || !sheetPickMeshes.length || !activeScene || !activeScene.cam) return;
+   const canvas = activeScene.renderer && activeScene.renderer.domElement;
+   if(!canvas) return;
+   const r = canvas.getBoundingClientRect();
+   if(!r.width || !r.height) return;
+   mouse.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+   mouse.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+   raycaster.setFromCamera(mouse, activeScene.cam);
+   const hits = raycaster.intersectObjects(sheetPickMeshes, false);
+   if(hits.length){
+    viewEl.style.cursor = 'pointer';
+    showSheetPartPopup(hits[0].object, e);
+   }else{
+    viewEl.style.cursor = '';
+    if(hoveredSheetMesh && hoveredSheetMesh.material && hoveredSheetMesh.material.emissive){
+     hoveredSheetMesh.material.emissive.setHex(0x000000);
+     hoveredSheetMesh = null;
+     activeScene.render();
+    }
+    pop.style.display = 'none';
+   }
+  });
+  viewEl.addEventListener('pointerleave', () => {
+   if(hoveredSheetMesh && hoveredSheetMesh.material && hoveredSheetMesh.material.emissive){
+    hoveredSheetMesh.material.emissive.setHex(0x000000);
+    hoveredSheetMesh = null;
+    if(activeScene) activeScene.render();
+   }
+   pop.style.display = 'none';
+  });
  }
 
  // ADIM 2: Iki Duzlemli (cm / mm) Tezgah Cetveli — Her parcayi tek tek yatirip olc!
@@ -656,6 +899,7 @@ window.TALAS.kutuphaneUI = (function(){
   const ghostMat = activeScene.mats.ghostTarget;
 
   if(activeStep === 1){ renderSheetCut3D(item, wood, braceWood); return; }
+  hideSheetOverlay();
   if(activeStep === 2){ renderRulerMeasure3D(item, wood, braceWood); return; }
   if(activeStep >= 3 && activeStep <= 5){ renderBenchPrep3D(item, wood, braceWood); return; }
 
@@ -1562,6 +1806,7 @@ window.TALAS.kutuphaneUI = (function(){
   const viewEl = document.getElementById('lib-3d-view');
   activeScene = window.TALAS.sahne3d.create(viewEl);
   if(activeScene.setBackdropMode) activeScene.setBackdropMode('workshop');
+  bindSheetHoverPopup(viewEl);
   const face=document.getElementById('lib-face');
   if(activeScene.yuz)activeScene.yuz.bind(face,document.getElementById('lib-solo'),document.getElementById('lib-normal'));
   else face.hidden=true;
