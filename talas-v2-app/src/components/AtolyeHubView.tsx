@@ -620,7 +620,7 @@ export function AtolyeHubView({
             <div className="bg-[#FAF8F3] border border-[#222321]/12 rounded-xl p-6 space-y-3">
               <h3 className="font-editorial text-xl text-[#222321]">İlerleme Yedeği (JSON)</h3>
               <p className="text-xs text-[#595B55] leading-relaxed">
-                Tüm 3B makine puanları, parkur görevleri ve tamamlanan mobilya planlarını tek dosyada
+                Tüm 3B makine puanlarını, parkur görevlerini ve tamamlanan mobilya planlarını tek dosyada
                 yedekleyip farklı bir tarayıcıya aktarabilirsin.
               </p>
               <div className="flex flex-wrap gap-2">

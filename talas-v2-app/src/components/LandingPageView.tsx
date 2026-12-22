@@ -100,7 +100,7 @@ export function LandingPageView({
             {
               step: '01',
               title: 'Temelleri Öğren',
-              desc: 'Kesme, delme, gönye ve boyamayı gerçek oranlı çizimlerle kavra.',
+              desc: 'Kesmeyi, delmeyi, gönyeyi ve boyamayı gerçek oranlı çizimlerle kavra.',
               cta: 'Öğrenmeye Başla',
               target: 'ogren' as const,
               icon: Compass,

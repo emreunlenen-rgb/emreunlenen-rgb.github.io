@@ -235,7 +235,7 @@ export function OgrenMasteryView({
         />
         <div className="px-6 sm:px-10 py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-white leading-tight">
-            Kesme, delme ve birleştirmeyi öğren.
+            Kesmeyi, delmeyi ve birleştirmeyi öğren.
           </h1>
 
           <div className="flex items-center gap-4 bg-white/10 border border-white/15 rounded-xl px-5 py-3 shrink-0">
@@ -252,7 +252,7 @@ export function OgrenMasteryView({
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:text-[#F3D89E] cursor-pointer"
             >
               <Compass className="w-4 h-4 text-[#E5B869]" />
-              <span>Makine & Alet Rehberi →</span>
+              <span>Makine ve Alet Rehberi →</span>
             </button>
           </div>
         </div>
