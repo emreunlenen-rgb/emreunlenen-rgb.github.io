@@ -382,7 +382,7 @@ window.TALAS.sahne3d = (function(){
 
   const scene = new T.Scene();
   scene.background = new T.Color(0x1f272c);
-  const cam = new T.PerspectiveCamera(44, 1, 0.5, 4500);
+  const cam = new T.PerspectiveCamera(44, 1, 2.5, 2800);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -560,7 +560,8 @@ window.TALAS.sahne3d = (function(){
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, { left: -460, right: 460, top: 460, bottom: -460, far: 1200 });
   sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.bias = -0.0003;
+  sun.shadow.bias = -0.0005;
+  sun.shadow.normalBias = 0.6;
   scene.add(sun);
   const rimLight = new T.DirectionalLight(0xd9ecff, 0.62);
   rimLight.position.set(280, 240, -190);
@@ -568,7 +569,7 @@ window.TALAS.sahne3d = (function(){
 
   // Atolye odasi (soguk mat zemin & arka plan — sicak ahsap parcalar goz yormadan one cikar)
   // Akilli duvar gizleme: kamera hangi tarafa donerse o duvar otomatik gizlenir, gorusu kesmez!
-  addBox(0, -2, 0, 840, 4, 620, mats.floor);
+  const studioFloor = addBox(0, -2, 0, 840, 4, 620, mats.floor);
   const wallBackGroup = new T.Group();
   scene.add(wallBackGroup);
   addBox(0, 150, -302, 844, 300, 5, 0x27363b, wallBackGroup);
@@ -867,6 +868,7 @@ window.TALAS.sahne3d = (function(){
    // Akilli duvar & tavan kirisi gizleme: kamera duvarin arkasina veya ust bakisa gecince otomatik sakla
    const isTop = api.mode === 2;
    const inWorkshop = backdropMode === 'workshop';
+   studioFloor.visible = !inWorkshop;
    wallLeft.visible = !inWorkshop && !isTop && cam.position.x > -175;
    wallRight.visible = !inWorkshop && !isTop && cam.position.x < 175;
    wallBackGroup.visible = !inWorkshop && !isTop && cam.position.z > -115;
@@ -1130,10 +1132,39 @@ window.TALAS.sahne3d = (function(){
    grp.add(backWall, leftWall, rightWall, ceilingBeams);
    grp.userData.cutaway = { backWall, leftWall, rightWall, ceilingBeams };
 
-   const wallMat = new T.MeshStandardMaterial({ color: 0xeae3d5, roughness: 0.94, metalness: 0.02 });
-   const floorMat = new T.MeshStandardMaterial({ color: 0xcfc7b8, roughness: 0.88, metalness: 0.04 });
-   const beamMat = new T.MeshStandardMaterial({ color: 0x222725, roughness: 0.55, metalness: 0.42 });
-   const glassMat = new T.MeshBasicMaterial({ color: 0xf6f8f2 });
+   const wallMat = new T.MeshStandardMaterial({ color: 0xeee8dc, roughness: 0.94, metalness: 0.01 });
+   // Yumuşak İskandinav mat beton / açık taş zemin dokusu (Z-fighting sıfır, yüksek okunabilirlik)
+   const fc = document.createElement('canvas');
+   fc.width = 512; fc.height = 512;
+   const fg = fc.getContext('2d');
+   fg.fillStyle = '#ddd6c8';
+   fg.fillRect(0, 0, 512, 512);
+   for(let i = 0; i < 1800; i++){
+    const sx = (i * 97) % 512, sy = (i * 193) % 512;
+    fg.fillStyle = i % 2 ? 'rgba(255,252,245,0.22)' : 'rgba(140,130,115,0.09)';
+    fg.fillRect(sx, sy, 3, 3);
+   }
+   fg.strokeStyle = 'rgba(130, 122, 108, 0.14)';
+   fg.lineWidth = 2;
+   for(let p = 0; p <= 512; p += 128){
+    fg.beginPath(); fg.moveTo(p, 0); fg.lineTo(p, 512); fg.stroke();
+    fg.beginPath(); fg.moveTo(0, p); fg.lineTo(512, p); fg.stroke();
+   }
+   const floorTex = new T.CanvasTexture(fc);
+   floorTex.colorSpace = T.SRGBColorSpace;
+   floorTex.wrapS = floorTex.wrapT = T.RepeatWrapping;
+   floorTex.repeat.set(6, 6);
+   floorTex.anisotropy = maxAniso;
+   const floorMat = new T.MeshStandardMaterial({
+    map: floorTex,
+    roughness: 0.92,
+    metalness: 0.02,
+    polygonOffset: true,
+    polygonOffsetFactor: 2,
+    polygonOffsetUnits: 2
+   });
+   const beamMat = new T.MeshStandardMaterial({ color: 0x262c29, roughness: 0.58, metalness: 0.35 });
+   const glassMat = new T.MeshBasicMaterial({ color: 0xf7f9f4 });
 
    function rmBox(x, y, z, w, h, d, mat, parent, rz){
     const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat);
@@ -1144,8 +1175,8 @@ window.TALAS.sahne3d = (function(){
     return m;
    }
 
-   // Geniş sıcak beton / açık taş atölye zemini (daima görünür)
-   rmBox(0, -1.2, 0, 860, 2.4, 860, floorMat, grp);
+   // Geniş sıcak mat taş atölye zemini (üst yüzeyi y = -0.25 — mobilya ayaklarıyla çakışmaz)
+   rmBox(0, -2.25, 0, 960, 4, 960, floorMat, grp);
 
    // Arka duvar (krem sıcak sıva) + kolonlar + raflar + konsol + keresteler (kamera arkaya geçince otomatik gizlenir)
    rmBox(0, 190, -340, 860, 380, 10, wallMat, backWall);
@@ -1168,14 +1199,14 @@ window.TALAS.sahne3d = (function(){
    // Sağ duvar (kamera sağa geçince otomatik gizlenir)
    rmBox(420, 190, 0, 10, 380, 860, wallMat, rightWall);
 
-   // Sol duvar (gün ışığı pencereli — kamera sola geçince otomatik gizlenir)
+   // Sol duvar (gün ışığı pencereli — kamera sola geçince otomatik gizlenir, çakışmasız cam ve kayıtlar)
    rmBox(-420, 32, 0, 10, 64, 860, wallMat, leftWall);
    rmBox(-420, 355, 0, 10, 50, 860, wallMat, leftWall);
-   rmBox(-420, 190, -280, 10, 380, 150, wallMat, leftWall);
-   rmBox(-420, 190, 280, 10, 380, 150, wallMat, leftWall);
-   rmBox(-422, 192, 0, 2, 260, 410, glassMat, leftWall);
-   for(let z = -180; z <= 180; z += 60) rmBox(-415, 192, z, 6, 260, 4, beamMat, leftWall);
-   for(let y = 95; y <= 290; y += 65) rmBox(-415, y, 0, 6, 4, 410, beamMat, leftWall);
+   rmBox(-420, 192, -315, 10, 260, 220, wallMat, leftWall);
+   rmBox(-420, 192, 315, 10, 260, 220, wallMat, leftWall);
+   rmBox(-424, 192, 0, 2, 260, 410, glassMat, leftWall);
+   for(let z = -180; z <= 180; z += 60) rmBox(-414, 192, z, 5, 258, 4, beamMat, leftWall);
+   for(let y = 95; y <= 290; y += 65) rmBox(-414, y, 0, 5, 4, 408, beamMat, leftWall);
 
    // Siyah çelik tavan kirişleri (yüksek tavan y=378 + üst bakışta/yüksek açıda otomatik gizlenir!)
    rmBox(0, 378, -330, 840, 12, 12, beamMat, ceilingBeams);
