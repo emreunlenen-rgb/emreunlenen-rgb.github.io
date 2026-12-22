@@ -178,7 +178,7 @@ export function AtolyeHubView({
     setBackupNotice(
       ok
         ? 'Yedek başarıyla geri yüklendi!'
-        : 'Geçersiz yedek dosyası. Lütfen TALAŞ JSON yedeği seçin.'
+        : 'Geçersiz yedek dosyası. Lütfen TALAŞ JSON yedeği seç.'
     );
   };
 
@@ -200,7 +200,7 @@ export function AtolyeHubView({
       {activeTab !== 'defter' && (
         <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FAF8F3] border border-[#222321]/12 rounded-lg px-5 py-3.5">
           <div className="text-xs text-[#4E504B]">
-            <strong className="text-[#222321]">Hazır Proje Yükle:</strong> 21 mimari mobilyadan birinin
+            <strong className="text-[#222321]">Hazır Proje Yükle:</strong> Hazır mobilya modellerinden birinin
             kesim listesini tek tıkla aktarıp düzenleyebilirsin.
           </div>
           <select
@@ -590,7 +590,7 @@ export function AtolyeHubView({
             >
               <h3 className="font-editorial text-xl text-[#222321]">Atölye Kimliği</h3>
               <label className="block space-y-1 text-xs">
-                <span className="text-[#595B55]">Adınız</span>
+                <span className="text-[#595B55]">Adın</span>
                 <input
                   type="text"
                   value={displayName}
@@ -621,7 +621,7 @@ export function AtolyeHubView({
               <h3 className="font-editorial text-xl text-[#222321]">İlerleme Yedeği (JSON)</h3>
               <p className="text-xs text-[#595B55] leading-relaxed">
                 Tüm 3B makine puanları, parkur görevleri ve tamamlanan mobilya planlarını tek dosyada
-                yedekleyip farklı bir tarayıcıya aktarabilirsiniz.
+                yedekleyip farklı bir tarayıcıya aktarabilirsin.
               </p>
               <div className="flex flex-wrap gap-2">
                 <button

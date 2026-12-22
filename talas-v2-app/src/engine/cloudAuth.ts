@@ -73,7 +73,7 @@ export function saveRollbackSnapshot(): void {
 export function restoreRollbackSnapshot(): {ok: boolean; count: number; message: string} {
   try {
     const raw = localStorage.getItem(ROLLBACK_KEY);
-    if (!raw) return {ok: false, count: 0, message: 'Geri alınacak göç yedeği bulunamadı.'};
+    if (!raw) return {ok: false, count: 0, message: 'Geri alınacak yerel yedek bulunamadı.'};
     const parsed = JSON.parse(raw) as {data?: Record<string, string>};
     if (!parsed.data) return {ok: false, count: 0, message: 'Yedek biçimi geçersiz.'};
     let count = 0;
@@ -83,7 +83,7 @@ export function restoreRollbackSnapshot(): {ok: boolean; count: number; message:
         count++;
       }
     }
-    return {ok: true, count, message: `${count} yerel kayıt göç öncesi haline geri alındı.`};
+    return {ok: true, count, message: `${count} yerel kayıt önceki haline geri yüklendi.`};
   } catch {
     return {ok: false, count: 0, message: 'Yedek geri yüklenemedi.'};
   }
@@ -169,7 +169,7 @@ export async function signInGoogleAndSync(): Promise<{
     if (code === 'auth/unauthorized-domain') {
       return {
         ok: false,
-        message: `Bu alan adı (${window.location.hostname}) henüz Firebase Console > Authorized domains listesinde değil. Misafir modu aktif ve kayıtların tarayıcıda güvende.`,
+        message: 'Google ile giriş bu alan adında henüz etkin değil. Misafir modunda devam edebilirsin; kayıtların tarayıcıda güvende.',
       };
     }
     if (code === 'auth/popup-closed-by-user') {

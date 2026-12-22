@@ -27,7 +27,7 @@ export function LandingPageView({
           <div className="lg:col-span-6 space-y-6">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-[#F3D89E]">
               <Sparkles className="w-4 h-4" />
-              <span>Yapay Zekâ Destekli 3B Marangozluk Stüdyosu</span>
+              <span>Yapay Zeka Destekli 3B Marangozluk Stüdyosu</span>
             </div>
 
             <h1 className="font-editorial text-4xl sm:text-5xl xl:text-6xl font-bold leading-[1.08] tracking-tight text-white">
@@ -35,7 +35,7 @@ export function LandingPageView({
             </h1>
 
             <p className="text-base sm:text-lg text-[#D5E0D9] leading-relaxed max-w-xl">
-              Ahşap işçiliğini görerek öğren, 21 hazır modeli veya evindeki boşluğu 3B prova et, telefonunla 1:1 gerçek boyutunda odana yerleştir.
+              Ahşap işçiliğini görerek öğren, hazır mobilya modellerini veya evindeki boşluğu 3B prova et, telefonunla gerçek boyutunda odana yerleştir.
             </p>
 
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
@@ -108,7 +108,7 @@ export function LandingPageView({
             {
               step: '02',
               title: '3B Tasarla & Prova Et',
-              desc: '21 hazır modeli incele ya da odanın fotoğrafını yükleyip özel plan çıkar.',
+              desc: 'Hazır mobilya modellerini incele ya da fotoğraf yükleyip kendi ölçüne göre plan çıkar.',
               cta: 'Mobilyalara Git',
               target: 'mobilya' as const,
               icon: Box,
@@ -116,7 +116,7 @@ export function LandingPageView({
             {
               step: '03',
               title: 'Atölyede Üret',
-              desc: '0–0 mm kesim paftasını, m³ maliyetini ve 3B makine kılavuzlarını kullan.',
+              desc: '3 mm kerfli kesim paftasını, m³ maliyetini ve 3B makine kılavuzlarını kullan.',
               cta: 'Atölyeyi Aç',
               target: 'home' as const,
               icon: Layers,

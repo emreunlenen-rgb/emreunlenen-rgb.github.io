@@ -370,7 +370,11 @@ export function AiRoomDesignerView({
               ) : (
                 <>
                   <Sparkles className="w-4 h-4 text-[#E5B869]" />
-                  <span>Boşluğa Özel Mobilya Planı Üret</span>
+                  <span>
+                    {designMode === 'redesign'
+                      ? 'Ölçeklenmiş Mobilya Planı Üret'
+                      : 'Boşluğa Özel Mobilya Planı Üret'}
+                  </span>
                 </>
               )}
             </button>
@@ -385,7 +389,7 @@ export function AiRoomDesignerView({
                   Özel tasarım planın burada oluşacak
                 </h2>
                 <p className="text-sm sm:text-base text-[#555752] max-w-md mx-auto">
-                  Soldaki alandan boşluğun fotoğrafını yükleyip ölçüleri gir; net kesim listesi, tahmini m³ maliyet ve adım adım montaj planı saniyeler içinde hazırlansın.
+                  Soldaki alandan fotoğrafını yükleyip ölçüleri gir; net kesim listesi, tahmini m³ maliyet ve adım adım montaj planı saniyeler içinde hazırlansın.
                 </p>
               </div>
             ) : (

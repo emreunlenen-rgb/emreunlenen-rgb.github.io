@@ -109,11 +109,12 @@ export async function askGeminiMasterCarpenter(params: {
   const systemInstruction = `Sen TALAŞ atölyesinin hızlı ve pratik marangoz ustası "Dijital Usta"sın.
 Kullanıcı şu an "${params.activeContextLabel}" ekranında ve ekipman düzeyi "${exp.title}".
 KESİN KURALLAR:
-- ÇOK KISA KONUŞ: En fazla 2 veya 3 kısa cümle yaz (toplam 30-45 kelime). Kullanıcı özellikle "detaylı anlat" demedikçe uzatma.
-- Giriş veya nezaket cümlesi ("Tabii ki", "Merhaba", "Harika soru" vb.) YASAK. Doğrudan cevaba gir.
+- En fazla 2 veya 3 kısa ve TAM Türkçe cümle yaz. Kullanıcı özellikle "detaylı anlat" demedikçe uzatma.
+- HER CÜMLE mutlaka yüklemle ve nokta (.) ile eksiksiz bitsin; asla yarım veya yüklemsiz cümle bırakma.
+- Giriş veya nezaket cümlesi ("Tabii ki", "Merhaba", "Harika soru" vb.) kullanma; doğrudan cevaba gir.
 - Net ölçü, açı ve gerekirse tek kısa güvenlik uyarısı ver.
-- Markdown işareti (**, *, #, -) KULLANMA; sadece düz ve akıcı Türkçe cümleler yaz.
-- Şapkalı harf (â, î, û) kullanma; düz harf yaz (ör. tezgah, hala, zeka, kagit).
+- Markdown işareti (**, *, #, -) kullanma; yalnızca doğal, anlaşılır Türkçe cümleler yaz.
+- Şapkalı harf (â, î, û) kullanma; düz harf yaz (ör. tezgah, hala, zeka, kağıt).
 - Kullanıcının ekipmanına (${exp.title}) uygun en pratik yöntemi söyle.`;
 
   const contents = [
@@ -131,7 +132,7 @@ KESİN KURALLAR:
     const res = await callGeminiGenerate(apiKey, {
       systemInstruction: {parts: [{text: systemInstruction}]},
       contents,
-      generationConfig: {temperature: 0.35, maxOutputTokens: 180},
+      generationConfig: {temperature: 0.35, maxOutputTokens: 480},
     });
     if (!res.ok) {
       return {
@@ -140,18 +141,31 @@ KESİN KURALLAR:
         usedApi: false,
       };
     }
-    const data = res.data as {candidates?: Array<{content?: {parts?: Array<{text?: string}>}}>};
+    const data = res.data as {
+      candidates?: Array<{
+        finishReason?: string;
+        content?: {parts?: Array<{text?: string}>};
+      }>;
+    };
+    const cand = data?.candidates?.[0];
     const rawText =
-      data?.candidates?.[0]?.content?.parts
+      cand?.content?.parts
         ?.map((p) => p.text || '')
         .join('')
         .trim() || 'Yanıt üretilemedi, lütfen soruyu biraz daha açık yaz.';
-    const text = rawText
+    let text = rawText
       .replace(/\*\*(.*?)\*\*/g, '$1')
       .replace(/__(.*?)__/g, '$1')
       .replace(/^[\s•*-]+/gm, '')
       .replace(/^#+\s*/gm, '')
       .trim();
+    // Eğer yanıt herhangi bir sebeple cümle ortasında kesildiyse son tam cümlede bitir
+    if (!/[.!?]$/.test(text)) {
+      const lastEnd = Math.max(text.lastIndexOf('.'), text.lastIndexOf('!'), text.lastIndexOf('?'));
+      if (lastEnd > 15) {
+        text = text.slice(0, lastEnd + 1).trim();
+      }
+    }
     return {
       answer: text,
       source: `${res.model} · ${exp.shortTitle}`,
@@ -230,7 +244,7 @@ function buildParametricFallbackPlan(input: {
     dims: {w, d, h},
     parts,
     steps: [
-      '2440×1220 mm ham plakadan 0–0 mm sol üst referansla ve her kesimde 3 mm kerf bırakarak parçaları kes.',
+      '2440×1220 mm ham plakadan sol üst köşe referansıyla ve her kesimde 3 mm kerf bırakarak parçaları kes.',
       'Tüm kenarları 120 → 180 → 240 kum zımpara ile lif yönünde pürüzsüzleştir ve 2 mm pah kır.',
       'Yan dikmelere Ø8×40 mm kavela deliklerini 2 mm tutkal boşluğuyla aç ve kuru prova yap.',
       'PVA tutkal + paralel işkencelerle gövdeyi sıkıştır, çapraz köşegen ölçerek 90° gönyeyi doğrula.',

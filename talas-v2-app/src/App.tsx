@@ -5,7 +5,6 @@ import {
   Award,
   Compass,
   Contrast,
-  ExternalLink,
   HelpCircle,
   Search,
   SlidersHorizontal,
@@ -684,11 +683,9 @@ export default function App() {
                     <div className="flex flex-wrap items-center gap-2 text-xs text-[#595B55]">
                       <span>{getExperienceMeta(experienceMode).badge}</span>
                       <span aria-hidden="true">·</span>
-                      <span className="font-mono tabular-nums">108 3B Makine</span>
+                      <span>3B Makine Kılavuzları</span>
                       <span aria-hidden="true">·</span>
-                      <span className="font-mono tabular-nums">5 Temel Beceri</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-mono tabular-nums">13 Mobilya Planı</span>
+                      <span>Kesim ve Maliyet Planlama</span>
                     </div>
 
                     <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[3.25rem] leading-[1.06] text-[#222321] tracking-tight">
@@ -729,7 +726,7 @@ export default function App() {
                         <div className="text-[#595B55]">
                           {lastVisitedProduct
                             ? 'Kaldığın yerden devam et'
-                            : '108 Cihazda 3B Stüdyo ve 2.160 Etkinlik Hazır'}
+                            : '3B Makine Stüdyosu ve Etkileşimli Görevler Hazır'}
                         </div>
                         <div className="font-medium text-[#222321]">
                           {resumeProduct.fullName} ·{' '}
@@ -788,9 +785,9 @@ export default function App() {
                   className="text-left p-5 rounded-lg bg-[#FAF8F3] border border-[#222321]/12 hover:border-[#D69A4A] transition-colors cursor-pointer flex items-center justify-between gap-4"
                 >
                   <div>
-                    <div className="font-mono text-[11px] text-[#79543B]">ÖĞREN · 25 GÖREV</div>
+                    <div className="font-mono text-[11px] text-[#79543B]">ÖĞREN</div>
                     <div className="font-editorial text-lg text-[#222321] mt-0.5">
-                      5 Temel Ustalık Parkuru
+                      Temel Ustalık Parkurları
                     </div>
                     <div className="text-xs text-[#595B55] mt-1">
                       Kerf, kavela, 45° gönye, çekmece rayı ve masa kayıt hesabı
@@ -805,7 +802,7 @@ export default function App() {
                   className="text-left p-5 rounded-lg bg-[#FAF8F3] border border-[#222321]/12 hover:border-[#D69A4A] transition-colors cursor-pointer flex items-center justify-between gap-4"
                 >
                   <div>
-                    <div className="font-mono text-[11px] text-[#79543B]">MOBİLYA · 13 MODEL</div>
+                    <div className="font-mono text-[11px] text-[#79543B]">MOBİLYA</div>
                     <div className="font-editorial text-lg text-[#222321] mt-0.5">
                       Mimari İmalat Kütüphanesi
                     </div>
@@ -911,7 +908,7 @@ export default function App() {
                         onChange={(e) => setSelectedCategory(e.target.value)}
                         className="w-full px-3 py-2.5 rounded-md bg-[#FAF8F3] border border-[#222321]/18 text-sm text-[#222321]"
                       >
-                        <option value="all">Tüm Kategoriler (9)</option>
+                        <option value="all">Tüm Kategoriler</option>
                         {CATALOG_CATEGORIES.map((c) => (
                           <option key={c.slug} value={c.slug}>
                             {c.number}. {c.name}
@@ -989,7 +986,7 @@ export default function App() {
             <section id="kategoriler" className="max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-12 py-16 space-y-10">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="space-y-2">
-                  <div className="text-xs font-mono text-[#79543B]">ATÖLYE BÖLÜMLERİ · 01 — 09</div>
+                  <div className="text-xs font-mono text-[#79543B]">ATÖLYE BÖLÜMLERİ</div>
                   <h2 className="font-editorial text-3xl sm:text-4xl text-[#222321]">
                     Tematik Makine ve Alet Kütüphanesi
                   </h2>
@@ -1061,60 +1058,13 @@ export default function App() {
               </div>
             </section>
 
-            {/* ============================================================= */}
-            {/* ARCHITECTURE & STANDALONE HTML BAND                           */}
-            {/* ============================================================= */}
-            <section className="border-t border-[#222321]/12 bg-[#222321] text-[#F4F0E8] py-14">
-              <div className="max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                <div className="lg:col-span-7 space-y-3">
-                  <div className="text-xs font-mono text-[#D69A4A]">
-                    TALAŞ v2 · EMREUNLENEN.COM/TALAS İÇİN HAZIR MİMARİ
-                  </div>
-                  <h2 className="font-editorial text-2xl sm:text-3xl text-[#F4F0E8]">
-                    172 Bağımsız HTML Sayfası ve Modüler 3B Motor
-                  </h2>
-                  <p className="text-sm text-[#F4F0E8]/75 leading-relaxed max-w-2xl">
-                    Tüm kütüphane göreli bağlantılarla çalışan <span className="font-mono">kilavuzlar/</span>{' '}
-                    klasöründe 1 ana katalog, 9 kategori, 54 cihaz türü ve 108 ürün sayfası olarak
-                    üretilmiştir. 54 cihaz türünün tamamı özgün 3B PBR model, canlı çalışma animasyonu
-                    ve 20 oyunlaştırılmış görevle hazırdır.
-                  </p>
-                </div>
-                <div className="lg:col-span-5 flex flex-wrap gap-3 lg:justify-end">
-                  <a
-                    href="./kilavuzlar/index.html"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-white text-[#1E201D] text-xs font-semibold hover:bg-[#D8BE98]"
-                  >
-                    <span>kilavuzlar/index.html</span>
-                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                  </a>
-                  <a
-                    href="./kilavuzlar/progress.json"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md border border-[#F4F0E8]/22 text-xs text-[#F4F0E8] hover:border-[#D69A4A]"
-                  >
-                    <span>progress.json</span>
-                  </a>
-                  <a
-                    href="./kilavuzlar/catalog.json"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md border border-[#F4F0E8]/22 text-xs text-[#F4F0E8] hover:border-[#D69A4A]"
-                  >
-                    <span>catalog.json</span>
-                  </a>
-                </div>
-              </div>
-            </section>
           </>
         )}
       </main>
 
-      <footer className="bg-[#F4F0E8] border-t border-[#222321]/12 py-8">
-        <div className="max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#595B55]">
-          <div>
-            TALAŞ v2 · Ustalık Defteri & İnteraktif 3B Atölye Akademisi · İlerleme bu tarayıcıda tutulur.
-          </div>
-          <div>
-            Eğitim amaçlı ölçü ve 3B atölye alıştırmalarıdır; gerçek makine güvenliği sertifikası yerine geçmez.
-          </div>
+      <footer className="bg-[#F8F7F4] border-t border-[#222321]/10 py-6">
+        <div className="max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-12 flex items-center justify-center text-xs text-[#6B6E68]">
+          <span>TALAŞ · 3B Marangozluk ve Mobilya Stüdyosu</span>
         </div>
       </footer>
 
@@ -1147,7 +1097,7 @@ export default function App() {
                     : 'text-[#595B55]'
                 }`}
               >
-                {item.id === 'landing' ? 'Ana' : item.id === 'tasarla' ? 'Tasarla' : item.label}
+                {item.id === 'landing' ? 'Giriş' : item.id === 'tasarla' ? 'Tasarla' : item.label}
               </button>
             );
           })}
@@ -1183,22 +1133,18 @@ export default function App() {
                 yakınlaştır, parçaların üzerine tıklayarak işlevini ve güvenlik kurallarını incele.
               </li>
               <li>
-                <strong>Öğren Parkurları:</strong> 6 temel ahşap işleme disiplininde kerf, kavela,
-                gönye, lif yönü, masa montajı ve boyama/vernik hesaplarını çözerek Ustalık Puanı (TP) kazan.
+                <strong>Öğren Parkurları:</strong> Temel ahşap işleme disiplinlerinde kerf, kavela,
+                gönye, lif yönü, masa montajı ve boyama hesaplarını çözerek Ustalık Puanı (TP) kazan.
               </li>
               <li>
-                <strong>Mobilya & Atölye:</strong> 21 mimari mobilya modelini 3B İskandinav atölyede incele,
-                1:1 AR ile odana yerleştir, kesim listesini m³ kereste bütçesi ve 2D levha paftasına aktar.
+                <strong>Mobilya ve Atölye:</strong> Mimari mobilya modellerini 3B atölyede incele,
+                AR ile odana yerleştir, kesim listesini m³ kereste bütçesi ve 2B levha paftasına aktar.
               </li>
               <li>
-                <strong>Erişilebilirlik (AUX):</strong> Üst çubuktan Yazı Boyutu (A / A+ / A++), Yüksek Kontrast
+                <strong>Erişilebilirlik:</strong> Üst çubuktan Yazı Boyutu (A / A+ / A++), Yüksek Kontrast
                 ve klavyeden Esc tuşuyla pencereleri hızla kontrol edebilirsin.
               </li>
             </ul>
-            <p className="text-xs text-[#79543B] bg-[#F4F0E8] p-3 rounded-lg border border-[#222321]/10">
-              TALAŞ eğitim amaçlı bir simülasyon ve planlama platformudur; gerçek elektrikli makine
-              kullanımı için resmi yeterlilik belgesi yerine geçmez.
-            </p>
             <div className="flex justify-end">
               <button
                 type="button"
@@ -1216,9 +1162,9 @@ export default function App() {
         placement={route.view === 'mobilya' ? 'left' : 'right'}
         activeContextLabel={
           route.view === 'home'
-            ? 'Makine & Alet Rehberi (108 Cihaz)'
+            ? 'Makine ve Alet Rehberi'
             : route.view === 'ogren'
-              ? 'Öğren (6 Temel Disiplin)'
+              ? 'Öğren'
               : route.view === 'mobilya'
                 ? 'Mobilya Kütüphanesi'
                 : 'Atölye'
