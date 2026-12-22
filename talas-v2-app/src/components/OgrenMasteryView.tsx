@@ -400,7 +400,8 @@ export function OgrenMasteryView({
             <h3 className="font-editorial text-2xl text-[#222321] mt-1">
               {task.rowTitle}
             </h3>
-            <p className="text-sm text-[#4A4C47] mt-1">{task.scenario}</p>
+            <p className="text-sm text-[#4A4C47] mt-1">{task.note}</p>
+            <p className="text-xs font-mono text-[#79543B] mt-1">{task.specLine}</p>
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
             {MASTERY_TIERS.map((t, idx) => {
@@ -409,7 +410,7 @@ export function OgrenMasteryView({
               const active = idx === selectedLevel;
               return (
                 <button
-                  key={t.id}
+                  key={t.level}
                   type="button"
                   onClick={() => {
                     setSelectedLevel(idx);
@@ -497,8 +498,8 @@ export function OgrenMasteryView({
           {showHints && (
             <div className="p-3.5 rounded-lg bg-[#F4F0E8] border border-[#222321]/12 text-xs text-[#454742] space-y-1">
               <div className="font-semibold text-[#222321]">İpuçları:</div>
-              {task.hints.map((h, i) => (
-                <div key={i}>• {h}</div>
+              {task.fields.map((f, i) => (
+                <div key={i}>• <strong>{f.label}:</strong> {f.hint}</div>
               ))}
             </div>
           )}
