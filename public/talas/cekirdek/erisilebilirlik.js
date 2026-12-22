@@ -100,14 +100,16 @@ window.TALAS.erisilebilirlik = (function(){
     '</section>' +
 
     '<section class="card a11y-card">' +
-     '<h2>Sesli Usta Okuma Hızı</h2>' +
-     '<p class="muted">Atölyede parça ölçüleri ve açıları okunurken konuşma hızını ayarla.</p>' +
-     '<div class="d2-seg-bar" role="radiogroup" aria-label="Sesli Usta hızı">' +
-      [[0.85, 'Yavaş (0,85×)'], [0.98, 'Normal (1×)'], [1.15, 'Hızlı (1,15×)']].map(([v, l]) =>
-       '<button type="button" role="radio" aria-checked="' + (Math.abs(prefs.voiceRate - v) < 0.03) + '" class="d2-seg-btn' + (Math.abs(prefs.voiceRate - v) < 0.03 ? ' is-active' : '') + '" data-a11y-rate="' + v + '">' + l + '</button>'
-      ).join('') +
+     '<h2>Ses Kanalları ve Marka Motifi</h2>' +
+     (function(){
+      const ch = (window.TALAS.ses && window.TALAS.ses.getChannels) ? window.TALAS.ses.getChannels() : { physical: true, notification: true, guide: true };
+      return '<label class="chk a11y-toggle"><input type="checkbox" id="a11y-ch-phys"' + (ch.physical ? ' checked' : '') + '> <span><strong>Fiziksel Takım Sesleri</strong><br><small class="muted">Testere, matkap, planya ve ahşap dokunuşları.</small></span></label>' +
+       '<label class="chk a11y-toggle"><input type="checkbox" id="a11y-ch-notif"' + (ch.notification ? ' checked' : '') + '> <span><strong>Marimba Bildirim Sesleri</strong><br><small class="muted">Doğru işlem, birleşim ve tamamlama motifi.</small></span></label>' +
+       '<label class="chk a11y-toggle"><input type="checkbox" id="a11y-ch-guide"' + (ch.guide ? ' checked' : '') + '> <span><strong>Güvenlik / Rehber Uyarıları</strong><br><small class="muted">Woodblock güvenlik uyarıları (sessiz modda metin kalıcıdır).</small></span></label>';
+     })() +
+     '<div class="line" style="margin-top:6px">' +
+      '<button type="button" class="d2-hero-subbtn" id="a11y-test-motif">🎵 Marka Motifini Dinle (Re4–La4–Fa♯4–Re5)</button>' +
      '</div>' +
-     '<button type="button" class="d2-hero-subbtn" id="a11y-test-voice" style="margin-top:8px">🔊 Örnek Sesli Okumayı Dinle</button>' +
     '</section>' +
    '</div>' +
 
@@ -147,10 +149,23 @@ window.TALAS.erisilebilirlik = (function(){
   bindChk('#a11y-focus', 'strongFocus', 'Güçlü odak çerçevesi');
   bindChk('#a11y-keys', 'singleKeyShortcuts', 'Tek tuşlu kısayollar');
 
-  const tv = container.querySelector('#a11y-test-voice');
-  if(tv) tv.addEventListener('click', () => {
-   if(window.TALAS.sesliUsta) window.TALAS.sesliUsta.speak('Sesli Usta hazır. Örnek parça P01, boyu 500 milimetre, 90 derece dik kesim.');
-   notify('Sesli okuma denendi.');
+  const bindCh = (sel, ch, lbl) => {
+   const el = container.querySelector(sel);
+   if(el && window.TALAS.ses && window.TALAS.ses.setChannel){
+    el.addEventListener('change', () => {
+     window.TALAS.ses.setChannel(ch, !!el.checked);
+     notify(lbl + (el.checked ? ' açıldı.' : ' kapatıldı.'));
+    });
+   }
+  };
+  bindCh('#a11y-ch-phys', 'physical', 'Fiziksel takım sesleri');
+  bindCh('#a11y-ch-notif', 'notification', 'Marimba bildirim sesleri');
+  bindCh('#a11y-ch-guide', 'guide', 'Güvenlik uyarı sesleri');
+
+  const tm = container.querySelector('#a11y-test-motif');
+  if(tm) tm.addEventListener('click', () => {
+   if(window.TALAS.ses) window.TALAS.ses.play('fanfare');
+   notify('TALAŞ marka motifi (Re4–La4–Fa♯4–Re5) çalındı.');
   });
   const rst = container.querySelector('#a11y-reset-btn');
   if(rst) rst.addEventListener('click', () => {

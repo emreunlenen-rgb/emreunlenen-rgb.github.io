@@ -1,6 +1,23 @@
 window.TALAS = window.TALAS || {};
 window.TALAS.atolyeler = window.TALAS.atolyeler || {};
 
+// Gelecek kullanıcı hesapları için yerel depolamadan ayrıştırılmış modüler hesap adaptörü
+window.TALAS.hesapAdaptoru = {
+ provider: 'local',
+ mode: 'guest',
+ googleSignInAvailable: false,
+ storageNote: 'Kayıtlar bu tarayıcıda tutulur.',
+ getStatus: function(){
+  return {
+   mode: this.mode,
+   provider: this.provider,
+   googleSignInAvailable: false,
+   badge: 'Yakında',
+   storageNote: this.storageNote
+  };
+ }
+};
+
 window.TALAS.uygulama = (function(){
  const kayit = window.TALAS.kayit;
  const cizim = window.TALAS.cizim;
@@ -81,6 +98,7 @@ window.TALAS.uygulama = (function(){
  function setPage(html, isWorkshop){
   if(window.TALAS.pdf && window.TALAS.pdf.studyo) window.TALAS.pdf.studyo.unmount();
   if(window.TALAS.kutuphaneUI) window.TALAS.kutuphaneUI.unmount();
+  if(window.TALAS.cihazStudyo) window.TALAS.cihazStudyo.unmount();
   if(window.TALAS.final && window.TALAS.final.entegrasyon) window.TALAS.final.entegrasyon.unmountProjemiYap();
   if(!isWorkshop) destroyScene();
   document.body.classList.toggle('is-workshop', !!isWorkshop);
@@ -109,6 +127,7 @@ window.TALAS.uygulama = (function(){
 
  function openLibrary(){
   if(window.TALAS.pdf && window.TALAS.pdf.studyo) window.TALAS.pdf.studyo.unmount();
+  if(window.TALAS.cihazStudyo) window.TALAS.cihazStudyo.unmount();
   if(window.TALAS.final && window.TALAS.final.entegrasyon) window.TALAS.final.entegrasyon.unmountProjemiYap();
   destroyScene();
   currentScreen = 'library';
@@ -117,6 +136,21 @@ window.TALAS.uygulama = (function(){
   if(window.TALAS.kutuphaneUI){
    window.TALAS.kutuphaneUI.mount(appEl, sheetEl);
   }
+  focusPageHeading();
+ }
+
+ function openDevices(slug){
+  if(window.TALAS.pdf && window.TALAS.pdf.studyo) window.TALAS.pdf.studyo.unmount();
+  if(window.TALAS.kutuphaneUI) window.TALAS.kutuphaneUI.unmount();
+  if(window.TALAS.final && window.TALAS.final.entegrasyon) window.TALAS.final.entegrasyon.unmountProjemiYap();
+  destroyScene();
+  currentScreen = 'devices';
+  setNavActive('library');
+  document.body.classList.remove('is-home');
+  if(window.TALAS.cihazStudyo){
+   window.TALAS.cihazStudyo.mount(appEl, { slug: slug || null });
+  }
+  window.scrollTo(0, 0);
   focusPageHeading();
  }
 
@@ -132,6 +166,7 @@ window.TALAS.uygulama = (function(){
  function openHub(tab){
   if(tab) activeHubTab = tab;
   if(window.TALAS.kutuphaneUI) window.TALAS.kutuphaneUI.unmount();
+  if(window.TALAS.cihazStudyo) window.TALAS.cihazStudyo.unmount();
   if(window.TALAS.final && window.TALAS.final.entegrasyon) window.TALAS.final.entegrasyon.unmountProjemiYap();
   if(activeHubTab !== 'pdf' && window.TALAS.pdf && window.TALAS.pdf.studyo) window.TALAS.pdf.studyo.unmount();
   destroyScene();
@@ -205,6 +240,7 @@ window.TALAS.uygulama = (function(){
 
  function openA11y(){
   if(window.TALAS.kutuphaneUI) window.TALAS.kutuphaneUI.unmount();
+  if(window.TALAS.cihazStudyo) window.TALAS.cihazStudyo.unmount();
   if(window.TALAS.pdf && window.TALAS.pdf.studyo) window.TALAS.pdf.studyo.unmount();
   if(window.TALAS.final && window.TALAS.final.entegrasyon) window.TALAS.final.entegrasyon.unmountProjemiYap();
   destroyScene();
@@ -236,6 +272,7 @@ window.TALAS.uygulama = (function(){
 
  function openProfile(){
   if(window.TALAS.kutuphaneUI) window.TALAS.kutuphaneUI.unmount();
+  if(window.TALAS.cihazStudyo) window.TALAS.cihazStudyo.unmount();
   if(window.TALAS.pdf && window.TALAS.pdf.studyo) window.TALAS.pdf.studyo.unmount();
   if(window.TALAS.final && window.TALAS.final.entegrasyon) window.TALAS.final.entegrasyon.unmountProjemiYap();
   destroyScene();
@@ -341,6 +378,7 @@ window.TALAS.uygulama = (function(){
    '<div class="d2-home-bar">' +
     '<span>Eğitim amaçlı 3B atölye simülasyonu · İlerleme bu tarayıcıda tutulur.</span>' +
     '<div class="d2-home-bar-actions">' +
+     '<button type="button" class="d2-ghost-btn" id="home-open-devices" onclick="TALAS.uygulama.openDevices()">🔧 108 Cihaz 3B Kılavuzu →</button>' +
      '<button type="button" class="d2-ghost-btn" id="home-open-video" onclick="TALAS.uygulama.openVideoModal()">▶ Tanıtım Videosu</button>' +
      '<button type="button" class="d2-ghost-btn" onclick="if(TALAS.pano)TALAS.pano.open(\'all\')">Usta Vitrini →</button>' +
      '<button type="button" class="d2-ghost-btn" onclick="TALAS.uygulama.openA11y()">♿ Erişilebilirlik</button>' +
@@ -1369,7 +1407,7 @@ window.TALAS.uygulama = (function(){
    fx: {
     sawdust: (pos, count) => activeScene && activeScene.burstSawdust(pos, count),
     snap: (pos, color) => activeScene && activeScene.pulseSnap(pos, color),
-    sawPass: (x, y, z1, z2, ang) => activeScene && activeScene.animateSawPass(x, y, z1, z2, ang),
+    sawPass: (x, y, z1, z2, ang, zMin, zMax) => activeScene && activeScene.animateSawPass(x, y, z1, z2, ang, zMin, zMax),
     play: kind => window.TALAS.ses && window.TALAS.ses.play(kind)
    },
    resetSession: () => openWorkshop(true),
@@ -1430,8 +1468,23 @@ window.TALAS.uygulama = (function(){
   if(window.TALAS.erisilebilirlik){
    window.TALAS.erisilebilirlik.load();
   }
-  home();
-  if(window.TALAS.intro) window.TALAS.intro.maybeOpenOnFirstVisit();
+  const brandBtn = document.getElementById('talas-brand-btn');
+  if(brandBtn && window.TALAS.logo){
+   brandBtn.innerHTML = window.TALAS.logo.brandImg
+    ? window.TALAS.logo.brandImg({ width: 108, alt: 'TALAŞ' })
+    : window.TALAS.logo.svg({ width: 112, tone: 'light', title: 'TALAŞ' });
+  }
+  const params = new URLSearchParams(window.location.search);
+  const deepDevice = params.get('cihaz') || params.get('product');
+  const deepSection = params.get('bolum');
+  if(deepDevice){
+   openDevices(deepDevice);
+  }else if(deepSection === 'cihazlar'){
+   openDevices();
+  }else{
+   home();
+   if(window.TALAS.intro) window.TALAS.intro.maybeOpenOnFirstVisit();
+  }
  }
 
  return {
@@ -1446,6 +1499,7 @@ window.TALAS.uygulama = (function(){
   openTrainingSet,
   openToolGuide,
   openLibrary,
+  openDevices,
   openPdfStudio,
   series,
   backToSeries,

@@ -1,24 +1,74 @@
 window.TALAS = window.TALAS || {};
 
-// TALAŞ Ultra-Lüks Akustik Atölye Ses Motoru (Harici dosya gerektirmez)
-// Stereo ahşap oda yankısı (ConvolverNode), modal ahşap rezonansı (1 / 2.76 / 5.40),
-// yumuşak stüdyo kompresörü ve doğal enstrümantal tınılarla sentezlenir.
+// TALAŞ · Sonik Marka Kimliği ve Akustik Atölye Ses Motoru
+// Tek olay tablosu, ayrı fiziksel/bildirim/rehber kanalları, ses yığılması koruması ve
+// Re4 – La4 – Fa#4 – Re5 (1:1:1:3) Marimba marka motifi.
 window.TALAS.ses = (function(){
+ 'use strict';
+
  const PREF_KEY = 'talas.ses.1';
+ const CH_KEY = 'talas.ses.kanallar.1';
+
+ // Marka Marimba Motifi: Re4 (293.66) · La4 (440.00) · Fa#4 (369.99) · Re5 (587.33), süre oranı 1:1:1:3
+ const BRAND_MOTIF = [
+  { note: 'Re4', freq: 293.66, ratio: 1 },
+  { note: 'La4', freq: 440.00, ratio: 1 },
+  { note: 'Fa#4', freq: 369.99, ratio: 1 },
+  { note: 'Re5', freq: 587.33, ratio: 3 }
+ ];
+
+ // Tek Olay Tablosu (tüm play() çağrıları burada eşlenir)
+ const EVENT_TABLE = {
+  tick:    { channel: 'physical',     cooldownMs: 45 },
+  pick:    { channel: 'physical',     cooldownMs: 65 },
+  thud:    { channel: 'physical',     cooldownMs: 80 },
+  cut:     { channel: 'physical',     cooldownMs: 140 },
+  plane:   { channel: 'physical',     cooldownMs: 140 },
+  drill:   { channel: 'physical',     cooldownMs: 140 },
+  router:  { channel: 'physical',     cooldownMs: 140 },
+  snap:    { channel: 'notification', cooldownMs: 90 },  // Birleşim: Re4–La4 (tam beşli)
+  ok:      { channel: 'notification', cooldownMs: 90 },  // Doğru işlem: Re4–Fa#4 (konsonant)
+  err:     { channel: 'notification', cooldownMs: 110 }, // Hatalı işlem: Mi4–Fa4 (kısa, yumuşak disonant)
+  fanfare: { channel: 'notification', cooldownMs: 250 }, // Ürün bitişi: tam marka motifi (1:1:1:3)
+  safety:  { channel: 'guide',        cooldownMs: 160 }  // Güvenlik uyarısı: iki woodblock vuruşu
+ };
+
  let enabled = true;
+ let channels = { physical: true, notification: true, guide: true };
  let ac = null;
  let dryBus = null;
  let wetBus = null;
  let noiseBuf = null;
+ let unlocked = false;
+ const lastPlayedAt = {};
 
  try{
   const saved = localStorage.getItem(PREF_KEY);
   if(saved === '0') enabled = false;
+  const chRaw = JSON.parse(localStorage.getItem(CH_KEY) || 'null');
+  if(chRaw && typeof chRaw === 'object'){
+   channels = Object.assign(channels, chRaw);
+  }
  }catch(_){}
 
- // Sıcak ahşap atölye odası dürtü yanıtı (stereo algorithmic reverb IR)
+ function saveChannels(){
+  try{ localStorage.setItem(CH_KEY, JSON.stringify(channels)); }catch(_){}
+ }
+
+ // İlk kullanıcı etkileşiminden sonra sesi aç
+ function markUserGesture(){
+  unlocked = true;
+  if(ac && ac.state === 'suspended'){
+   try{ ac.resume(); }catch(_){}
+  }
+ }
+ if(typeof window !== 'undefined'){
+  window.addEventListener('pointerdown', markUserGesture, { once: true, passive: true });
+  window.addEventListener('keydown', markUserGesture, { once: true, passive: true });
+ }
+
  function buildWoodRoomIR(ctx){
-  const dur = 0.62;
+  const dur = 0.52;
   const len = Math.floor(ctx.sampleRate * dur);
   const ir = ctx.createBuffer(2, len, ctx.sampleRate);
   for(let ch = 0; ch < 2; ch++){
@@ -27,31 +77,24 @@ window.TALAS.ses = (function(){
    for(let i = 0; i < len; i++){
     const t = i / len;
     const white = Math.random() * 2 - 1;
-    // Ahşap yüzey emilimi: tizleri zamanla yumuşatan tek kutuplu alçak geçiren
-    const damp = 0.14 + (1 - t) * 0.24;
-    lp = lp + damp * (white - lp);
-    // Erken yansıma parıltısı + ipeksi üstel sönüm
-    const early = (i === Math.floor(ctx.sampleRate * (0.011 + ch * 0.004)) || i === Math.floor(ctx.sampleRate * (0.023 + ch * 0.005))) ? 0.45 : 0;
-    const env = Math.pow(1 - t, 2.8);
-    data[i] = lp * env * 0.65 + early * 0.3;
+    lp = lp + (0.14 + (1 - t) * 0.22) * (white - lp);
+    data[i] = lp * Math.pow(1 - t, 2.8) * 0.6;
    }
   }
   return ir;
  }
 
- // Pembe/kahverengi ağırlıklı doğal gürültü tamponu (dijital tıslamayı önler)
  function buildPinkNoise(ctx){
-  const len = ctx.sampleRate * 1.5;
+  const len = ctx.sampleRate * 1.2;
   const buf = ctx.createBuffer(1, len, ctx.sampleRate);
   const d = buf.getChannelData(0);
-  let b0 = 0, b1 = 0, b2 = 0, b3 = 0;
+  let b0 = 0, b1 = 0, b2 = 0;
   for(let i = 0; i < len; i++){
    const w = Math.random() * 2 - 1;
    b0 = 0.997 * b0 + w * 0.029;
    b1 = 0.985 * b1 + w * 0.032;
    b2 = 0.950 * b2 + w * 0.048;
-   b3 = 0.850 * b3 + w * 0.095;
-   d[i] = Math.max(-1, Math.min(1, (b0 + b1 + b2 + b3 + w * 0.09) * 1.6));
+   d[i] = Math.max(-1, Math.min(1, (b0 + b1 + b2 + w * 0.09) * 1.6));
   }
   return buf;
  }
@@ -64,29 +107,20 @@ window.TALAS.ses = (function(){
    try{
     ac = new Ctx();
     const master = ac.createGain();
-    master.gain.value = 0.92;
-
-    // Stüdyo sıcaklık filtresi (sert >6.8 kHz dijital parlamayı yumuşatır)
+    master.gain.value = 0.9;
     const warmth = ac.createBiquadFilter();
     warmth.type = 'lowpass';
-    warmth.frequency.value = 6800;
-    warmth.Q.value = 0.5;
-
-    // Kadife dinamik kontrol (kompresör)
+    warmth.frequency.value = 6600;
     const comp = ac.createDynamicsCompressor();
     comp.threshold.value = -16;
-    comp.knee.value = 18;
-    comp.ratio.value = 3.2;
-    comp.attack.value = 0.004;
-    comp.release.value = 0.16;
+    comp.ratio.value = 3.0;
 
     dryBus = ac.createGain();
-    dryBus.gain.value = 0.84;
-
+    dryBus.gain.value = 0.86;
     const conv = ac.createConvolver();
     conv.buffer = buildWoodRoomIR(ac);
     wetBus = ac.createGain();
-    wetBus.gain.value = 0.28;
+    wetBus.gain.value = 0.24;
 
     dryBus.connect(warmth);
     wetBus.connect(conv);
@@ -94,14 +128,13 @@ window.TALAS.ses = (function(){
     warmth.connect(comp);
     comp.connect(master);
     master.connect(ac.destination);
-
     noiseBuf = buildPinkNoise(ac);
    }catch(_){
     ac = null;
     return null;
    }
   }
-  if(ac.state === 'suspended'){
+  if(ac.state === 'suspended' && unlocked){
    try{ ac.resume(); }catch(_){}
   }
   return ac;
@@ -124,77 +157,48 @@ window.TALAS.ses = (function(){
   }
  }
 
- // Gerçek masif ahşap modal vuruş sentezi (gül/meşe bloğu doğal harmonikleri: 1.0 · 2.76 · 5.40)
+ // Woodblock / ahşap rezonans vuruşu (1.0 · 2.76 · 5.40)
  function woodResonance(baseHz, decay, gainVal, delay, pan, hardness){
   const ctx = ensureStudio();
   if(!ctx) return;
   const t0 = ctx.currentTime + (delay || 0);
   const hard = hardness || 0.6;
-  const partials = [
-   { mult: 1.0,  amp: 1.0,            dec: decay },
-   { mult: 2.76, amp: 0.36 * hard,    dec: decay * 0.42 },
-   { mult: 5.40, amp: 0.14 * hard,    dec: decay * 0.18 }
-  ];
-  partials.forEach(p => {
+  [{ mult: 1.0, amp: 1.0, dec: decay }, { mult: 2.76, amp: 0.34 * hard, dec: decay * 0.4 }, { mult: 5.4, amp: 0.12 * hard, dec: decay * 0.18 }].forEach(p => {
    const osc = ctx.createOscillator();
    const g = ctx.createGain();
    osc.type = 'sine';
-   osc.frequency.setValueAtTime(baseHz * p.mult * 1.03, t0);
-   osc.frequency.exponentialRampToValueAtTime(Math.max(30, baseHz * p.mult), t0 + 0.018);
+   osc.frequency.setValueAtTime(baseHz * p.mult * 1.02, t0);
+   osc.frequency.exponentialRampToValueAtTime(Math.max(30, baseHz * p.mult), t0 + 0.015);
    g.gain.setValueAtTime(0.0001, t0);
-   g.gain.linearRampToValueAtTime((gainVal || 0.16) * p.amp, t0 + 0.0025);
+   g.gain.linearRampToValueAtTime((gainVal || 0.15) * p.amp, t0 + 0.0025);
    g.gain.exponentialRampToValueAtTime(0.0001, t0 + p.dec);
    osc.connect(g);
-   routeNode(ctx, g, 0.35, pan);
+   routeNode(ctx, g, 0.3, pan);
    osc.start(t0);
    osc.stop(t0 + p.dec + 0.03);
   });
-
-  // 5 ms ahşap temas tıklaması (transient)
-  if(noiseBuf){
-   const src = ctx.createBufferSource();
-   src.buffer = noiseBuf;
-   const flt = ctx.createBiquadFilter();
-   flt.type = 'bandpass';
-   flt.frequency.setValueAtTime(Math.min(4200, baseHz * 4.5 + 800), t0);
-   flt.Q.value = 1.6;
-   const ng = ctx.createGain();
-   ng.gain.setValueAtTime((gainVal || 0.14) * 0.55 * hard, t0);
-   ng.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.014);
-   src.connect(flt);
-   flt.connect(ng);
-   routeNode(ctx, ng, 0.22, pan);
-   src.start(t0, Math.random() * 0.6, 0.02);
-  }
  }
 
- // Sıcak akustik tel / marimba tınısı (konser gitarı ve ahşap çan karakteri)
- function acousticPluck(freq, dur, gainVal, delay, pan){
+ // Marimba / ksilofon bar tınısı (1.0 temel + 4.0 karakteristik marimba üst tonu)
+ function marimbaNote(freq, dur, gainVal, delay, pan){
   const ctx = ensureStudio();
   if(!ctx) return;
   const t0 = ctx.currentTime + (delay || 0);
-  const harmonics = [
-   { m: 1, a: 1.00, d: dur },
-   { m: 2, a: 0.34, d: dur * 0.62 },
-   { m: 3, a: 0.11, d: dur * 0.38 },
-   { m: 4, a: 0.04, d: dur * 0.22 }
-  ];
-  harmonics.forEach(h => {
+  [{ m: 1.0, a: 1.0, d: dur }, { m: 4.0, a: 0.24, d: dur * 0.32 }, { m: 9.2, a: 0.06, d: dur * 0.12 }].forEach(h => {
    const osc = ctx.createOscillator();
    const g = ctx.createGain();
    osc.type = 'sine';
    osc.frequency.setValueAtTime(freq * h.m, t0);
    g.gain.setValueAtTime(0.0001, t0);
-   g.gain.linearRampToValueAtTime((gainVal || 0.09) * h.a, t0 + 0.006);
+   g.gain.linearRampToValueAtTime((gainVal || 0.11) * h.a, t0 + 0.004);
    g.gain.exponentialRampToValueAtTime(0.0001, t0 + h.d);
    osc.connect(g);
-   routeNode(ctx, g, 0.68, pan);
+   routeNode(ctx, g, 0.45, pan);
    osc.start(t0);
-   osc.stop(t0 + h.d + 0.04);
+   osc.stop(t0 + h.d + 0.03);
   });
  }
 
- // Yumuşak filtrelenmiş doğal lif/hava akışı (testere, planya, freze, matkap)
  function shapedNoise(dur, fStart, fEnd, q, gainVal, delay, pan){
   const ctx = ensureStudio();
   if(!ctx || !noiseBuf) return;
@@ -202,108 +206,99 @@ window.TALAS.ses = (function(){
   const src = ctx.createBufferSource();
   src.buffer = noiseBuf;
   src.loop = true;
-
   const flt = ctx.createBiquadFilter();
   flt.type = 'bandpass';
   flt.frequency.setValueAtTime(fStart, t0);
-  if(fEnd && fEnd !== fStart){
-   flt.frequency.exponentialRampToValueAtTime(Math.max(80, fEnd), t0 + dur);
-  }
+  if(fEnd && fEnd !== fStart) flt.frequency.exponentialRampToValueAtTime(Math.max(80, fEnd), t0 + dur);
   flt.Q.value = q || 1.2;
-
   const g = ctx.createGain();
   g.gain.setValueAtTime(0.0001, t0);
-  g.gain.linearRampToValueAtTime(gainVal || 0.12, t0 + Math.min(0.045, dur * 0.22));
-  g.gain.setValueAtTime((gainVal || 0.12) * 0.85, t0 + dur * 0.68);
+  g.gain.linearRampToValueAtTime(gainVal || 0.12, t0 + Math.min(0.04, dur * 0.2));
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-
-  src.connect(flt);
-  flt.connect(g);
-  routeNode(ctx, g, 0.34, pan);
-  src.start(t0, Math.random() * 0.5, dur + 0.03);
+  src.connect(flt); flt.connect(g);
+  routeNode(ctx, g, 0.3, pan);
+  src.start(t0, Math.random() * 0.4, dur + 0.03);
  }
 
- // Yumuşak alt-harmonik motor gövdesi (keskin sawtooth olmadan ipeksi devir hissi)
  function warmMotor(fStart, fEnd, dur, gainVal, delay){
   const ctx = ensureStudio();
   if(!ctx) return;
   const t0 = ctx.currentTime + (delay || 0);
-  [1, 2].forEach((mult, idx) => {
-   const osc = ctx.createOscillator();
-   const lp = ctx.createBiquadFilter();
-   const g = ctx.createGain();
-   osc.type = 'sine';
-   osc.frequency.setValueAtTime(fStart * mult, t0);
-   osc.frequency.exponentialRampToValueAtTime(Math.max(40, fEnd * mult), t0 + dur);
-   lp.type = 'lowpass';
-   lp.frequency.value = 650;
-   g.gain.setValueAtTime(0.0001, t0);
-   g.gain.linearRampToValueAtTime((gainVal || 0.05) * (idx ? 0.35 : 1), t0 + 0.04);
-   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-   osc.connect(lp);
-   lp.connect(g);
-   routeNode(ctx, g, 0.25, 0);
-   osc.start(t0);
-   osc.stop(t0 + dur + 0.03);
-  });
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(fStart, t0);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(40, fEnd), t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.linearRampToValueAtTime(gainVal || 0.05, t0 + 0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(g);
+  routeNode(ctx, g, 0.2, 0);
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.03);
  }
 
  function play(kind, intensity){
-  if(!enabled) return;
+  if(!enabled) return false;
+  const spec = EVENT_TABLE[kind];
+  if(!spec) return false;
+  if(!channels[spec.channel]) return false;
+
+  // Ses yığılması önleme (anti-stacking debounce)
+  const now = performance.now ? performance.now() : Date.now();
+  if(lastPlayedAt[kind] && (now - lastPlayedAt[kind]) < spec.cooldownMs) return false;
+  lastPlayedAt[kind] = now;
+
   const v = typeof intensity === 'number' ? Math.max(0.15, Math.min(1, intensity)) : 0.7;
 
   if(kind === 'tick'){
-   // Lüks mekanik kadran / ince gül ağacı dokunuşu
-   woodResonance(960, 0.042, 0.075, 0, 0, 0.55);
+   woodResonance(940, 0.04, 0.07, 0, 0, 0.55);
   }else if(kind === 'pick'){
-   // Ahşap parçayı tezgâhtan kaldırma dokunuşu
-   woodResonance(210, 0.085, 0.11, 0, -0.06, 0.48);
-   woodResonance(315, 0.065, 0.055, 0.018, 0.06, 0.35);
+   woodResonance(210, 0.08, 0.10, 0, -0.05, 0.48);
   }else if(kind === 'thud'){
-   // Gerçek yer çekimiyle masif tezgâha düşüş (ağırlıklı ahşap gövde rezonansı)
-   woodResonance(88 + v * 28, 0.18, 0.12 + v * 0.16, 0, (Math.random() - 0.5) * 0.18, 0.4 + v * 0.45);
-   woodResonance(165 + v * 45, 0.11, 0.07 + v * 0.08, 0.005, 0, 0.65);
+   woodResonance(92 + v * 26, 0.16, 0.12 + v * 0.14, 0, 0, 0.5);
   }else if(kind === 'cut'){
-   // Hassas Japon testeresi / kaliteli kabin testeresi lif geçişi + parça ayrılma tıkı
-   shapedNoise(0.28, 1250, 2100, 1.35, 0.16, 0, -0.05);
-   shapedNoise(0.22, 620, 480, 0.9, 0.10, 0.02, 0.05);
-   warmMotor(138, 108, 0.26, 0.055, 0);
-   woodResonance(265, 0.12, 0.14, 0.22, 0.12, 0.72);
+   shapedNoise(0.32, 1250, 2100, 1.35, 0.15, 0, -0.05);
+   warmMotor(138, 108, 0.30, 0.055, 0);
+   woodResonance(265, 0.11, 0.13, 0.26, 0.10, 0.72);
   }else if(kind === 'plane'){
-   // İpeksi el planyası kıvrık talaş sıyırma fısıltısı
-   shapedNoise(0.36, 1500, 2850, 0.85, 0.15, 0, -0.1);
-   shapedNoise(0.26, 2600, 1650, 1.1, 0.08, 0.12, 0.12);
-   woodResonance(195, 0.11, 0.06, 0.02, 0, 0.32);
+   shapedNoise(0.34, 1500, 2800, 0.85, 0.14, 0, -0.08);
+   woodResonance(195, 0.10, 0.06, 0.02, 0, 0.32);
   }else if(kind === 'drill'){
-   // Stoperli dik matkap: tok tork girişi + ahşap talaş sesi + stoper duruş tıkı
-   warmMotor(165, 122, 0.26, 0.06, 0);
-   shapedNoise(0.24, 780, 1180, 1.8, 0.12, 0.01, 0);
-   woodResonance(420, 0.065, 0.09, 0.23, 0, 0.65);
+   warmMotor(165, 122, 0.26, 0.058, 0);
+   shapedNoise(0.24, 780, 1180, 1.8, 0.11, 0.01, 0);
+   woodResonance(420, 0.06, 0.08, 0.22, 0, 0.65);
   }else if(kind === 'router'){
-   // Hassas dik freze: yumuşak yüksek devirli hava akışı (cızırtısız) + kanal dokusu
-   warmMotor(290, 235, 0.34, 0.045, 0);
-   shapedNoise(0.34, 1950, 2450, 1.9, 0.11, 0, 0);
-   shapedNoise(0.24, 980, 740, 1.2, 0.07, 0.06, 0.08);
-  }else if(kind === 'snap'){
-   // Lüks geçme / kavela oturma: tok ahşap klik + zarif armonik parlama
-   woodResonance(248, 0.11, 0.16, 0, 0, 0.75);
-   acousticPluck(587.33, 0.28, 0.055, 0.025, -0.14); // D5
-   acousticPluck(880.00, 0.34, 0.042, 0.048, 0.14);  // A5
+   warmMotor(290, 235, 0.32, 0.045, 0);
+   shapedNoise(0.32, 1950, 2450, 1.9, 0.10, 0, 0);
   }else if(kind === 'ok'){
-   // Zarif akustik onay (D5 → A5 sıcak konser gitarı armoniği)
-   acousticPluck(587.33, 0.36, 0.075, 0, -0.12);     // D5
-   acousticPluck(880.00, 0.48, 0.070, 0.085, 0.12);  // A5
-  }else if(kind === 'fanfare'){
-   // Ultra-lüks tamamlama akoru (Re majör 9 akustik arpej: D4 · A4 · E5 · F#5)
-   acousticPluck(293.66, 0.85, 0.080, 0.00, -0.24);  // D4
-   acousticPluck(440.00, 0.78, 0.072, 0.09, -0.08);  // A4
-   acousticPluck(659.25, 0.82, 0.068, 0.18, 0.08);   // E5
-   acousticPluck(739.99, 0.96, 0.072, 0.27, 0.24);   // F#5
+   // Doğru işlem: konsonant Re4 – Fa#4
+   marimbaNote(293.66, 0.28, 0.11, 0.00, -0.10);
+   marimbaNote(369.99, 0.38, 0.11, 0.10, 0.10);
+  }else if(kind === 'snap'){
+   // Başarılı montaj / birleşim: tam beşli Re4 – La4
+   woodResonance(250, 0.08, 0.12, 0, 0, 0.7);
+   marimbaNote(293.66, 0.26, 0.09, 0.02, -0.12);
+   marimbaNote(440.00, 0.38, 0.10, 0.11, 0.12);
   }else if(kind === 'err'){
-   // Sakin, tok gül ağacı çift-vuruş uyarısı (asla rahatsız edici bip değil)
-   woodResonance(148, 0.11, 0.14, 0, -0.08, 0.42);
-   woodResonance(118, 0.14, 0.13, 0.085, 0.08, 0.36);
+   // Hatalı işlem: kısa ve yumuşak hafif disonant Mi4 – Fa4
+   marimbaNote(329.63, 0.16, 0.09, 0.00, -0.08);
+   marimbaNote(349.23, 0.20, 0.085, 0.09, 0.08);
+  }else if(kind === 'fanfare'){
+   // Tamamlanan üretim: tam marka motifi Re4 – La4 – Fa#4 – Re5 (süre oranı 1 : 1 : 1 : 3)
+   const unit = 0.14;
+   let t = 0;
+   BRAND_MOTIF.forEach((m, idx) => {
+    const dur = unit * m.ratio * 2.2;
+    marimbaNote(m.freq, dur, idx === 3 ? 0.12 : 0.10, t, (idx - 1.5) * 0.12);
+    t += unit * m.ratio;
+   });
+  }else if(kind === 'safety'){
+   // Güvenlik uyarısı: belirgin iki woodblock vuruşu
+   woodResonance(780, 0.085, 0.18, 0.00, -0.08, 0.85);
+   woodResonance(920, 0.095, 0.19, 0.13, 0.08, 0.88);
   }
+  return true;
  }
 
  function isEnabled(){ return enabled; }
@@ -311,9 +306,28 @@ window.TALAS.ses = (function(){
  function toggle(){
   enabled = !enabled;
   try{ localStorage.setItem(PREF_KEY, enabled ? '1' : '0'); }catch(_){}
-  if(enabled) play('tick');
+  if(enabled){ unlocked = true; play('tick'); }
   return enabled;
  }
 
- return { play, isEnabled, toggle };
+ function setChannel(ch, on){
+  if(!(ch in channels)) return false;
+  channels[ch] = !!on;
+  saveChannels();
+  return true;
+ }
+
+ function getChannels(){
+  return Object.assign({}, channels);
+ }
+
+ return {
+  EVENT_TABLE,
+  BRAND_MOTIF,
+  play,
+  isEnabled,
+  toggle,
+  setChannel,
+  getChannels
+ };
 })();

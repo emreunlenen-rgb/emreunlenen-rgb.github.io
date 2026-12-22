@@ -630,6 +630,12 @@ window.TALAS.sahne3d = (function(){
     alive = true;
     sw.mesh.position.z = sw.z1 + (sw.z2 - sw.z1) * sw.t;
     sw.mesh.rotation.x += 0.65;
+    // Temas-tabanlı talaş emisyonu: bıçak yalnız ahşap sınırları [woodZMin, woodZMax] içindeyken
+    // temas noktasından ve ilerleme yönünden partikül çıkarır; temas bitince kesilir!
+    const zNow = sw.mesh.position.z;
+    if(zNow >= sw.woodZMin && zNow <= sw.woodZMax && sw.emitTick++ % 2 === 0){
+     burstSawdust([sw.x, sw.y + 0.8, zNow], 4, null, sw.feedDir);
+    }
    }
    for(let i = fxParticles.length - 1; i >= 0; i--){
     const p = fxParticles[i];
@@ -677,19 +683,20 @@ window.TALAS.sahne3d = (function(){
    if(!fxRaf) fxRaf = requestAnimationFrame(stepFx);
   }
 
-  function burstSawdust(pos, count, colorHex){
+  function burstSawdust(pos, count, colorHex, feedDir){
    const n = Math.min(28, count || 18);
    const mat = getMat(colorHex || 0xf3cf8a);
+   const dirZ = typeof feedDir === 'number' ? feedDir : 0;
    for(let i = 0; i < n; i++){
     const sz = 0.45 + Math.random() * 0.65;
     const m = new T.Mesh(new T.BoxGeometry(sz, sz * 0.45, sz * 0.8), mat);
-    m.position.set(pos[0] + (Math.random() - 0.5) * 2, pos[1] + 1, pos[2] + (Math.random() - 0.5) * 4);
+    m.position.set(pos[0] + (Math.random() - 0.5) * 1.5, pos[1] + 1, pos[2] + (Math.random() - 0.5) * 1.5);
     fxGroup.add(m);
     fxParticles.push({
      mesh: m,
-     vx: (Math.random() - 0.5) * 1.4,
-     vy: 0.9 + Math.random() * 1.6,
-     vz: (Math.random() - 0.5) * 1.4,
+     vx: (Math.random() - 0.5) * 1.3,
+     vy: 0.9 + Math.random() * 1.5,
+     vz: dirZ * (0.85 + Math.random() * 1.0) + (Math.random() - 0.5) * 1.1,
      life: 0.85 + Math.random() * 0.45
     });
    }
@@ -707,14 +714,16 @@ window.TALAS.sahne3d = (function(){
    kickFx();
   }
 
-  function animateSawPass(x, y, z1, z2, angleDeg){
+  function animateSawPass(x, y, z1, z2, angleDeg, woodZMin, woodZMax){
    const disc = new T.Mesh(new T.CylinderGeometry(7.2, 7.2, 0.35, 24), mats.steel);
    disc.rotation.z = Math.PI / 2;
    disc.rotation.y = ((angleDeg || 90) - 90) * Math.PI / 180;
    disc.position.set(x, y + 4.5, z1);
    fxGroup.add(disc);
-   fxSweeps.push({ mesh: disc, z1, z2, t: 0 });
-   burstSawdust([x, y + 1.5, (z1 + z2) / 2], 24);
+   const zLo = Number.isFinite(Number(woodZMin)) ? Number(woodZMin) : Math.min(z1, z2) + 2;
+   const zHi = Number.isFinite(Number(woodZMax)) ? Number(woodZMax) : Math.max(z1, z2) - 2;
+   const feedDir = z2 >= z1 ? 1 : -1;
+   fxSweeps.push({ mesh: disc, x, y, z1, z2, woodZMin: zLo, woodZMax: zHi, feedDir, emitTick: 0, t: 0 });
    kickFx();
   }
 

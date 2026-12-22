@@ -892,21 +892,40 @@ window.TALAS.atolyeler.raf = (function(){
      return;
     }
 
-    // Testere tam kırmızı kesim çizgisinin (bladeCenterX) üzerinden geçer;
-    // parça kesim boyunca yerinden oynamaz, kesim bitince inceleme alanına aktarılır!
+    // Ortak kesim motoru (TALAS.kesimMotoru): temas-tabanlı kesim + azaltılmış harekette statik önizleme
     const x0 = -Math.min(132, (Math.max(activeLen, state.targetLen) * S) / 2);
     const bladeCenterX = x0 + (prev.net + state.kerf / 2) * S;
     state.isCutting = true;
     cutBtn.disabled = true;
+    cutBtn.setAttribute('aria-busy', 'true');
     cutBtn.textContent = '🪚 Kesiliyor…';
-    ctx.fx.play('cut');
-    ctx.fx.sawPass(bladeCenterX, 81, 4, 28, state.angle);
-    setTimeout(() => {
+    const finishCut = () => {
      state.isCutting = false;
      const res = executeCut(state);
      ctx.message(res.ok ? res.message : res.error, res.ok ? 'ok' : 'err');
      ctx.refresh();
-    }, 560);
+    };
+    if(window.TALAS && window.TALAS.kesimMotoru){
+     window.TALAS.kesimMotoru.runCut({
+      stockMm: activeLen,
+      netMm: prev.net,
+      kerfMm: prev.kerf,
+      cutX: bladeCenterX,
+      cutY: 81,
+      z1: 2,
+      z2: 30,
+      woodZMin: 5,
+      woodZMax: 27,
+      angle: state.angle,
+      fx: ctx.fx,
+      durationMs: 560,
+      onComplete: finishCut
+     });
+    }else{
+     ctx.fx.play('cut');
+     ctx.fx.sawPass(bladeCenterX, 81, 2, 30, state.angle, 5, 27);
+     setTimeout(finishCut, 560);
+    }
    });
   }
 

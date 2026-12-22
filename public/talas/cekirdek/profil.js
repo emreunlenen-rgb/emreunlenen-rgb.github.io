@@ -18,7 +18,8 @@ window.TALAS.profil = (function(){
   'talas.pdf.projeler.1',
   'talas.final.projeler.1',
   'talas.final.atolye.1',
-  'talas.tezgah_atolye.1'
+  'talas.tezgah_atolye.1',
+  'talas.kilavuz.1'
  ];
 
  const TIER_POINTS = [40, 60, 90, 120, 160]; // Baslangic -> Profesyonel
@@ -404,8 +405,14 @@ window.TALAS.profil = (function(){
       '<button type="button" id="prof-export-btn">⬇ Profil Yedeğini İndir (.json)</button>' +
       '<label class="btn-sm" style="display:inline-flex;align-items:center;cursor:pointer;margin:0;padding:8px 12px;border:1px solid #96a49a;border-radius:6px;background:#f4f7f4">⬆ Yedek Dosyası Yükle<input type="file" id="prof-import-inp" accept=".json,application/json" style="display:none"></label>' +
      '</div>' +
-     '<div class="safety-note" style="margin-top:12px">' +
-      '<strong>☁ Bulut Hesabı Altyapısı:</strong> ' + esc(caps.providerName) + ' · Hesap kimliği: <code>' + esc(p.userId) + '</code>. İleride Google / E-posta bulut girişi bağlandığında mevcut yerel puanların doğrudan hesabına aktarılacak şekilde tasarlandı.' +
+     '<div class="safety-note" style="margin-top:12px;background:#eef5f0;border-left-color:#52634F;color:#1e3026">' +
+      '<strong>☁ Google ile Giriş &amp; Firebase Bulut Kayıt:</strong> ' +
+      '<p style="margin:4px 0 8px;font-size:13px">' + esc((window.TALAS.bulutHesap && window.TALAS.bulutHesap.getStatus().storageNote) || 'Misafir modu açık · Kayıtlar bu tarayıcıda tutulur.') + '</p>' +
+      '<div class="line" style="gap:8px">' +
+       '<button type="button" class="go" id="prof-google-btn">🔐 Google ile Giriş Yap / Eşitle</button>' +
+       '<button type="button" id="prof-rollback-btn">↩ Son Göçü Geri Al</button>' +
+      '</div>' +
+      '<p id="prof-cloud-msg" style="margin:6px 0 0;font-size:12.5px;font-weight:600"></p>' +
      '</div>' +
     '</section>' +
 
@@ -460,6 +467,30 @@ window.TALAS.profil = (function(){
 
  function bindProfilePage(container, onRefresh){
   const msgEl = container.querySelector('#prof-msg');
+  const gBtn = container.querySelector('#prof-google-btn');
+  const rbBtn = container.querySelector('#prof-rollback-btn');
+  const cMsg = container.querySelector('#prof-cloud-msg');
+  if(gBtn && window.TALAS.bulutHesap){
+   gBtn.addEventListener('click', async () => {
+    gBtn.setAttribute('aria-busy', 'true');
+    if(cMsg) cMsg.textContent = 'Google oturumu açılıyor…';
+    const r = await window.TALAS.bulutHesap.signInWithGoogle();
+    gBtn.removeAttribute('aria-busy');
+    if(r.ok){
+     if(cMsg) cMsg.textContent = '✓ Google hesabı bağlandı ve 14 yerel kayıt güvenle eşitlendi.';
+     if(onRefresh) setTimeout(onRefresh, 350);
+    }else if(cMsg){
+     cMsg.textContent = '⚠ ' + (r.error || 'Giriş tamamlanamadı.');
+    }
+   });
+  }
+  if(rbBtn && window.TALAS.bulutHesap){
+   rbBtn.addEventListener('click', () => {
+    const r = window.TALAS.bulutHesap.restoreRollbackBackup();
+    if(cMsg) cMsg.textContent = r.ok ? ('✓ ' + r.restoredKeys + ' yerel kayıt göç öncesi haline geri alındı.') : ('⚠ ' + r.error);
+    if(r.ok && onRefresh) setTimeout(onRefresh, 300);
+   });
+  }
   const form = container.querySelector('#prof-login-form');
   if(form){
    form.addEventListener('submit', e => {

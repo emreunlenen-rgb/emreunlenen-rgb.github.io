@@ -10,6 +10,7 @@ window.TALAS.kutuphaneUI = (function(){
  let activeCat = 'tumu';
  let searchQuery = '';
  let selectedId = null;
+ let savedCatalogScroll = 0;
  let activeStep = 0; // 0..8
  let measuredPartIdx = 0; // Adim 2'de cetvel uzerine yatirilan aktif parca indeksi
  let stepDone = {};  // stepIdx -> true
@@ -1702,17 +1703,21 @@ window.TALAS.kutuphaneUI = (function(){
   hostEl.innerHTML =
    '<div class="paper" style="max-width:1120px">' +
     '<div class="d2-seg-bar" role="tablist" aria-label="Keşfet sekmeleri">' +
-     '<button type="button" role="tab" aria-selected="true" class="d2-seg-btn is-active">Mobilya Kütüphanesi (' + all.length + ')</button>' +
-     '<button type="button" role="tab" aria-selected="false" class="d2-seg-btn" id="lib-go-vitrin">Usta Vitrini</button>' +
+     '<button type="button" role="tab" aria-selected="false" class="d2-seg-btn" id="lib-go-devices">🔧 108 Cihaz 3B Kılavuzu (108)</button>' +
+     '<button type="button" role="tab" aria-selected="true" class="d2-seg-btn is-active">🪵 Mobilya Kütüphanesi (' + all.length + ')</button>' +
+     '<button type="button" role="tab" aria-selected="false" class="d2-seg-btn" id="lib-go-vitrin">🏆 Usta Vitrini</button>' +
     '</div>' +
     '<h1>Mobilya Kütüphanesi</h1>' +
     '<p class="lead" style="margin:4px 0 12px">' + all.length + ' özgün ahşap planı · Büyük plakadan kesim, iki düzlemli cm/mm tezgâh cetvelinde ölçüm ve adım adım 3D montaj.</p>' +
-    '<div class="line" style="justify-content:space-between;margin:10px 0">' +
-     '<div class="line">' +
-      cats.map(([cid, lbl]) => '<button type="button" class="'+(activeCat===cid?'go':'')+'" data-lib-cat="'+cid+'">'+lbl+'</button>').join('') +
+    '<details class="d2-filter-box" open style="margin:10px 0">' +
+     '<summary style="cursor:pointer;font-weight:700;font-size:13px;color:var(--d2-ink-2);margin-bottom:8px">Filtrele & Ara (' + filtered.length + ' / ' + all.length + ' model)</summary>' +
+     '<div class="line" style="justify-content:space-between;margin:6px 0 0">' +
+      '<div class="line">' +
+       cats.map(([cid, lbl]) => '<button type="button" class="'+(activeCat===cid?'go':'')+'" data-lib-cat="'+cid+'">'+lbl+'</button>').join('') +
+      '</div>' +
+      '<input id="lib-search" aria-label="Model veya ahşap ara" placeholder="Model veya ahşap ara…" value="'+esc(searchQuery)+'" style="max-width:300px;margin:0">' +
      '</div>' +
-     '<input id="lib-search" placeholder="Model veya ahşap ara…" value="'+esc(searchQuery)+'" style="max-width:300px;margin:0">' +
-    '</div>' +
+    '</details>' +
     (filtered.length
      ? '<section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">' +
        filtered.map(it => {
@@ -1736,6 +1741,10 @@ window.TALAS.kutuphaneUI = (function(){
    clrBtn.addEventListener('click', () => { searchQuery = ''; activeCat = 'tumu'; render(); });
   }
 
+  const devBtn = hostEl.querySelector('#lib-go-devices');
+  if(devBtn){
+   devBtn.addEventListener('click', () => { if(window.TALAS.uygulama) window.TALAS.uygulama.openDevices(); });
+  }
   const vitBtn = hostEl.querySelector('#lib-go-vitrin');
   if(vitBtn){
    vitBtn.addEventListener('click', () => { if(window.TALAS.pano) window.TALAS.pano.open('all'); });
@@ -1748,7 +1757,12 @@ window.TALAS.kutuphaneUI = (function(){
    sEl.addEventListener('input', () => { searchQuery = sEl.value; render(); });
   }
   hostEl.querySelectorAll('[data-lib-open]').forEach(b => {
-   b.addEventListener('click', () => { selectedId = b.dataset.libOpen; activeStep = 0; measuredPartIdx = 0; stepDone = {}; exploded = 0; render(); });
+   b.addEventListener('click', () => {
+    savedCatalogScroll = window.scrollY || 0;
+    selectedId = b.dataset.libOpen;
+    activeStep = 0; measuredPartIdx = 0; stepDone = {}; exploded = 0;
+    render();
+   });
   });
  }
 
@@ -1788,7 +1802,11 @@ window.TALAS.kutuphaneUI = (function(){
    if(activeStep === 2){ updateLegoCardDom(item); renderFurniture3D(item); }
   },
   isStepDone: idx => !!stepDone[idx],
-  backToCatalog: () => { selectedId = null; activeStep = 0; measuredPartIdx = 0; stepDone = {}; render(); },
+  backToCatalog: () => {
+   selectedId = null; activeStep = 0; measuredPartIdx = 0; stepDone = {};
+   render();
+   if(savedCatalogScroll > 0) setTimeout(() => window.scrollTo(0, savedCatalogScroll), 0);
+  },
   getSelectedId: () => selectedId
  };
 })();
