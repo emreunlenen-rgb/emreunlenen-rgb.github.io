@@ -1,0 +1,278 @@
+import type {LumberPartInput, WoodSpeciesId} from '../data/furnitureCatalog';
+import {getExperienceMeta, type ExperienceMode} from './experienceStore';
+
+const GEMINI_KEY_STORAGE = 'talas.gemini_api_key.v1';
+const GEMINI_MODEL = 'gemini-2.5-flash';
+
+export function getGeminiApiKey(): string {
+  try {
+    return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+  } catch {
+    return '';
+  }
+}
+
+export function saveGeminiApiKey(key: string): void {
+  try {
+    const clean = key.trim();
+    if (clean) localStorage.setItem(GEMINI_KEY_STORAGE, clean);
+    else localStorage.removeItem(GEMINI_KEY_STORAGE);
+  } catch {
+    // ignore
+  }
+}
+
+export interface TutorMessage {
+  role: 'user' | 'model';
+  text: string;
+  source?: string;
+}
+
+export async function askGeminiMasterCarpenter(params: {
+  question: string;
+  history: TutorMessage[];
+  experienceMode: ExperienceMode;
+  activeContextLabel: string;
+}): Promise<{answer: string; source: string; usedApi: boolean}> {
+  const apiKey = getGeminiApiKey();
+  const exp = getExperienceMeta(params.experienceMode);
+
+  if (!apiKey) {
+    return {
+      answer:
+        `Şu an yerel önizleme modundasın (${exp.title}). Gerçek bir marangoz ustasıyla sınırsız, bağlamlı ve derinlemesine soru-cevap için yukarıdaki 🔑 düğmesinden ücretsiz Google Gemini API anahtarını ekleyebilirsin.\n\nKısa not: "${params.question}" konusunda kerf (3 mm testere izi), Ø8×40 kavela (+2 mm tutkal payı) ve gönye kontrolü (|AC − BD| = 0 mm) temel kurallardır.`,
+      source: 'TALAŞ Yerel Rehber (Gemini API Anahtarı Bekleniyor)',
+      usedApi: false,
+    };
+  }
+
+  const systemInstruction = `Sen TALAŞ platformunun kıdemli baş marangoz ustası "Dijital Usta"sın.
+Kullanıcı şu an "${params.activeContextLabel}" ekranında ve ekipman düzeyi "${exp.title}" (${exp.subtitle}).
+Kurallar:
+- Daima akıcı, net, samimi ama profesyonel bir Türkçe kullan.
+- Somut milimetrik ölçüler, 3 mm kerf (testere izi), lif yönü, kavela/zıvana derinlikleri ve gerçek atölye güvenliği (gözlük, kulaklık, FFP2 maske, yarma kaması, itme çubuğu) ver.
+- Yanıtları kısa, maddeli ve doğrudan uygulanabilir tut (en fazla 120-160 kelime).
+- Kullanıcıya elindeki ekipman düzeyine (${exp.title}) uygun yöntem öner.`;
+
+  const contents = [
+    ...params.history.slice(-6).map((m) => ({
+      role: m.role,
+      parts: [{text: m.text}],
+    })),
+    {
+      role: 'user',
+      parts: [{text: params.question}],
+    },
+  ];
+
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          systemInstruction: {parts: [{text: systemInstruction}]},
+          contents,
+          generationConfig: {temperature: 0.45, maxOutputTokens: 512},
+        }),
+      }
+    );
+    if (!res.ok) {
+      const errTxt = await res.text();
+      return {
+        answer: `Gemini API yanıt vermedi (HTTP ${res.status}). Lütfen 🔑 API anahtarını kontrol et. (${errTxt.slice(0, 120)})`,
+        source: 'Gemini API Bağlantı Uyarısı',
+        usedApi: false,
+      };
+    }
+    const data = await res.json();
+    const text =
+      data?.candidates?.[0]?.content?.parts
+        ?.map((p: {text?: string}) => p.text || '')
+        .join('')
+        .trim() || 'Yanıt üretilemedi, lütfen soruyu biraz daha açık yaz.';
+    return {
+      answer: text,
+      source: `Gemini 2.5 Flash · ${exp.shortTitle}`,
+      usedApi: true,
+    };
+  } catch (err) {
+    return {
+      answer: `Ağ bağlantısı hatası: ${err instanceof Error ? err.message : 'Gemini servisine ulaşılamadı.'}`,
+      source: 'Ağ Hatası',
+      usedApi: false,
+    };
+  }
+}
+
+export interface GeneratedRoomFurniturePlan {
+  title: string;
+  summary: string;
+  fitNotes: string;
+  woodId: WoodSpeciesId;
+  dims: {w: number; d: number; h: number};
+  parts: LumberPartInput[];
+  steps: string[];
+  hardware: string[];
+  safety: string;
+  usedGeminiVision: boolean;
+}
+
+function buildParametricFallbackPlan(input: {
+  furnitureType: string;
+  widthMm: number;
+  depthMm: number;
+  heightMm: number;
+  woodId: WoodSpeciesId;
+  note: string;
+}): GeneratedRoomFurniturePlan {
+  const t = 18;
+  const w = Math.max(300, Math.round(input.widthMm));
+  const d = Math.max(180, Math.round(input.depthMm));
+  const h = Math.max(300, Math.round(input.heightMm));
+  const innerW = Math.max(120, w - 2 * t);
+
+  let parts: LumberPartInput[] = [];
+  if (input.furnitureType === 'Çalışma Masası') {
+    const legH = Math.max(400, h - 28);
+    parts = [
+      {kod: 'T1', ad: 'Üst çalışma tablası', adet: 1, boy: w, en: d, kalinlik: 28},
+      {kod: 'A1', ad: 'Masif masa ayağı', adet: 4, boy: legH, en: 65, kalinlik: 65},
+      {kod: 'K1', ad: 'Uzun ön/arka kayıt', adet: 2, boy: Math.max(200, w - 220), en: 85, kalinlik: 22},
+      {kod: 'K2', ad: 'Kısa yan kayıt', adet: 2, boy: Math.max(160, d - 200), en: 85, kalinlik: 22},
+    ];
+  } else if (input.furnitureType === 'TV Ünitesi' || input.furnitureType === 'Komodin') {
+    parts = [
+      {kod: 'T1', ad: 'Üst ve alt tabla', adet: 2, boy: w, en: d, kalinlik: t},
+      {kod: 'Y1', ad: 'Sol ve sağ yan dikme', adet: 2, boy: Math.max(180, h - 2 * t), en: d, kalinlik: t},
+      {kod: 'D1', ad: 'Orta bölme dikmesi', adet: 1, boy: Math.max(180, h - 2 * t), en: d - 10, kalinlik: t},
+      {kod: 'R1', ad: 'Ayarlanabilir iç raf', adet: 2, boy: Math.round((innerW - t) / 2), en: d - 20, kalinlik: t},
+    ];
+  } else {
+    // Kitaplık / Duvar Rafı / Portmanto
+    const shelfCount = Math.max(2, Math.min(6, Math.round(h / 340)));
+    parts = [
+      {kod: 'Y1', ad: 'Sol ve sağ yan gövde', adet: 2, boy: h, en: d, kalinlik: t},
+      {kod: 'T1', ad: 'Üst ve alt taban', adet: 2, boy: innerW, en: d, kalinlik: t},
+      {kod: 'R1', ad: 'Ara raf paneli', adet: shelfCount, boy: innerW, en: d - 6, kalinlik: t},
+      {kod: 'K1', ad: 'Arka gönye sabitleme kaydı', adet: 2, boy: innerW, en: 75, kalinlik: t},
+    ];
+  }
+
+  return {
+    title: `${w} × ${d} × ${h} mm Özel ${input.furnitureType}`,
+    summary: `Ölçtüğün ${w}×${d}×${h} mm boşluğa tam oturan, ${t} mm gövde kalınlıklı ve 3 mm testere izi (kerf) dikkate alınarak hesaplanmış parametrik marangozluk planı.`,
+    fitNotes: input.note
+      ? `Kullanıcı notu işlendi: "${input.note}". Duvar eğriliğine karşı her iki yanda 5 mm montaj toleransı önerilir.`
+      : 'Duvar ve süpürgelik payı için kurulumda 5 mm kenar boşluğu kontrol edilmelidir.',
+    woodId: input.woodId,
+    dims: {w, d, h},
+    parts,
+    steps: [
+      '2440×1220 mm ham plakadan 0–0 mm sol üst referansla ve her kesimde 3 mm kerf bırakarak parçaları kes.',
+      'Tüm kenarları 120 → 180 → 240 kum zımpara ile lif yönünde pürüzsüzleştir ve 2 mm pah kır.',
+      'Yan dikmelere Ø8×40 mm kavela deliklerini 2 mm tutkal boşluğuyla aç ve kuru prova yap.',
+      'PVA tutkal + paralel işkencelerle gövdeyi sıkıştır, çapraz köşegen ölçerek 90° gönyeyi doğrula.',
+      'Doğal yağ veya su bazlı mat verniği 2 ince kat uygula; duvara devrilme önleyici L-braketle sabitle.',
+    ],
+    hardware: ['Ø8×40 mm ahşap kavela (24 adet)', 'PVA D3 ahşap tutkalı', 'Duvar sabitleme L-braketi ve dübel seti'],
+    safety: 'Kesim ve delmede gözlük, kulaklık ve FFP2 toz maskesi tak; yüksek mobilyaları mutlaka duvara sabitle.',
+    usedGeminiVision: false,
+  };
+}
+
+export async function designFurnitureFromRoomPhoto(input: {
+  imageBase64: string | null;
+  imageMime: string;
+  furnitureType: string;
+  widthMm: number;
+  depthMm: number;
+  heightMm: number;
+  woodId: WoodSpeciesId;
+  experienceMode: ExperienceMode;
+  note: string;
+}): Promise<GeneratedRoomFurniturePlan> {
+  const apiKey = getGeminiApiKey();
+  const fallback = buildParametricFallbackPlan(input);
+  if (!apiKey) return fallback;
+
+  const exp = getExperienceMeta(input.experienceMode);
+  const prompt = `Sen uzman bir iç mimar ve marangozluk mühendisisin.
+Kullanıcı evindeki bir boşluğun fotoğrafını (varsa) ve net ölçülerini paylaştı:
+- Boşluk Ölçüleri: Genişlik ${input.widthMm} mm × Derinlik ${input.depthMm} mm × Yükseklik ${input.heightMm} mm
+- İstenen Mobilya: ${input.furnitureType}
+- Ahşap Tercihi: ${input.woodId}
+- Kullanıcının Ekipman Seviyesi: ${exp.title} (${exp.subtitle})
+- Ek Not: ${input.note || 'Yok'}
+
+Fotoğraftaki ışık, duvar/zemin rengi, süpürgelik veya priz gibi detayları göz önünde bulundurarak bu boşluğa tam uyan, gerçekte üretilebilir bir mobilya planı çıkar.
+SADECE geçerli bir JSON objesi döndür (markdown yok):
+{
+  "title": "Kısa mimari ürün adı",
+  "summary": "2 cümlelik tasarım ve mekan uyumu özeti",
+  "fitNotes": "Fotoğraftan/ölçüden çıkarılan montaj ve tolerans notu",
+  "parts": [
+    {"kod": "Y1", "ad": "Sol/sağ yan dikme", "adet": 2, "boy": 1800, "en": 320, "kalinlik": 18}
+  ],
+  "steps": ["Adım 1...", "Adım 2...", "Adım 3...", "Adım 4...", "Adım 5..."],
+  "hardware": ["Bağlantı elemanı 1", "Bağlantı elemanı 2"],
+  "safety": "Güvenlik ve duvar sabitleme uyarısı"
+}`;
+
+  const partsPayload: Array<{text?: string; inlineData?: {mimeType: string; data: string}}> = [
+    {text: prompt},
+  ];
+  if (input.imageBase64) {
+    partsPayload.push({
+      inlineData: {
+        mimeType: input.imageMime || 'image/jpeg',
+        data: input.imageBase64,
+      },
+    });
+  }
+
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          contents: [{role: 'user', parts: partsPayload}],
+          generationConfig: {
+            temperature: 0.4,
+            responseMimeType: 'application/json',
+          },
+        }),
+      }
+    );
+    if (!res.ok) return fallback;
+    const data = await res.json();
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!rawText) return fallback;
+    const parsed = JSON.parse(rawText);
+    if (!Array.isArray(parsed.parts) || parsed.parts.length === 0) return fallback;
+    return {
+      title: String(parsed.title || fallback.title),
+      summary: String(parsed.summary || fallback.summary),
+      fitNotes: String(parsed.fitNotes || fallback.fitNotes),
+      woodId: input.woodId,
+      dims: {w: input.widthMm, d: input.depthMm, h: input.heightMm},
+      parts: parsed.parts.map((p: Partial<LumberPartInput>, i: number) => ({
+        kod: String(p.kod || `P${i + 1}`),
+        ad: String(p.ad || 'Parça'),
+        adet: Math.max(1, Math.round(Number(p.adet) || 1)),
+        boy: Math.max(40, Math.round(Number(p.boy) || 400)),
+        en: Math.max(20, Math.round(Number(p.en) || 200)),
+        kalinlik: Math.max(6, Math.round(Number(p.kalinlik) || 18)),
+      })),
+      steps: Array.isArray(parsed.steps) && parsed.steps.length ? parsed.steps.map(String) : fallback.steps,
+      hardware: Array.isArray(parsed.hardware) && parsed.hardware.length ? parsed.hardware.map(String) : fallback.hardware,
+      safety: String(parsed.safety || fallback.safety),
+      usedGeminiVision: true,
+    };
+  } catch {
+    return fallback;
+  }
+}

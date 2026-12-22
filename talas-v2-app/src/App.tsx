@@ -34,6 +34,12 @@ import {
   loadUstalikState,
   type UstalikState,
 } from './engine/ustalikStore';
+import {
+  FURNITURE_CATALOG,
+  type LumberPartInput,
+  type WoodSpeciesId,
+} from './data/furnitureCatalog';
+import {AiRoomDesignerView} from './components/AiRoomDesignerView';
 import {AtolyeHubView} from './components/AtolyeHubView';
 import {BoschGts254Studio} from './components/BoschGts254Studio';
 import {CategoryBlueprintVisual} from './components/CategoryBlueprintVisual';
@@ -66,6 +72,7 @@ type ActiveRoute =
   | {view: 'home'}
   | {view: 'ogren'}
   | {view: 'mobilya'}
+  | {view: 'tasarla'}
   | {view: 'sozluk'}
   | {view: 'atolye'; tab?: 'maliyet' | 'pafta' | 'defter'; modelId?: string | null}
   | {view: 'category'; categorySlug: string}
@@ -85,6 +92,7 @@ function readInitialRoute(): ActiveRoute {
   const section = params.get('bolum');
   if (section === 'ogren') return {view: 'ogren'};
   if (section === 'mobilya') return {view: 'mobilya'};
+  if (section === 'tasarla') return {view: 'tasarla'};
   if (section === 'sozluk') return {view: 'sozluk'};
   if (section === 'cihazlar' || section === 'kilavuzlar') return {view: 'home'};
   if (section === 'atolye') return {view: 'atolye', tab: 'maliyet'};
@@ -103,6 +111,8 @@ export default function App() {
   const [cloudUser, setCloudUser] = useState<CloudUserInfo | null>(null);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
+  const [globalQuery, setGlobalQuery] = useState('');
+  const [customPlan, setCustomPlan] = useState<{parts: LumberPartInput[]; woodId: WoodSpeciesId} | null>(null);
 
   const handleSelectExperience = (mode: ExperienceMode) => {
     setExperienceMode(mode);
@@ -193,6 +203,7 @@ export default function App() {
       if (next.view === 'category') url.searchParams.set('category', next.categorySlug);
       if (next.view === 'ogren') url.searchParams.set('bolum', 'ogren');
       if (next.view === 'mobilya') url.searchParams.set('bolum', 'mobilya');
+      if (next.view === 'tasarla') url.searchParams.set('bolum', 'tasarla');
       if (next.view === 'sozluk') url.searchParams.set('bolum', 'sozluk');
       if (next.view === 'atolye') {
         url.searchParams.set('bolum', next.tab === 'defter' ? 'defter' : 'atolye');
@@ -279,12 +290,63 @@ export default function App() {
     }
   }
 
+  // Global instant search results across 108 devices + 21 furniture models + glossary
+  const globalResults = useMemo(() => {
+    const q = globalQuery.trim().toLocaleLowerCase('tr-TR');
+    if (q.length < 2) return [];
+    const out: Array<{kind: string; title: string; sub: string; onClick: () => void}> = [];
+    for (const p of ALL_PRODUCTS) {
+      if (
+        p.fullName.toLocaleLowerCase('tr-TR').includes(q) ||
+        p.typeName.toLocaleLowerCase('tr-TR').includes(q)
+      ) {
+        out.push({
+          kind: '3B Cihaz',
+          title: p.fullName,
+          sub: p.typeName,
+          onClick: () => {
+            setGlobalQuery('');
+            navigate({view: 'product', productSlug: p.slug});
+          },
+        });
+        if (out.length >= 5) break;
+      }
+    }
+    for (const f of FURNITURE_CATALOG) {
+      if (f.name.toLocaleLowerCase('tr-TR').includes(q) || f.wood.toLocaleLowerCase('tr-TR').includes(q)) {
+        out.push({
+          kind: 'Mobilya',
+          title: f.name,
+          sub: `${f.dims.w}×${f.dims.d}×${f.dims.h} mm`,
+          onClick: () => {
+            setGlobalQuery('');
+            navigate({view: 'mobilya'});
+          },
+        });
+        if (out.length >= 8) break;
+      }
+    }
+    if (/kerf|kavela|gönye|verev|lif|zıvana|pafta|ray|lamba|pah|kür/.test(q)) {
+      out.push({
+        kind: 'Sözlük',
+        title: `"${globalQuery.trim()}" — Terimler Sözlüğü'nde gör`,
+        sub: 'Marangozluk terimleri',
+        onClick: () => {
+          setGlobalQuery('');
+          navigate({view: 'sozluk'});
+        },
+      });
+    }
+    return out;
+  }, [globalQuery]);
+
   // =========================================================================
   // UNIFIED TALAŞ v2 SHELL (Two-Tier Centered Brand Header · Bright Full-Width)
   // =========================================================================
-  const navItems: Array<{id: 'ogren' | 'mobilya' | 'atolye' | 'sozluk'; label: string}> = [
+  const navItems: Array<{id: 'ogren' | 'mobilya' | 'tasarla' | 'atolye' | 'sozluk'; label: string}> = [
     {id: 'ogren', label: 'Öğren'},
     {id: 'mobilya', label: 'Mobilya'},
+    {id: 'tasarla', label: 'Fotoğraftan Tasarla'},
     {id: 'atolye', label: 'Atölye'},
     {id: 'sozluk', label: 'Terimler Sözlüğü'},
   ];
@@ -349,8 +411,39 @@ export default function App() {
             </button>
           </div>
 
-          {/* Right: Google Sign-In & Ustalık TP */}
+          {/* Right: Global Search + Google Sign-In & Ustalık TP */}
           <div className="flex items-center justify-end gap-2">
+            <div className="relative hidden lg:block w-56 xl:w-64">
+              <Search className="w-4 h-4 text-[#7A7D76] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={globalQuery}
+                onChange={(e) => setGlobalQuery(e.target.value)}
+                placeholder="Ne aramıştınız? (kerf, raf, testere…)"
+                aria-label="Sitede ara"
+                className="w-full pl-9 pr-3 py-1.5 rounded-full bg-[#F4F3EF] border border-[#222321]/12 text-xs text-[#1E201D] placeholder:text-[#7A7D76] focus:outline-none focus:bg-white focus:border-[#D69A4A]"
+              />
+              {globalResults.length > 0 && (
+                <div className="absolute right-0 mt-2 w-80 bg-white border border-[#222321]/14 rounded-xl shadow-xl z-50 overflow-hidden divide-y divide-[#222321]/8">
+                  {globalResults.map((r, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={r.onClick}
+                      className="w-full px-3.5 py-2.5 text-left hover:bg-[#F8F7F4] flex items-center justify-between gap-2 cursor-pointer"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-[#1E201D] truncate">{r.title}</div>
+                        <div className="text-[11px] text-[#6B6E68] truncate">{r.sub}</div>
+                      </div>
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F4F0E8] text-[#79543B] shrink-0">
+                        {r.kind}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
             {cloudUser ? (
               <button
                 type="button"
@@ -504,6 +597,16 @@ export default function App() {
 
         {route.view === 'sozluk' && <GlossaryView />}
 
+        {route.view === 'tasarla' && (
+          <AiRoomDesignerView
+            experienceMode={experienceMode}
+            onSendCustomPartsToWorkbench={(parts, woodId) => {
+              setCustomPlan({parts, woodId});
+              navigate({view: 'atolye', tab: 'pafta'});
+            }}
+          />
+        )}
+
         {route.view === 'mobilya' && (
           <FurnitureLibraryView
             ustalik={ustalik}
@@ -521,6 +624,8 @@ export default function App() {
             ustalik={ustalik}
             initialTab={route.tab ?? 'maliyet'}
             initialModelId={route.modelId ?? null}
+            customParts={customPlan?.parts ?? null}
+            customWoodId={customPlan?.woodId ?? null}
           />
         )}
 
@@ -1007,7 +1112,7 @@ export default function App() {
       {/* Mobile Bottom Navigation Bar (< md) */}
       <nav
         aria-label="Mobil ana menü"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[#222321]/12 grid grid-cols-4 h-14"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[#222321]/12 grid grid-cols-5 h-14"
       >
         {navItems.map((item) => {
           const active =
@@ -1023,13 +1128,13 @@ export default function App() {
                   : navigate({view: item.id})
               }
               aria-current={active ? 'page' : undefined}
-              className={`flex items-center justify-center text-xs font-semibold transition-colors cursor-pointer ${
+              className={`flex items-center justify-center text-[11px] font-semibold transition-colors cursor-pointer ${
                 active
                   ? 'text-[#1C2A24] bg-[#F8F7F4] border-t-2 border-[#D69A4A]'
                   : 'text-[#595B55]'
               }`}
             >
-              {item.id === 'sozluk' ? 'Sözlük' : item.label}
+              {item.id === 'sozluk' ? 'Sözlük' : item.id === 'tasarla' ? 'Tasarla' : item.label}
             </button>
           );
         })}

@@ -22,18 +22,35 @@ window.TALAS.arYerlestir = (function(){
   });
  }
 
- // Three.js sahne grubunu 1:1 gerçek metre ölçeğinde (1 cm = 0.01 m) binary glTF 2.0 (.glb) Blob'a dönüştürür
- function exportStageToGlbBlob(stageGroup){
+ // Three.js sahne grubunu item.dims (mm) üzerinden TAM 1:1 gerçek metre ölçeğinde binary glTF 2.0 (.glb) Blob'a dönüştürür
+ function exportStageToGlbBlob(stageGroup, item){
   const T = window.THREE;
   if(!T || !stageGroup) return null;
 
   stageGroup.updateMatrixWorld(true);
-  const box = new T.Box3().setFromObject(stageGroup);
-  if(box.isEmpty()) return null;
+  // Sadece gerçek katı mobilya parçalarının sınır kutusunu hesapla (yardımcı çizgi/okları hariç tut!)
+  const box = new T.Box3();
+  const solidMeshes = [];
+  stageGroup.traverse(obj => {
+   if(!obj.isMesh || !obj.visible || !obj.geometry) return;
+   const posAttr = obj.geometry.attributes && obj.geometry.attributes.position;
+   if(!posAttr || posAttr.count < 3) return;
+   const matObj = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+   if(matObj && matObj.transparent && matObj.opacity < 0.15) return;
+   box.expandByObject(obj);
+   solidMeshes.push(obj);
+  });
+  if(box.isEmpty() || !solidMeshes.length) return null;
   const centerX = (box.min.x + box.max.x) * 0.5;
   const centerZ = (box.min.z + box.max.z) * 0.5;
   const minY = box.min.y;
-  const SCALE = 0.01; // 1 sahne birimi (1 cm) -> 0.01 metre (1:1 gerçek ölçek!)
+  const sizeX = Math.max(0.001, box.max.x - box.min.x);
+  const sizeY = Math.max(0.001, box.max.y - box.min.y);
+  const sizeZ = Math.max(0.001, box.max.z - box.min.z);
+  // Gerçek milimetrik ürün ölçülerine (item.dims.w/h/d mm -> metre) birebir 1:1 ölçekle!
+  const scaleX = (item && item.dims && item.dims.w) ? (item.dims.w / 1000) / sizeX : 0.01;
+  const scaleY = (item && item.dims && item.dims.h) ? (item.dims.h / 1000) / sizeY : 0.01;
+  const scaleZ = (item && item.dims && item.dims.d) ? (item.dims.d / 1000) / sizeZ : 0.01;
 
   const meshes = [];
   const materials = [];
@@ -135,9 +152,9 @@ window.TALAS.arYerlestir = (function(){
 
    for(let i = 0; i < count; i++){
     vTmp.fromBufferAttribute(posAttr, i).applyMatrix4(mWorld);
-    const px = (vTmp.x - centerX) * SCALE;
-    const py = (vTmp.y - minY) * SCALE;
-    const pz = (vTmp.z - centerZ) * SCALE;
+    const px = (vTmp.x - centerX) * scaleX;
+    const py = (vTmp.y - minY) * scaleY;
+    const pz = (vTmp.z - centerZ) * scaleZ;
     posArr[i * 3] = px; posArr[i * 3 + 1] = py; posArr[i * 3 + 2] = pz;
     if(px < minX) minX = px; if(py < minY2) minY2 = py; if(pz < minZ) minZ = pz;
     if(px > maxX) maxX = px; if(py > maxY) maxY = py; if(pz > maxZ) maxZ = pz;
@@ -232,12 +249,15 @@ window.TALAS.arYerlestir = (function(){
 
  function openArModal(item, activeScene){
   if(!item || !activeScene || !activeScene.stage) return;
-  const blob = exportStageToGlbBlob(activeScene.stage);
+  const blob = exportStageToGlbBlob(activeScene.stage, item);
   if(!blob){
    alert('3B model henüz sahnede oluşmadı.');
    return;
   }
   const glbUrl = URL.createObjectURL(blob);
+  const wM = (item.dims.w / 1000).toFixed(2);
+  const dM = (item.dims.d / 1000).toFixed(2);
+  const hM = (item.dims.h / 1000).toFixed(2);
   const mobileDeepLink = 'https://emreunlenen.com/talas/atolye-v2/index.html?ar=' + encodeURIComponent(item.id);
   const qrImgUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=8&data=' + encodeURIComponent(mobileDeepLink);
 
@@ -252,7 +272,7 @@ window.TALAS.arYerlestir = (function(){
   dlg.innerHTML =
    '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">' +
     '<div>' +
-     '<small style="color:#d5a15f;font-family:monospace">1:1 GERÇEK ÖLÇEK · WEBAR (iOS &amp; ANDROID)</small>' +
+     '<small style="color:#d5a15f;font-family:monospace">1:1 GERÇEK ÖLÇEK (' + wM + ' × ' + dM + ' × ' + hM + ' m) · WEBAR (iOS &amp; ANDROID)</small>' +
      '<h3 style="margin:2px 0 0;color:#fff">' + item.name + ' (' + item.dims.w + ' × ' + item.dims.d + ' × ' + item.dims.h + ' mm)</h3>' +
     '</div>' +
     '<button type="button" class="btn-dark" id="ar-close-btn">Kapat ×</button>' +

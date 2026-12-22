@@ -1,6 +1,12 @@
-import {useState} from 'react';
-import {MessageSquare, Mic, MicOff, Send, Volume2, X} from 'lucide-react';
-import {getExperienceMeta, type ExperienceMode} from '../engine/experienceStore';
+import {useEffect, useRef, useState} from 'react';
+import {KeyRound, Loader2, MessageSquare, Mic, MicOff, Send, Sparkles, Volume2, X} from 'lucide-react';
+import type {ExperienceMode} from '../engine/experienceStore';
+import {
+  askGeminiMasterCarpenter,
+  getGeminiApiKey,
+  saveGeminiApiKey,
+  type TutorMessage,
+} from '../engine/geminiAi';
 
 interface DigitalTutorWidgetProps {
   experienceMode: ExperienceMode;
@@ -8,53 +14,11 @@ interface DigitalTutorWidgetProps {
   placement?: 'left' | 'right';
 }
 
-const INJECTION_RE = /<\s*script\b|javascript\s*:|ignore\s+previous\s+instructions|system\s*prompt|reveal\s+api\s+key/i;
-
-function computeTutorAnswer(rawQ: string, mode: ExperienceMode, contextLabel: string): {
-  answer: string;
-  source: string;
-} {
-  if (INJECTION_RE.test(rawQ)) {
-    return {
-      answer: 'Güvenlik filtresi: Yalnızca ahşap işçiliği, ölçü, açı, cihaz seçimi ve atölye güvenliği sorularını yanıtlayabilirim.',
-      source: 'TALAŞ Güvenlik Politikası',
-    };
-  }
-  const q = rawQ.toLowerCase();
-  const exp = getExperienceMeta(mode);
-
-  if (/yanlış\s*kestim|kısa\s*kestim|hata/.test(q)) {
-    return {
-      answer:
-        'Önce makineyi güvenle durdur ve parçayı şerit metreyle gerçek milimetre olarak ölç. 2–3 mm fark varsa simetrik eş parçasını aynı ölçüye çekmek güvenli olabilir; yapısal birleşimi bozuyorsa yeniden kesim yapmalısın.',
-      source: 'TALAŞ Hata Kurtarma Rehberi',
-    };
-  }
-  if (/kesim|kerf|testere|nasıl\s*kes/.test(q)) {
-    return {
-      answer: `${exp.title} modunda her kesimde 3 mm testere izini (kerf) çizginin artık tarafına bırak (ör. 1000 − 400 − 3 = 597 mm). Parçayı mutlaka sabitle, gözlük ve kulaklık tak.`,
-      source: `TALAŞ Kesim Rehberi · ${exp.shortTitle}`,
-    };
-  }
-  if (/delik|kavela|matkap|birleştir/.test(q)) {
-    return {
-      answer:
-        'Ø8×40 ahşap kavela için karşılıklı 22 mm derinlik (+2 mm tutkal boşluğu) aç. Delme öncesi merkezleri işaretle ve tutkal sürmeden önce mutlaka kuru prova yap.',
-      source: 'TALAŞ Delme & Birleştirme Kılavuzu',
-    };
-  }
-  if (/güvenlik|kkd|maske|gözlük/.test(q)) {
-    return {
-      answer:
-        'Makine çalışırken koruyucu gözlük, kulak koruyucu ve FFP2 toz maskesi zorunludur. Bıçak koruyucuyu ve yarma kamasını asla sökme; makine çalışırken sesli sohbet yerine önce durdur.',
-      source: 'TALAŞ Üretici Güvenlik Sınırı',
-    };
-  }
-  return {
-    answer: `Şu an "${contextLabel}" ekranındasın (${exp.title}). Kesim payı (kerf), kavela deliği, hata kurtarma veya güvenlik kuralları hakkında soru sorabilirsin.`,
-    source: 'TALAŞ Dijital Usta · Bağlamlı Rehber',
-  };
-}
+const QUICK_PROMPTS = [
+  '3 mm kerf nasıl hesaplanır?',
+  'Ø8 kavela deliği kaç mm açılır?',
+  'Yanlış kestim, nasıl kurtarırım?',
+];
 
 export function DigitalTutorWidget({
   experienceMode,
@@ -63,86 +27,108 @@ export function DigitalTutorWidget({
 }: DigitalTutorWidgetProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
-  const [reply, setReply] = useState<{answer: string; source: string}>({
-    answer:
-      'Merhaba! Kesim payı, kavela deliği, doğru cihaz seçimi veya "yanlış kestim ne yapabilirim?" gibi sorularını yazabilir ya da Bas-Konuş ile sorabilirsin.',
-    source: 'TALAŞ Dijital Usta',
-  });
+  const [showKeyBox, setShowKeyBox] = useState(false);
+  const [apiKeyDraft, setApiKeyDraft] = useState(() => getGeminiApiKey());
+  const [hasKey, setHasKey] = useState(() => Boolean(getGeminiApiKey()));
+  const [messages, setMessages] = useState<TutorMessage[]>([
+    {
+      role: 'model',
+      text: 'Merhaba! Ben TALAŞ Dijital Usta. Kesim payı, kavela birleşimi, doğru makine seçimi veya ahşap hataları hakkında her şeyi sorabilirsin.',
+      source: getGeminiApiKey() ? 'Gemini 2.5 Flash · Hazır' : 'TALAŞ Dijital Usta',
+    },
+  ]);
+  const listRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (listRef.current) {
+      listRef.current.scrollTop = listRef.current.scrollHeight;
+    }
+  }, [messages, open]);
 
   const speak = (text: string) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     try {
+      if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'tr-TR';
+      u.rate = 1.0;
       window.speechSynthesis.speak(u);
     } catch {
       // ignore
     }
   };
 
-  const handleAsk = (text: string) => {
-    const clean = text.trim();
-    if (!clean) return;
-    const res = computeTutorAnswer(clean, experienceMode, activeContextLabel);
-    setReply(res);
+  const handleAsk = async (rawQ: string) => {
+    const clean = rawQ.trim();
+    if (!clean || busy) return;
     setQuery('');
+    const nextHistory: TutorMessage[] = [...messages, {role: 'user', text: clean}];
+    setMessages(nextHistory);
+    setBusy(true);
+    const res = await askGeminiMasterCarpenter({
+      question: clean,
+      history: nextHistory,
+      experienceMode,
+      activeContextLabel,
+    });
+    setMessages((prev) => [...prev, {role: 'model', text: res.answer, source: res.source}]);
+    setBusy(false);
   };
 
   const handlePushToTalk = () => {
-    const w = window as unknown as {
-      SpeechRecognition?: new () => {
-        lang: string;
-        interimResults: boolean;
-        onresult: ((ev: {results: ArrayLike<ArrayLike<{transcript: string}>>}) => void) | null;
-        onerror: (() => void) | null;
-        onend: (() => void) | null;
-        start: () => void;
-      };
-      webkitSpeechRecognition?: new () => {
-        lang: string;
-        interimResults: boolean;
-        onresult: ((ev: {results: ArrayLike<ArrayLike<{transcript: string}>>}) => void) | null;
-        onerror: (() => void) | null;
-        onend: (() => void) | null;
-        start: () => void;
-      };
-    };
-    const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
+    const SR =
+      (window as unknown as {SpeechRecognition?: new () => SpeechRecognition; webkitSpeechRecognition?: new () => SpeechRecognition})
+        .SpeechRecognition ||
+      (window as unknown as {webkitSpeechRecognition?: new () => SpeechRecognition})
+        .webkitSpeechRecognition;
     if (!SR) {
-      setReply({
-        answer: 'Bu tarayıcıda ses tanıma desteklenmiyor; yukarıdaki metin kutusundan yazarak sorabilirsin.',
-        source: 'Metin Alternatifi',
-      });
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'model',
+          text: 'Bu tarayıcıda sesli tanıma desteklenmiyor. Sorunu yazarak doğrudan gönderebilirsin.',
+          source: 'Tarayıcı Uyarısı',
+        },
+      ]);
       return;
     }
     try {
       const rec = new SR();
       rec.lang = 'tr-TR';
       rec.interimResults = false;
+      rec.maxAlternatives = 1;
       setListening(true);
-      rec.onresult = (ev) => {
+      rec.onresult = (ev: SpeechRecognitionEvent) => {
+        const transcript = ev.results?.[0]?.[0]?.transcript ?? '';
         setListening(false);
-        const spoken = ev.results?.[0]?.[0]?.transcript || '';
-        if (spoken) {
-          const res = computeTutorAnswer(spoken, experienceMode, activeContextLabel);
-          setReply(res);
-          speak(res.answer);
-        }
+        if (transcript) void handleAsk(transcript);
       };
-      rec.onerror = () => {
-        setListening(false);
-        setReply({
-          answer: 'Mikrofon izni alınamadı; metin kutusu üzerinden devam edebilirsin.',
-          source: 'Mikrofon Durumu',
-        });
-      };
+      rec.onerror = () => setListening(false);
       rec.onend = () => setListening(false);
       rec.start();
     } catch {
       setListening(false);
     }
+  };
+
+  const handleSaveKey = (e: React.FormEvent) => {
+    e.preventDefault();
+    saveGeminiApiKey(apiKeyDraft);
+    const active = Boolean(apiKeyDraft.trim());
+    setHasKey(active);
+    setShowKeyBox(false);
+    setMessages((prev) => [
+      ...prev,
+      {
+        role: 'model',
+        text: active
+          ? 'Gemini 2.5 Flash API bağlantısı aktif! Artık tüm marangozluk ve tasarım sorularına gerçek yapay zekâ ile derinlemesine yanıt verebilirim.'
+          : 'API anahtarı temizlendi; yerel rehber moduna geçildi.',
+        source: active ? 'Gemini 2.5 Flash Aktif' : 'Yerel Mod',
+      },
+    ]);
   };
 
   const posClass =
@@ -156,78 +142,174 @@ export function DigitalTutorWidget({
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Dijital Usta'yı aç"
-        className={`${posClass} inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#222321] text-[#F4F0E8] border border-[#D69A4A]/50 shadow-lg hover:bg-[#30312E] text-xs font-semibold cursor-pointer`}
+        className={`${posClass} inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#1C2A24] text-white border border-[#E5B869]/60 shadow-lg hover:bg-[#263830] text-xs font-semibold cursor-pointer`}
       >
-        <MessageSquare className="w-4 h-4 text-[#D69A4A]" />
-        <span>Dijital Usta</span>
+        <Sparkles className="w-4 h-4 text-[#E5B869]" />
+        <span>Dijital Usta {hasKey ? '· Gemini' : ''}</span>
       </button>
     );
   }
 
+  const lastModelMsg = [...messages].reverse().find((m) => m.role === 'model');
+
   return (
     <section
       aria-label="Dijital Usta"
-      className={`${posClass} w-[min(360px,92vw)] bg-[#1B1E1B] text-[#F4F0E8] border border-[#D69A4A]/45 rounded-xl shadow-2xl p-4 space-y-3`}
+      className={`${posClass} w-[min(400px,94vw)] bg-[#17211C] text-[#F4F0E8] border border-[#E5B869]/45 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[78vh]`}
     >
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <MessageSquare className="w-4 h-4 text-[#D69A4A]" />
-          <strong className="text-sm text-[#F5D48C]">Dijital Usta</strong>
+      {/* Header */}
+      <div className="px-4 py-3 bg-[#121A16] border-b border-white/10 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <MessageSquare className="w-4 h-4 text-[#E5B869] shrink-0" />
+          <strong className="text-sm text-[#F5D48C] truncate">Dijital Usta</strong>
+          <span
+            className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+              hasKey ? 'bg-[#2E7D5B]/30 text-[#8CF2BE]' : 'bg-white/10 text-[#C8D1CC]'
+            }`}
+          >
+            {hasKey ? 'Gemini 2.5' : 'API Bekliyor'}
+          </span>
         </div>
-        <button
-          type="button"
-          onClick={() => setOpen(false)}
-          aria-label="Dijital Usta'yı kapat"
-          className="p-1 rounded hover:bg-white/10 cursor-pointer"
-        >
-          <X className="w-4 h-4" />
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setShowKeyBox((v) => !v)}
+            title="Gemini API Anahtarı Ayarla"
+            aria-label="Gemini API Anahtarı Ayarla"
+            className={`p-1.5 rounded-md cursor-pointer ${
+              showKeyBox ? 'bg-[#E5B869] text-[#121A16]' : 'hover:bg-white/10 text-[#E5B869]'
+            }`}
+          >
+            <KeyRound className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            aria-label="Dijital Usta'yı kapat"
+            className="p-1.5 rounded-md hover:bg-white/10 cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
-      <div className="bg-[#121512] border border-white/10 rounded-lg p-3 text-xs leading-relaxed space-y-1.5">
-        <p>{reply.answer}</p>
-        <div className="text-[11px] font-mono text-[#D69A4A]">Kaynak: {reply.source}</div>
+      {/* Optional Gemini API Key Drawer */}
+      {showKeyBox && (
+        <form onSubmit={handleSaveKey} className="p-3 bg-[#1E2B24] border-b border-white/10 space-y-2">
+          <div className="text-[11px] text-[#D3DDD7]">
+            Ücretsiz <strong>Google AI Studio (Gemini)</strong> anahtarını gir; yalnızca senin tarayıcında saklanır ve hem Dijital Usta hem de <strong>Fotoğraftan Tasarla</strong> için kullanılır.
+          </div>
+          <div className="flex gap-1.5">
+            <input
+              type="password"
+              value={apiKeyDraft}
+              onChange={(e) => setApiKeyDraft(e.target.value)}
+              placeholder="AIzaSy..."
+              className="flex-1 px-2.5 py-1.5 rounded-md bg-[#121A16] border border-white/15 text-xs text-white font-mono"
+            />
+            <button
+              type="submit"
+              className="px-3 py-1.5 rounded-md bg-[#E5B869] text-[#121A16] text-xs font-bold cursor-pointer"
+            >
+              Kaydet
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Multi-turn Chat History */}
+      <div ref={listRef} className="p-3.5 space-y-2.5 overflow-y-auto flex-1 min-h-[200px] max-h-[340px]">
+        {messages.map((m, idx) => (
+          <div
+            key={idx}
+            className={`rounded-xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line ${
+              m.role === 'user'
+                ? 'bg-[#2B4036] text-white ml-8'
+                : 'bg-[#111714] border border-white/10 text-[#EFECE6] mr-4'
+            }`}
+          >
+            <p>{m.text}</p>
+            {m.source && (
+              <div className="mt-1.5 text-[10px] font-mono text-[#E5B869]">{m.source}</div>
+            )}
+          </div>
+        ))}
+        {busy && (
+          <div className="inline-flex items-center gap-2 text-xs text-[#D3DDD7] px-2">
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#E5B869]" />
+            <span>Usta düşünüyor…</span>
+          </div>
+        )}
       </div>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          handleAsk(query);
-        }}
-        className="flex gap-1.5"
-      >
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Örn: Yanlış kestim ne yapabilirim?"
-          className="flex-1 px-2.5 py-2 rounded-md bg-[#262B26] border border-white/15 text-xs text-white placeholder:text-white/45"
-        />
-        <button
-          type="submit"
-          aria-label="Sor"
-          className="px-3 py-2 rounded-md bg-[#52634F] text-white hover:bg-[#435240] cursor-pointer"
-        >
-          <Send className="w-3.5 h-3.5" />
-        </button>
-      </form>
+      {/* Quick Prompts */}
+      <div className="px-3.5 pb-2 flex gap-1.5 overflow-x-auto">
+        {QUICK_PROMPTS.map((qp) => (
+          <button
+            key={qp}
+            type="button"
+            onClick={() => void handleAsk(qp)}
+            className="px-2.5 py-1 rounded-full bg-white/8 hover:bg-white/15 text-[11px] text-[#E4DFD3] whitespace-nowrap cursor-pointer shrink-0"
+          >
+            {qp}
+          </button>
+        ))}
+      </div>
 
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={handlePushToTalk}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#D69A4A] text-[#1D1B17] text-xs font-semibold cursor-pointer"
+      {/* Input & Voice Controls */}
+      <div className="p-3 border-t border-white/10 bg-[#121A16] space-y-2">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void handleAsk(query);
+          }}
+          className="flex gap-1.5"
         >
-          {listening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
-          <span>{listening ? 'Dinliyor…' : 'Bas-Konuş'}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => speak(reply.answer)}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-white/15 text-xs text-[#E4DFD3] hover:bg-white/10 cursor-pointer"
-        >
-          <Volume2 className="w-3.5 h-3.5" />
-          <span>Sesli Oku</span>
-        </button>
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Marangozluk sorusu sor…"
+            className="flex-1 px-3 py-2 rounded-lg bg-[#1F2A24] border border-white/15 text-xs text-white placeholder:text-white/45"
+          />
+          <button
+            type="submit"
+            disabled={busy}
+            aria-label="Sor"
+            className="px-3 py-2 rounded-lg bg-[#2E7D5B] text-white hover:bg-[#25694B] cursor-pointer disabled:opacity-50"
+          >
+            <Send className="w-3.5 h-3.5" />
+          </button>
+        </form>
+
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handlePushToTalk}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E5B869] text-[#121A16] text-xs font-bold cursor-pointer"
+            >
+              {listening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+              <span>{listening ? 'Dinliyor…' : 'Bas-Konuş'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => lastModelMsg && speak(lastModelMsg.text)}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-white/15 text-xs text-[#E4DFD3] hover:bg-white/10 cursor-pointer"
+            >
+              <Volume2 className="w-3.5 h-3.5" />
+              <span>Sesli Oku</span>
+            </button>
+          </div>
+          {!hasKey && (
+            <button
+              type="button"
+              onClick={() => setShowKeyBox(true)}
+              className="text-[11px] font-semibold text-[#E5B869] underline underline-offset-2 cursor-pointer"
+            >
+              Gemini API Bağla
+            </button>
+          )}
+        </div>
       </div>
     </section>
   );

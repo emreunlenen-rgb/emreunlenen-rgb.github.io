@@ -22,6 +22,8 @@ interface AtolyeHubViewProps {
   ustalik: UstalikState;
   initialModelId?: string | null;
   initialTab?: 'maliyet' | 'pafta' | 'defter';
+  customParts?: LumberPartInput[] | null;
+  customWoodId?: WoodSpeciesId | null;
 }
 
 const SHEET_PRESETS = [
@@ -36,6 +38,8 @@ export function AtolyeHubView({
   ustalik,
   initialModelId,
   initialTab = 'maliyet',
+  customParts = null,
+  customWoodId = null,
 }: AtolyeHubViewProps) {
   const [activeTab, setActiveTab] = useState<'maliyet' | 'pafta' | 'defter'>(initialTab);
   const [selectedModelId, setSelectedModelId] = useState<string>(
@@ -75,6 +79,15 @@ export function AtolyeHubView({
   useEffect(() => {
     setActiveTab(initialTab);
   }, [initialTab]);
+
+  useEffect(() => {
+    if (!customParts || customParts.length === 0) return;
+    setParts(customParts);
+    if (customWoodId && WOOD_SPECIES[customWoodId]) {
+      setWoodId(customWoodId);
+      setPricePerM3(WOOD_SPECIES[customWoodId].defaultPricePerM3);
+    }
+  }, [customParts, customWoodId]);
 
   useEffect(() => {
     if (!initialModelId) return;
