@@ -34,7 +34,7 @@ export function buildHandheldPowerTool(ctx: BuilderContext): CustomAnimator | nu
     const barrel = latheMesh([[0, -0.14], [0.066, -0.14], [0.078, -0.05], [0.074, 0.08], [0.056, 0.14], [0, 0.14]], mats.bodyMat, 28);
     barrel.rotation.x = Math.PI / 2;
     place(motorGroup, barrel, 0, 0.34, 0);
-    addCoolingVents(motorGroup, [0.074, 0.34, -0.04], 4, 0.008, 0.012, 0.07, 0.022, 'y', mats.darkMetalMat);
+    addCoolingVents(motorGroup, [0.074, 0.34, -0.04], 4, 0.008, 0.012, 0.07, 0.022, mats.darkMetalMat, 'y');
     const chuck = latheMesh([[0, 0], [0.048, 0], [0.046, 0.06], [0.034, 0.1], [0.008, 0.1], [0.008, 0.25], [0, 0.25]], mats.chromeMat, 24);
     chuck.rotation.x = Math.PI / 2;
     place(activeSpinner, chuck, 0, 0.34, 0.14);
@@ -84,7 +84,7 @@ export function buildHandheldPowerTool(ctx: BuilderContext): CustomAnimator | nu
   // Circular saw / plunge saw / jigsaw / multi-tool with toothed blade & curved D-handle
   place(motorGroup, beveledBox(0.28, 0.022, 0.42, mats.tableMat, 0.014, 0.003), 0, 0.015, 0);
   place(motorGroup, beveledBox(0.18, 0.19, 0.26, mats.bodyMat, 0.028, 0.006), -0.04, 0.15, -0.02);
-  addCoolingVents(motorGroup, [-0.13, 0.15, -0.02], 4, 0.008, 0.012, 0.14, 0.024, 'y', mats.darkMetalMat);
+  addCoolingVents(motorGroup, [-0.13, 0.15, -0.02], 4, 0.008, 0.012, 0.14, 0.024, mats.darkMetalMat, 'y');
   place(motorGroup, bentTube([[-0.04, 0.22, -0.14], [-0.04, 0.34, -0.1], [-0.04, 0.34, 0.06], [-0.04, 0.22, 0.1]], 0.022, mats.rubberMat), 0, 0, 0);
   place(activeSpinner, createToothedBlade(0.135, 0.01, 28, mats.bladeMat, mats.bladeAccentMat, 'x'), 0.095, 0.12, 0.04);
   const guard = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.036, 32, 1, false, 0, Math.PI * 1.15), mats.guardMat);

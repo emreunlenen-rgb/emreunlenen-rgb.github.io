@@ -22,7 +22,7 @@ export function buildWorkshopAndHandTool(ctx: BuilderContext): CustomAnimator | 
   if (/talas-emis|supurge|filtreleme|kompresor|yikama/.test(slug)) {
     place(motorGroup, beveledBox(0.46, 0.045, 0.46, mats.darkMetalMat, 0.025, 0.005), 0, 0.025, 0);
     place(motorGroup, latheMesh([[0, 0], [0.175, 0], [0.185, 0.2], [0.17, 0.4], [0, 0.4]], mats.bodyMat, 32), 0, 0.05, 0);
-    addCoolingVents(motorGroup, [0, 0.34, 0.18], 4, 0.12, 0.012, 0.01, 0.022, 'y', mats.darkMetalMat);
+    addCoolingVents(motorGroup, [0, 0.34, 0.18], 4, 0.12, 0.012, 0.01, 0.022, mats.darkMetalMat, 'y');
     place(activeSpinner, new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.075, 28), mats.chromeMat), 0, 0.48, 0);
     place(dustGroup, latheMesh([[0, 0], [0.155, 0], [0.165, 0.16], [0.155, 0.34], [0.06, 0.38], [0, 0.38]], mats.canvasBagMat, 28), 0, 0.52, 0);
     place(guardPivot, beveledBox(0.08, 0.08, 0.08, mats.guardMat, 0.015, 0.003), 0.18, 0.34, 0);

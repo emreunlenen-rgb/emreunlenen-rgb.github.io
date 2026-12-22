@@ -29,7 +29,7 @@ export function buildStationaryMachine(ctx: BuilderContext): CustomAnimator | nu
   if (/serit-testere/.test(slug)) {
     place(motorGroup, beveledBox(0.46, 0.06, 0.38, mats.castIronMat, 0.02, 0.005), 0, 0.03, 0);
     place(motorGroup, beveledBox(0.18, 0.96, 0.24, mats.bodyMat, 0.025, 0.006), -0.14, 0.54, 0);
-    addCoolingVents(motorGroup, [-0.23, 0.42, 0], 5, 0.012, 0.014, 0.14, 0.028, 'y', mats.darkMetalMat);
+    addCoolingVents(motorGroup, [-0.23, 0.42, 0], 5, 0.012, 0.014, 0.14, 0.028, mats.darkMetalMat, 'y');
     place(motorGroup, beveledBox(0.48, 0.036, 0.44, mats.castIronMat, 0.016, 0.004), 0.05, 0.48, 0);
     const topWheel = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.045, 32), mats.bladeAccentMat);
     topWheel.rotation.x = Math.PI / 2;
@@ -50,7 +50,7 @@ export function buildStationaryMachine(ctx: BuilderContext): CustomAnimator | nu
     place(motorGroup, beveledBox(0.76, 0.24, 0.34, mats.darkMetalMat, 0.022, 0.005), 0, 0.12, 0);
     place(motorGroup, beveledBox(0.88, 0.038, 0.32, mats.tableMat, 0.012, 0.003), 0, 0.26, 0);
     place(motorGroup, beveledBox(0.3, 0.24, 0.38, mats.bodyMat, 0.028, 0.006), 0, 0.4, 0);
-    addCoolingVents(motorGroup, [0, 0.42, 0.19], 6, 0.18, 0.012, 0.01, 0.024, 'y', mats.darkMetalMat);
+    addCoolingVents(motorGroup, [0, 0.42, 0.19], 6, 0.18, 0.012, 0.01, 0.024, mats.darkMetalMat, 'y');
     const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.31, 32), mats.chromeMat);
     drum.rotation.x = Math.PI / 2;
     place(activeSpinner, drum, 0, 0.33, 0);
@@ -67,7 +67,7 @@ export function buildStationaryMachine(ctx: BuilderContext): CustomAnimator | nu
     place(motorGroup, beveledBox(0.36, 0.05, 0.46, mats.castIronMat, 0.024, 0.005), 0, 0.025, 0);
     place(motorGroup, new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.034, 0.84, 28), mats.chromeMat), 0, 0.46, -0.12);
     place(motorGroup, beveledBox(0.24, 0.25, 0.4, mats.bodyMat, 0.03, 0.007), 0, 0.78, 0.02);
-    addCoolingVents(motorGroup, [0.12, 0.79, -0.04], 5, 0.01, 0.014, 0.16, 0.026, 'y', mats.darkMetalMat);
+    addCoolingVents(motorGroup, [0.12, 0.79, -0.04], 5, 0.01, 0.014, 0.16, 0.026, mats.darkMetalMat, 'y');
     place(guideGroup, beveledBox(0.28, 0.03, 0.28, mats.tableMat, 0.015, 0.003), 0, 0.36, 0.06);
     place(activeSpinner, latheMesh([[0, 0], [0.028, 0], [0.03, 0.06], [0.02, 0.11], [0.007, 0.11], [0.007, 0.24], [0, 0.24]], mats.chromeMat), 0, 0.44, 0.12);
     place(guardPivot, beveledBox(0.12, 0.12, 0.12, mats.guardMat, 0.018, 0.003), 0, 0.51, 0.14);
@@ -82,7 +82,7 @@ export function buildStationaryMachine(ctx: BuilderContext): CustomAnimator | nu
   place(motorGroup, bentTube([[-0.34, 0.04, -0.26], [-0.34, 0.46, -0.26], [0.34, 0.46, -0.26], [0.34, 0.04, -0.26]], 0.018, mats.darkMetalMat), 0, 0, 0);
   place(motorGroup, bentTube([[-0.34, 0.04, 0.26], [-0.34, 0.46, 0.26], [0.34, 0.46, 0.26], [0.34, 0.04, 0.26]], 0.018, mats.darkMetalMat), 0, 0, 0);
   place(motorGroup, beveledBox(0.54, 0.26, 0.44, mats.bodyMat, 0.028, 0.006), 0, 0.34, 0);
-  addCoolingVents(motorGroup, [0.27, 0.34, 0], 5, 0.01, 0.014, 0.22, 0.028, 'y', mats.darkMetalMat);
+  addCoolingVents(motorGroup, [0.27, 0.34, 0], 5, 0.01, 0.014, 0.22, 0.028, mats.darkMetalMat, 'y');
   place(motorGroup, beveledBox(0.84, 0.042, 0.62, mats.tableMat, 0.016, 0.004), 0, 0.5, 0);
   place(activeSpinner, createToothedBlade(0.16, 0.012, 32, mats.bladeMat, mats.bladeAccentMat, 'x'), 0, 0.53, 0);
   place(guardPivot, beveledBox(0.068, 0.1, 0.3, mats.guardMat, 0.018, 0.004), 0, 0.62, 0.02);
