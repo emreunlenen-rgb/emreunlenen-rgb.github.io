@@ -17,7 +17,6 @@ import {
   ALL_TYPES,
   CATALOG_CATEGORIES,
   HERO_WORKSHOP_IMAGE,
-  STATUS_LABELS_TR,
   getCategoryBySlug,
   getProductBySlug,
   type CategoryEntry,
@@ -1054,37 +1053,20 @@ function ProductCard({product, onOpen}: {product: ProductEntry; onOpen: () => vo
               />
               {product.brand}
             </span>
-            <span className="font-mono text-[11px]">{product.learningLevel}</span>
           </div>
           <h3 className="font-editorial text-lg text-[#222321] leading-snug">{product.fullName}</h3>
           <p className="text-xs text-[#4E504B] leading-relaxed">{product.summary}</p>
         </div>
 
-        <div className="pt-3 border-t border-[#222321]/10 flex items-center justify-between gap-3 text-xs">
-          <span
-            className={`font-mono text-[11px] ${
-              product.hasInteractive3D ? 'text-[#79543B] font-semibold' : 'text-[#595B55]'
-            }`}
+        <div className="pt-3 border-t border-[#222321]/10 flex items-center justify-end gap-3 text-xs">
+          <button
+            type="button"
+            onClick={onOpen}
+            className="font-semibold text-[#222321] hover:text-[#79543B] inline-flex items-center gap-1.5 cursor-pointer"
           >
-            {STATUS_LABELS_TR[product.status]}
-          </span>
-          <div className="flex items-center gap-3">
-            <a
-              href={`./${product.relativeHtmlPath}`}
-              className="text-[#595B55] hover:text-[#222321] underline underline-offset-2"
-              title="Bağımsız HTML sayfası"
-            >
-              HTML
-            </a>
-            <button
-              type="button"
-              onClick={onOpen}
-              className="font-semibold text-[#222321] hover:text-[#79543B] inline-flex items-center gap-1 cursor-pointer"
-            >
-              <span>{product.hasInteractive3D ? '3B Aç' : 'İncele'}</span>
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-          </div>
+            <span>3B İncele</span>
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
         </div>
       </div>
     </div>
@@ -1117,13 +1099,9 @@ function CategoryDetailView({
             {category.number}. {category.name}
           </span>
 
-          <a
-            href={`./kilavuzlar/${category.slug}/index.html`}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#595B55] hover:text-[#222321] whitespace-nowrap"
-          >
-            <span>Kategori HTML</span>
-            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-          </a>
+          <span className="text-xs font-mono text-[#79543B] whitespace-nowrap">
+            {category.types.reduce((s, t) => s + t.products.length, 0)} model
+          </span>
         </div>
       </header>
 
@@ -1148,18 +1126,13 @@ function CategoryDetailView({
                   </h2>
                   <p className="text-sm text-[#555752] mt-1">{type.description}</p>
                 </div>
-                <div className="text-xs text-[#595B55] whitespace-nowrap">
-                  <span>{type.learningLevel}</span>
-                  <span aria-hidden="true" className="mx-1.5">
-                    ·
-                  </span>
-                  <a
-                    href={`./kilavuzlar/${category.slug}/${type.slug}/index.html`}
-                    className="underline underline-offset-2 hover:text-[#222321]"
-                  >
-                    Tür HTML Sayfası
-                  </a>
-                </div>
+                <a
+                  href={`./kilavuzlar/${category.slug}/${type.slug}/index.html`}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF8F3] border border-[#222321]/15 text-xs font-semibold text-[#79543B] hover:bg-[#222321] hover:text-[#F4F0E8] hover:border-[#222321] transition-colors whitespace-nowrap self-start sm:self-auto"
+                >
+                  <span>{type.learningLevel} Sınıf</span>
+                  <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                </a>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

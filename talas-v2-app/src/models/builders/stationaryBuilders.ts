@@ -197,25 +197,86 @@ export function buildStationaryMachine(ctx: BuilderContext): CustomAnimator | nu
     return null;
   }
 
-  // 9b. Tezgâh Tipi Freze (Spindle Moulder / Router Table — HF50 kompakt / HF60 geniş yan kanatlı)
+  // 9b. Tezgâh Tipi Freze (Spindle Moulder / Router Table — Bosch GTS 254 düzeyinde endüstriyel PBR detay!)
   if (/tezgah-tipi-freze/.test(slug)) {
     const isHeavy = ctx.product.slug.includes('hf60');
-    const tableW = isHeavy ? 0.88 : 0.62;
-    place(motorGroup, beveledBox(0.42, 0.34, 0.38, mats.bodyMat, 0.024, 0.006), 0, 0.17, 0);
-    addCoolingVents(motorGroup, [0.21, 0.17, 0], 4, 0.01, 0.014, 0.18, 0.026, mats.darkMetalMat, 'y');
-    place(motorGroup, beveledBox(tableW, 0.036, 0.46, mats.castIronMat, 0.014, 0.004), 0, 0.36, 0);
-    // Dikey yükselen freze mili ve profil bıçağı
-    place(activeSpinner, latheMesh([[0, 0], [0.022, 0], [0.022, 0.04], [0.042, 0.045], [0.042, 0.085], [0.018, 0.09], [0, 0.09]], mats.chromeMat, 24), 0, 0.38, 0);
-    // Şeffaf üst freze koruyucusu
-    place(guardPivot, beveledBox(0.16, 0.09, 0.14, mats.guardMat, 0.016, 0.003), 0, 0.45, 0.02);
-    // Çift parçalı yüksek güvenlik dayaması
-    place(guideGroup, beveledBox(tableW * 0.82, 0.11, 0.04, mats.guideMat, 0.008, 0.002), 0, 0.44, -0.09);
-    const crank = latheMesh([[0, 0], [0.048, 0], [0.048, 0.015], [0.02, 0.028], [0, 0.028]], mats.primaryCtrlMat);
-    crank.rotation.x = Math.PI / 2;
-    place(primaryAdjustGroup, crank, 0, 0.22, 0.2);
-    place(secondaryAdjustGroup, beveledBox(0.05, 0.04, 0.04, mats.secondaryCtrlMat, 0.01, 0.002), 0.16, 0.44, -0.13);
-    place(powerGroup, beveledBox(0.085, 0.07, 0.04, mats.powerMat, 0.01, 0.003), -0.13, 0.22, 0.2);
-    place(dustGroup, new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.046, 0.11, 22), mats.dustMat), 0, 0.44, -0.17).rotation.x = Math.PI / 2;
+    const mainTableW = isHeavy ? 0.62 : 0.48;
+    const wingW = isHeavy ? 0.22 : 0.16;
+    const tableD = isHeavy ? 0.48 : 0.42;
+    const cabH = 0.38;
+
+    // 4 kauçuk titreşim sönümleyici ayak + çelik taban şasisi
+    const footCoords: Array<[number, number]> = [
+      [-0.2, -0.17], [0.2, -0.17], [-0.2, 0.17], [0.2, 0.17],
+    ];
+    footCoords.forEach(([fx, fz]) => {
+      place(motorGroup, new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.028, 18), mats.rubberMat), fx, 0.014, fz);
+    });
+    place(motorGroup, beveledBox(0.46, 0.024, 0.4, mats.darkMetalMat, 0.012, 0.003), 0, 0.036, 0);
+
+    // Ana sac gövde kabini + ön servis paneli + yan soğutma menfezleri
+    place(motorGroup, beveledBox(0.44, cabH, 0.38, mats.bodyMat, 0.022, 0.006), 0, 0.048 + cabH / 2, 0);
+    place(motorGroup, beveledBox(0.36, cabH * 0.72, 0.014, mats.darkMetalMat, 0.01, 0.002), 0, 0.048 + cabH / 2, 0.19);
+    addCoolingVents(motorGroup, [0.222, 0.24, 0], 6, 0.01, 0.014, 0.2, 0.028, mats.darkMetalMat, 'y');
+    addCoolingVents(motorGroup, [-0.222, 0.24, 0], 6, 0.01, 0.014, 0.2, 0.028, mats.darkMetalMat, 'y');
+
+    // Dökme demir hassas ana tabla + sol/sağ galvanizli çelik uzatma kanatları + gönye T-kanalı
+    const tableY = 0.048 + cabH + 0.022;
+    place(motorGroup, beveledBox(mainTableW, 0.04, tableD, mats.castIronMat, 0.012, 0.004), 0, tableY, 0);
+    place(motorGroup, beveledBox(wingW, 0.028, tableD * 0.96, mats.tableMat, 0.008, 0.003), -(mainTableW / 2 + wingW / 2 - 0.004), tableY - 0.004, 0);
+    place(motorGroup, beveledBox(wingW, 0.028, tableD * 0.96, mats.tableMat, 0.008, 0.003), mainTableW / 2 + wingW / 2 - 0.004, tableY - 0.004, 0);
+    // T-kanalı (ön gönye kızağı oluğu) + iç içe 3 konsantrik boğaz halkası
+    place(motorGroup, beveledBox(mainTableW + wingW * 1.9, 0.006, 0.018, mats.darkMetalMat, 0.002, 0.001), 0, tableY + 0.02, 0.13);
+    [0.082, 0.056, 0.036].forEach((r, idx) => {
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.005, 32), idx === 1 ? mats.primaryCtrlMat : mats.darkMetalMat);
+      place(motorGroup, ring, 0, tableY + 0.021 + idx * 0.0005, 0);
+    });
+
+    // Hassas dikey freze mili + 4 kanatlı karbür profil bıçak kafası (activeSpinner)
+    const spindleHead = new THREE.Group();
+    place(spindleHead, latheMesh([[0, 0], [0.016, 0], [0.016, 0.095], [0.022, 0.1], [0, 0.105]], mats.chromeMat, 24), 0, 0, 0);
+    place(spindleHead, new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.046, 28), mats.bladeMat), 0, 0.052, 0);
+    // 4 adet karbür kesici kanat
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2;
+      const wing = beveledBox(0.016, 0.042, 0.008, mats.bladeAccentMat, 0.002, 0.001);
+      wing.position.set(Math.cos(a) * 0.044, 0.052, Math.sin(a) * 0.044);
+      wing.rotation.y = -a;
+      spindleHead.add(wing);
+    }
+    place(activeSpinner, spindleHead, 0, tableY + 0.02, 0);
+
+    // Şeffaf polikarbonat üst koruyucu başlık + baskı tarağı (guardPivot)
+    place(guardPivot, beveledBox(0.18, 0.095, 0.14, mats.guardMat, 0.016, 0.003), 0, tableY + 0.088, 0.02);
+    place(guardPivot, beveledBox(0.14, 0.018, 0.05, mats.primaryCtrlMat, 0.006, 0.002), 0, tableY + 0.06, 0.1);
+
+    // Çift parçalı anodize alüminyum güvenlik dayaması + mikrometre kilit topuzları (guideGroup)
+    const fenceW = (mainTableW + wingW * 1.5) * 0.44;
+    place(guideGroup, beveledBox(fenceW, 0.105, 0.028, mats.guideMat, 0.006, 0.002), -(fenceW / 2 + 0.055), tableY + 0.072, -0.085);
+    place(guideGroup, beveledBox(fenceW, 0.105, 0.028, mats.guideMat, 0.006, 0.002), fenceW / 2 + 0.055, tableY + 0.072, -0.085);
+    place(guideGroup, beveledBox(0.14, 0.115, 0.08, mats.darkMetalMat, 0.01, 0.002), 0, tableY + 0.076, -0.115);
+
+    // Ön mil yüksekliği el çarkı + krom çevirme kolu (primaryAdjustGroup)
+    const crankGroup = new THREE.Group();
+    const wheel = latheMesh([[0, 0], [0.055, 0], [0.055, 0.016], [0.024, 0.028], [0, 0.028]], mats.primaryCtrlMat, 24);
+    wheel.rotation.x = Math.PI / 2;
+    crankGroup.add(wheel);
+    const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.045, 14), mats.chromeMat);
+    knob.rotation.x = Math.PI / 2;
+    knob.position.set(0.04, 0, 0.032);
+    crankGroup.add(knob);
+    place(primaryAdjustGroup, crankGroup, 0.02, 0.25, 0.205);
+
+    // Sağ üst dayama kilit kolu (secondaryAdjustGroup)
+    place(secondaryAdjustGroup, latheMesh([[0, 0], [0.022, 0], [0.022, 0.026], [0.012, 0.04], [0, 0.04]], mats.secondaryCtrlMat), 0.19, tableY + 0.125, -0.11);
+
+    // Ön manyetik NVR emniyet şalteri — Yeşil (I) / Kırmızı (O) gömme düğmeler (powerGroup)
+    place(powerGroup, beveledBox(0.095, 0.075, 0.034, mats.darkMetalMat, 0.008, 0.002), -0.12, 0.26, 0.205);
+    place(powerGroup, beveledBox(0.028, 0.026, 0.012, mats.powerMat, 0.004, 0.001), -0.14, 0.265, 0.224);
+    place(powerGroup, beveledBox(0.028, 0.026, 0.016, mats.primaryCtrlMat, 0.004, 0.001), -0.1, 0.265, 0.226);
+
+    // Arka Ø100 mm toz emiş çıkışı (dustGroup)
+    place(dustGroup, new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.052, 0.12, 24), mats.dustMat), 0, tableY + 0.075, -0.185).rotation.x = Math.PI / 2;
     return null;
   }
 

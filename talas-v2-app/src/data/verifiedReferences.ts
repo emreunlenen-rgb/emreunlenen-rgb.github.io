@@ -124,6 +124,8 @@ const SLUG_STUDIO_PHOTOS: Record<string, string> = {
   'bosch-psm-200-aes': './varliklar/cihazlar/bosch-psm-200-aes.jpg',
   'milescraft-jointmate-1319': './varliklar/cihazlar/milescraft-jointmate.jpg',
   'scheppach-dc500': './varliklar/cihazlar/scheppach-dc500.jpg',
+  'scheppach-hf50': './varliklar/cihazlar/scheppach-hf50.jpg',
+  'scheppach-hf60': './varliklar/cihazlar/scheppach-hf60.jpg',
   'stanley-bailey-no-4-1-12-004': './varliklar/cihazlar/stanley-bailey-no-4.jpg',
 };
 
