@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TALAŞ · Otomatik Kontrol</title>
+<style>
+body{margin:0;padding:24px;background:#f3f0e6;color:#193830;font:15px/1.5 system-ui,monospace}
+#test-report{max-width:860px;margin:0 auto;background:#fffdf5;border:1px solid #c2c8b9;border-radius:10px;padding:18px}
+.pass{color:#1f6f4f;font-weight:700}.fail{color:#a32c19;font-weight:700}
+ul{padding-left:20px}
+#app-sandbox{position:absolute;left:-9999px;width:960px;height:640px;overflow:hidden}
+#sheet{display:none}
+</style>
+</head>
+<body>
+<div id="test-report">Testler çalışıyor…</div>
+<div id="app-sandbox">
+ <main id="app"></main>
+ <article id="sheet"></article>
+ <span id="warning"></span>
+</div>
+<script src="atolye/three.min.js"></script>
+<script src="bolumler.js"></script>
+<script src="cekirdek/kayit.js"></script>
+<script src="cekirdek/logo.js"></script>
+<script src="cekirdek/profil.js"></script>
+<script src="cekirdek/bulut_hesap.js"></script>
+<script src="cekirdek/kodlama.js"></script>
+<script src="cekirdek/ses.js"></script>
+<script src="cekirdek/kesim_motoru.js"></script>
+<script src="cekirdek/ai_kopru.js"></script>
+<script src="cekirdek/sesli_usta.js"></script>
+<script src="cekirdek/intro.js"></script>
+<script src="cekirdek/erisilebilirlik.js"></script>
+<script src="cekirdek/araclar.js"></script>
+<link rel="stylesheet" href="ogren/rehber.css">
+<script src="ogren/raf.js"></script>
+<script src="ogren/dersler.js"></script>
+<script src="ogren/kesit.js"></script>
+<script src="ogren/rehber.js"></script>
+<script src="ogren/cizim.js"></script>
+<script src="ogren/yuz.js"></script>
+<script src="cekirdek/egitim_seti.js"></script>
+<script src="cekirdek/ekipman.js"></script>
+<script src="cekirdek/maliyet.js"></script>
+<script src="cekirdek/pafta.js"></script>
+<script src="cekirdek/cizim.js"></script>
+<script src="cekirdek/foy.js"></script>
+<script src="cekirdek/sahne3d.js"></script>
+<script src="atolyeler/raf.js"></script>
+<script src="atolyeler/kutu.js"></script>
+<script src="atolyeler/cerceve.js"></script>
+<script src="atolyeler/cekmece.js"></script>
+<script src="atolyeler/masa.js"></script>
+<script src="pdf/ocr_adaptor.js"></script>
+<script src="pdf/ayristirici.js"></script>
+<script src="pdf/sentetik_belge.js"></script>
+<script src="pdf/pdf_okuyucu.js"></script>
+<script src="pdf/olcu_motoru.js"></script>
+<script src="pdf/sure_motoru.js"></script>
+<script src="pdf/proje_kayit.js"></script>
+<script src="pdf/studyo.js"></script>
+<script src="tezgahlar/atolye_motoru.js"></script>
+<script src="tezgahlar/modeller.js"></script>
+<script src="tezgahlar/oda_arayuz.js"></script>
+<script src="tezgahlar/test_tezgahlar.js"></script>
+<script src="kutuphane/katalog.js"></script>
+<script src="kutuphane/arayuz.js"></script>
+<script src="cihazlar/katalog_veri.js"></script>
+<script src="cihazlar/makine3d.js"></script>
+<script src="cihazlar/studyo.js"></script>
+<script src="final/sozlesme.js"></script>
+<script src="final/ornekler/ornekler.js"></script>
+<script src="final/ai/analiz.js"></script>
+<script src="final/belge/belge_motoru.js"></script>
+<script src="final/inceleme/inceleme.js"></script>
+<script src="final/geometri/geometri.js"></script>
+<script src="final/ucboyut/ucboyut.js"></script>
+<script src="final/atolye/atolye_rota.js"></script>
+<script src="final/kesim/kesim_butce.js"></script>
+<script src="final/zaman/zaman_motoru.js"></script>
+<script src="final/ogren/usta_ogren.js"></script>
+<script src="final/arsiv/arsiv.js"></script>
+<script src="final/arayuz/studio_ui.js"></script>
+<script src="final/arayuz/defter_asistan.js"></script>
+<script src="final/deneyler/deneyler.js"></script>
+<script src="final/entegrasyon.js"></script>
+<script src="final/ai/test_01.js"></script>
+<script src="final/belge/test_02.js"></script>
+<script src="final/inceleme/test_03.js"></script>
+<script src="final/geometri/test_04.js"></script>
+<script src="final/ucboyut/test_05.js"></script>
+<script src="final/atolye/test_06.js"></script>
+<script src="final/kesim/test_07.js"></script>
+<script src="final/zaman/test_08.js"></script>
+<script src="final/ogren/test_09.js"></script>
+<script src="final/arsiv/test_10.js"></script>
+<script src="final/testler/test_final_e2e.js"></script>
+<script src="final/deneyler/test_12.js"></script>
+<script src="cekirdek/uygulama.js"></script>
+<script src="test.js"></script>
+</body>
+</html>

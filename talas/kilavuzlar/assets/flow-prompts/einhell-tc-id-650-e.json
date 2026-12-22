@@ -1,0 +1,55 @@
+{
+  "modelId": "einhell-tc-id-650-e",
+  "exactBrandAndModel": "Einhell TC-ID 650 E",
+  "brandPalette": {
+    "brand": "Einhell",
+    "line": "Classic / Expert",
+    "primary": "#C41E28",
+    "secondary": "#222325",
+    "accent": "#D8DADF"
+  },
+  "technicalSourcePolicy": "Flow görselleri yalnızca görsel referans amaçlıdır; teknik doğruluk kaynağı olarak resmi üretici kullanım kılavuzu esas alınır.",
+  "verificationStatus": "Teknik doğrulama bekleniyor",
+  "prompts": [
+    {
+      "angle": "Front view",
+      "prompt": "Create a highly realistic industrial product visualization of Einhell TC-ID 650 E using the supplied reference photographs. Maintain the original proportions, geometry, material properties, color scheme, controls, safety guards and visible mechanical components. Neutral studio environment, soft diffused lighting, orthographic Front view, physically accurate industrial materials, high-resolution product photography, consistent scale and orientation. Do not invent buttons, accessories, labels or mechanical components. Preserve technical consistency across all views."
+    },
+    {
+      "angle": "Back view",
+      "prompt": "Create a highly realistic industrial product visualization of Einhell TC-ID 650 E using the supplied reference photographs. Maintain the original proportions, geometry, material properties, color scheme, controls, safety guards and visible mechanical components. Neutral studio environment, soft diffused lighting, orthographic Back view, physically accurate industrial materials, high-resolution product photography, consistent scale and orientation. Do not invent buttons, accessories, labels or mechanical components. Preserve technical consistency across all views."
+    },
+    {
+      "angle": "Left view",
+      "prompt": "Create a highly realistic industrial product visualization of Einhell TC-ID 650 E using the supplied reference photographs. Maintain the original proportions, geometry, material properties, color scheme, controls, safety guards and visible mechanical components. Neutral studio environment, soft diffused lighting, orthographic Left view, physically accurate industrial materials, high-resolution product photography, consistent scale and orientation. Do not invent buttons, accessories, labels or mechanical components. Preserve technical consistency across all views."
+    },
+    {
+      "angle": "Right view",
+      "prompt": "Create a highly realistic industrial product visualization of Einhell TC-ID 650 E using the supplied reference photographs. Maintain the original proportions, geometry, material properties, color scheme, controls, safety guards and visible mechanical components. Neutral studio environment, soft diffused lighting, orthographic Right view, physically accurate industrial materials, high-resolution product photography, consistent scale and orientation. Do not invent buttons, accessories, labels or mechanical components. Preserve technical consistency across all views."
+    },
+    {
+      "angle": "Top view",
+      "prompt": "Create a highly realistic industrial product visualization of Einhell TC-ID 650 E using the supplied reference photographs. Maintain the original proportions, geometry, material properties, color scheme, controls, safety guards and visible mechanical components. Neutral studio environment, soft diffused lighting, orthographic Top view, physically accurate industrial materials, high-resolution product photography, consistent scale and orientation. Do not invent buttons, accessories, labels or mechanical components. Preserve technical consistency across all views."
+    },
+    {
+      "angle": "Bottom view",
+      "prompt": "Create a highly realistic industrial product visualization of Einhell TC-ID 650 E using the supplied reference photographs. Maintain the original proportions, geometry, material properties, color scheme, controls, safety guards and visible mechanical components. Neutral studio environment, soft diffused lighting, orthographic Bottom view, physically accurate industrial materials, high-resolution product photography, consistent scale and orientation. Do not invent buttons, accessories, labels or mechanical components. Preserve technical consistency across all views."
+    },
+    {
+      "angle": "Front three-quarter view",
+      "prompt": "Create a highly realistic industrial product visualization of Einhell TC-ID 650 E using the supplied reference photographs. Maintain the original proportions, geometry, material properties, color scheme, controls, safety guards and visible mechanical components. Neutral studio environment, soft diffused lighting, orthographic Front three-quarter view, physically accurate industrial materials, high-resolution product photography, consistent scale and orientation. Do not invent buttons, accessories, labels or mechanical components. Preserve technical consistency across all views."
+    },
+    {
+      "angle": "Rear three-quarter view",
+      "prompt": "Create a highly realistic industrial product visualization of Einhell TC-ID 650 E using the supplied reference photographs. Maintain the original proportions, geometry, material properties, color scheme, controls, safety guards and visible mechanical components. Neutral studio environment, soft diffused lighting, orthographic Rear three-quarter view, physically accurate industrial materials, high-resolution product photography, consistent scale and orientation. Do not invent buttons, accessories, labels or mechanical components. Preserve technical consistency across all views."
+    },
+    {
+      "angle": "Macro control details",
+      "prompt": "Create a highly realistic industrial product visualization of Einhell TC-ID 650 E using the supplied reference photographs. Maintain the original proportions, geometry, material properties, color scheme, controls, safety guards and visible mechanical components. Neutral studio environment, soft diffused lighting, orthographic Macro control details, physically accurate industrial materials, high-resolution product photography, consistent scale and orientation. Do not invent buttons, accessories, labels or mechanical components. Preserve technical consistency across all views."
+    },
+    {
+      "angle": "Material close-ups",
+      "prompt": "Create a highly realistic industrial product visualization of Einhell TC-ID 650 E using the supplied reference photographs. Maintain the original proportions, geometry, material properties, color scheme, controls, safety guards and visible mechanical components. Neutral studio environment, soft diffused lighting, orthographic Material close-ups, physically accurate industrial materials, high-resolution product photography, consistent scale and orientation. Do not invent buttons, accessories, labels or mechanical components. Preserve technical consistency across all views."
+    }
+  ]
+}
