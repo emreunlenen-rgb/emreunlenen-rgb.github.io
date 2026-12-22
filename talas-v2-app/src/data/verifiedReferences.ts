@@ -101,23 +101,17 @@ const VERIFIED_DEVICES: Record<string, Omit<DeviceReferenceInfo, 'manufacturerSe
   },
 };
 
-const TYPE_STUDIO_PHOTOS: Record<string, string> = {
-  'tezgah-testeresi': './kilavuzlar/assets/images/bosch-gts-254.jpg',
-  'kizakli-gonye-testeresi': './varliklar/cihazlar/gonye-testeresi.jpg',
-  'serit-testere': './kilavuzlar/assets/images/scheppach-hbs261.jpg',
-  'kombine-planya-ve-kalinlik': './varliklar/cihazlar/planya-kalinlik.jpg',
-  'bagimsiz-kalinlik-makinesi': './varliklar/cihazlar/planya-kalinlik.jpg',
-  'sutunlu-matkap': './varliklar/cihazlar/sutunlu-matkap.jpg',
-  'ahsap-tornasi': './varliklar/cihazlar/ahsap-tornasi.jpg',
-  'sulu-bileme-makinesi': './varliklar/cihazlar/sulu-bileme.jpg',
-  'el-tipi-daire-testere': './varliklar/cihazlar/daire-testere.jpg',
-  'rayli-dalma-testere': './varliklar/cihazlar/daire-testere.jpg',
-  'dik-freze': './kilavuzlar/assets/images/bosch-pof-1200-ae.jpg',
-  'akulu-matkap-ve-vidalama': './varliklar/cihazlar/akulu-matkap.jpg',
-  'kablolu-darbeli-matkap': './varliklar/cihazlar/akulu-matkap.jpg',
-  'darbeli-vidalama': './varliklar/cihazlar/akulu-matkap.jpg',
-  'eksantrik-zimpara': './varliklar/cihazlar/eksantrik-zimpara.jpg',
-  'japon-ryoba-testeresi': './varliklar/cihazlar/japon-ryoba.jpg',
+// Yalnızca birebir kendi benzersiz ürününe (slug) ait özgün fotoğraflar (asla 2 üründe aynı fotoğraf paylaşılmaz!)
+const SLUG_STUDIO_PHOTOS: Record<string, string> = {
+  'bosch-gcm-8-sjl': './varliklar/cihazlar/gonye-testeresi.jpg',
+  'einhell-tc-sp-204-2': './varliklar/cihazlar/planya-kalinlik.jpg',
+  'bosch-pbd-40': './varliklar/cihazlar/sutunlu-matkap.jpg',
+  'einhell-tc-ww-1000-1': './varliklar/cihazlar/ahsap-tornasi.jpg',
+  'scheppach-tiger-2000s': './varliklar/cihazlar/sulu-bileme.jpg',
+  'bosch-gks-190': './varliklar/cihazlar/daire-testere.jpg',
+  'bosch-gsb-183-li': './varliklar/cihazlar/akulu-matkap.jpg',
+  'bosch-gex-125-1-ae': './varliklar/cihazlar/eksantrik-zimpara.jpg',
+  'gyokucho-610': './varliklar/cihazlar/japon-ryoba.jpg',
 };
 
 export function getDeviceReferenceInfo(product: ProductEntry): DeviceReferenceInfo {
@@ -136,8 +130,8 @@ export function getDeviceReferenceInfo(product: ProductEntry): DeviceReferenceIn
   }
 
   return {
-    verifiedFromWeb: Boolean(TYPE_STUDIO_PHOTOS[product.typeSlug]),
-    studioReferenceImage: TYPE_STUDIO_PHOTOS[product.typeSlug],
+    verifiedFromWeb: Boolean(SLUG_STUDIO_PHOTOS[product.slug]),
+    studioReferenceImage: SLUG_STUDIO_PHOTOS[product.slug],
     specs: [
       {label: 'Marka / Seri', value: `${product.brand} (${product.brandLine})`},
       {label: 'Model Adı', value: product.model},

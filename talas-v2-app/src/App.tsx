@@ -12,7 +12,6 @@ import {
   X,
 } from 'lucide-react';
 import {
-  ALL_BRANDS,
   ALL_OPERATIONS,
   ALL_PRODUCTS,
   ALL_TYPES,
@@ -58,7 +57,6 @@ import {
   subscribeAuthState,
   type CloudUserInfo,
 } from './engine/cloudAuth';
-import {getNeutralDeviceInfo} from './data/brandNeutral';
 
 function toRelativeAsset(assetPath: string): string {
   return assetPath.startsWith('/') ? `.${assetPath}` : assetPath;
@@ -622,7 +620,7 @@ export default function App() {
                         01 · REFERANS DİJİTAL KILAVUZ
                       </div>
                       <div className="font-editorial text-xl leading-snug">
-                        Bosch GTS 254 Tezgâh Testeresi
+                        Tezgâh Testeresi · 3B Rehber
                       </div>
                     </div>
                     <button
@@ -710,8 +708,8 @@ export default function App() {
                       type="search"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Marka, model, cihaz türü veya işlem ara (ör. Bosch GTS 254, boyuna kesim, zımpara...)"
-                      aria-label="Marka, model, cihaz türü veya işlem ara"
+                      placeholder="Cihaz türü veya işlem ara (ör. tezgâh testeresi, boyuna kesim, zımpara...)"
+                      aria-label="Cihaz türü veya işlem ara"
                       className="w-full pl-10 pr-10 py-3 rounded-md bg-[#FAF8F3] border border-[#222321]/18 text-sm text-[#222321] placeholder:text-[#6B6D67] focus:border-[#D69A4A] focus:outline-none"
                     />
                     {searchQuery && (
@@ -759,7 +757,7 @@ export default function App() {
                 </div>
 
                 {showFilters && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                     <label className="block space-y-1 text-xs text-[#4E504B]">
                       <span>Kategori</span>
                       <select
@@ -771,22 +769,6 @@ export default function App() {
                         {CATALOG_CATEGORIES.map((c) => (
                           <option key={c.slug} value={c.slug}>
                             {c.number}. {c.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-
-                    <label className="block space-y-1 text-xs text-[#4E504B]">
-                      <span>Marka</span>
-                      <select
-                        value={selectedBrand}
-                        onChange={(e) => setSelectedBrand(e.target.value)}
-                        className="w-full px-3 py-2.5 rounded-md bg-[#FAF8F3] border border-[#222321]/18 text-sm text-[#222321]"
-                      >
-                        <option value="all">Tüm Markalar ({ALL_BRANDS.length})</option>
-                        {ALL_BRANDS.map((brand) => (
-                          <option key={brand} value={brand}>
-                            {brand}
                           </option>
                         ))}
                       </select>
@@ -1063,7 +1045,6 @@ export default function App() {
 }
 
 function ProductCard({product, onOpen}: {product: ProductEntry; onOpen: () => void}) {
-  const neutral = getNeutralDeviceInfo(product);
   return (
     <div className="hc-surface bg-[#FAF8F3] border border-[#222321]/12 rounded-lg overflow-hidden flex flex-col justify-between hover:border-[#D69A4A] transition-colors">
       <div className="p-3 pb-0">
@@ -1077,11 +1058,11 @@ function ProductCard({product, onOpen}: {product: ProductEntry; onOpen: () => vo
                 className="w-2.5 h-2.5 rounded-xs shrink-0"
                 style={{backgroundColor: product.palette.primary}}
               />
-              {neutral.badge}
+              {product.brand}
             </span>
             <span className="font-mono text-[11px]">{product.learningLevel}</span>
           </div>
-          <h3 className="font-editorial text-lg text-[#222321] leading-snug">{neutral.title}</h3>
+          <h3 className="font-editorial text-lg text-[#222321] leading-snug">{product.fullName}</h3>
           <p className="text-xs text-[#4E504B] leading-relaxed">{product.summary}</p>
         </div>
 

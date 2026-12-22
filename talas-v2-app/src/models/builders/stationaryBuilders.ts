@@ -197,7 +197,29 @@ export function buildStationaryMachine(ctx: BuilderContext): CustomAnimator | nu
     return null;
   }
 
-  // 10. Tezgâh Testeresi & Tezgâh Tipi Freze
+  // 9b. Tezgâh Tipi Freze (Spindle Moulder / Router Table — HF50 kompakt / HF60 geniş yan kanatlı)
+  if (/tezgah-tipi-freze/.test(slug)) {
+    const isHeavy = ctx.product.slug.includes('hf60');
+    const tableW = isHeavy ? 0.88 : 0.62;
+    place(motorGroup, beveledBox(0.42, 0.34, 0.38, mats.bodyMat, 0.024, 0.006), 0, 0.17, 0);
+    addCoolingVents(motorGroup, [0.21, 0.17, 0], 4, 0.01, 0.014, 0.18, 0.026, mats.darkMetalMat, 'y');
+    place(motorGroup, beveledBox(tableW, 0.036, 0.46, mats.castIronMat, 0.014, 0.004), 0, 0.36, 0);
+    // Dikey yükselen freze mili ve profil bıçağı
+    place(activeSpinner, latheMesh([[0, 0], [0.022, 0], [0.022, 0.04], [0.042, 0.045], [0.042, 0.085], [0.018, 0.09], [0, 0.09]], mats.chromeMat, 24), 0, 0.38, 0);
+    // Şeffaf üst freze koruyucusu
+    place(guardPivot, beveledBox(0.16, 0.09, 0.14, mats.guardMat, 0.016, 0.003), 0, 0.45, 0.02);
+    // Çift parçalı yüksek güvenlik dayaması
+    place(guideGroup, beveledBox(tableW * 0.82, 0.11, 0.04, mats.guideMat, 0.008, 0.002), 0, 0.44, -0.09);
+    const crank = latheMesh([[0, 0], [0.048, 0], [0.048, 0.015], [0.02, 0.028], [0, 0.028]], mats.primaryCtrlMat);
+    crank.rotation.x = Math.PI / 2;
+    place(primaryAdjustGroup, crank, 0, 0.22, 0.2);
+    place(secondaryAdjustGroup, beveledBox(0.05, 0.04, 0.04, mats.secondaryCtrlMat, 0.01, 0.002), 0.16, 0.44, -0.13);
+    place(powerGroup, beveledBox(0.085, 0.07, 0.04, mats.powerMat, 0.01, 0.003), -0.13, 0.22, 0.2);
+    place(dustGroup, new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.046, 0.11, 22), mats.dustMat), 0, 0.44, -0.17).rotation.x = Math.PI / 2;
+    return null;
+  }
+
+  // 10. Tezgâh Testeresi
   place(motorGroup, bentTube([[-0.34, 0.04, -0.26], [-0.34, 0.46, -0.26], [0.34, 0.46, -0.26], [0.34, 0.04, -0.26]], 0.018, mats.darkMetalMat), 0, 0, 0);
   place(motorGroup, bentTube([[-0.34, 0.04, 0.26], [-0.34, 0.46, 0.26], [0.34, 0.46, 0.26], [0.34, 0.04, 0.26]], 0.018, mats.darkMetalMat), 0, 0, 0);
   place(motorGroup, beveledBox(0.54, 0.26, 0.44, mats.bodyMat, 0.028, 0.006), 0, 0.34, 0);
