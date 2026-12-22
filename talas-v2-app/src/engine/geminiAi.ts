@@ -2,7 +2,67 @@ import type {LumberPartInput, WoodSpeciesId} from '../data/furnitureCatalog';
 import {getExperienceMeta, type ExperienceMode} from './experienceStore';
 
 const GEMINI_KEY_STORAGE = 'talas.gemini_api_key.v1';
-const GEMINI_MODEL = 'gemini-2.5-flash';
+const FALLBACK_MODELS = [
+  'gemini-3.8-flash',
+  'gemini-3.6-flash',
+  'gemini-2.5-flash',
+  'gemini-2.0-flash',
+];
+let cachedWorkingModel: string | null = null;
+
+async function resolveActiveGeminiModels(apiKey: string): Promise<string[]> {
+  if (cachedWorkingModel) return [cachedWorkingModel, ...FALLBACK_MODELS.filter((m) => m !== cachedWorkingModel)];
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
+    );
+    if (res.ok) {
+      const data = await res.json();
+      const models: Array<{name?: string; supportedGenerationMethods?: string[]}> = data?.models || [];
+      const usable = models
+        .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+        .map((m) => String(m.name || '').replace(/^models\//, ''))
+        .filter((id) => /gemini/i.test(id) && !/embedding|imagen|veo|tts|audio|robotics/i.test(id));
+      // Prefer newest flash models first
+      const flashes = usable.filter((id) => /flash/i.test(id)).sort().reverse();
+      const merged = Array.from(new Set([...flashes, ...FALLBACK_MODELS, ...usable]));
+      if (merged.length > 0) return merged.slice(0, 6);
+    }
+  } catch {
+    // fallback to static list
+  }
+  return FALLBACK_MODELS;
+}
+
+async function callGeminiGenerate(apiKey: string, body: Record<string, unknown>): Promise<{ok: boolean; model: string; data?: unknown; status?: number; errText?: string}> {
+  const candidates = await resolveActiveGeminiModels(apiKey);
+  let lastStatus = 0;
+  let lastErr = '';
+  for (const model of candidates) {
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(body),
+        }
+      );
+      if (res.ok) {
+        cachedWorkingModel = model;
+        return {ok: true, model, data: await res.json()};
+      }
+      lastStatus = res.status;
+      lastErr = await res.text();
+      // 404 veya model desteklenmiyorsa bir sonraki aktif modele geç
+      if (res.status === 404 || res.status === 400) continue;
+      break;
+    } catch (e) {
+      lastErr = e instanceof Error ? e.message : 'Ağ hatası';
+    }
+  }
+  return {ok: false, model: candidates[0] || FALLBACK_MODELS[0], status: lastStatus, errText: lastErr};
+}
 
 export function getGeminiApiKey(): string {
   try {
@@ -66,35 +126,27 @@ Kurallar:
   ];
 
   try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-          systemInstruction: {parts: [{text: systemInstruction}]},
-          contents,
-          generationConfig: {temperature: 0.45, maxOutputTokens: 512},
-        }),
-      }
-    );
+    const res = await callGeminiGenerate(apiKey, {
+      systemInstruction: {parts: [{text: systemInstruction}]},
+      contents,
+      generationConfig: {temperature: 0.45, maxOutputTokens: 512},
+    });
     if (!res.ok) {
-      const errTxt = await res.text();
       return {
-        answer: `Gemini API yanıt vermedi (HTTP ${res.status}). Lütfen 🔑 API anahtarını kontrol et. (${errTxt.slice(0, 120)})`,
+        answer: `Gemini API yanıt vermedi (HTTP ${res.status || 0}). Lütfen 🔑 API anahtarını kontrol et. (${(res.errText || '').slice(0, 140)})`,
         source: 'Gemini API Bağlantı Uyarısı',
         usedApi: false,
       };
     }
-    const data = await res.json();
+    const data = res.data as {candidates?: Array<{content?: {parts?: Array<{text?: string}>}}>};
     const text =
       data?.candidates?.[0]?.content?.parts
-        ?.map((p: {text?: string}) => p.text || '')
+        ?.map((p) => p.text || '')
         .join('')
         .trim() || 'Yanıt üretilemedi, lütfen soruyu biraz daha açık yaz.';
     return {
       answer: text,
-      source: `Gemini 2.5 Flash · ${exp.shortTitle}`,
+      source: `${res.model} · ${exp.shortTitle}`,
       usedApi: true,
     };
   } catch (err) {
@@ -259,22 +311,15 @@ SADECE geçerli bir JSON objesi döndür (markdown yok):
   }
 
   try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-          contents: [{role: 'user', parts: partsPayload}],
-          generationConfig: {
-            temperature: 0.4,
-            responseMimeType: 'application/json',
-          },
-        }),
-      }
-    );
+    const res = await callGeminiGenerate(apiKey, {
+      contents: [{role: 'user', parts: partsPayload}],
+      generationConfig: {
+        temperature: 0.4,
+        responseMimeType: 'application/json',
+      },
+    });
     if (!res.ok) return fallback;
-    const data = await res.json();
+    const data = res.data as {candidates?: Array<{content?: {parts?: Array<{text?: string}>}}>};
     const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!rawText) return fallback;
     const parsed = JSON.parse(rawText);

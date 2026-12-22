@@ -136,7 +136,7 @@ export function AiRoomDesignerView({
           <div className="space-y-1.5 max-w-2xl">
             <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-[#E5B869]">
               <Camera className="w-4 h-4" />
-              <span>Gemini 2.5 Flash Vision · Boşluktan Özel Mobilya</span>
+              <span>Gemini Vision · Boşluktan Özel Mobilya</span>
             </div>
             <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-white">
               Fotoğraftan mobilyanı yeniden tasarla veya boşluğa özel üret.
@@ -165,7 +165,7 @@ export function AiRoomDesignerView({
         {showKeyInput && (
           <div className="rounded-2xl bg-[#F8F7F4] border border-[#D69A4A]/50 p-5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <div className="text-sm text-[#353733] flex-1">
-              <strong>Google Gemini API Anahtarı:</strong> Yalnızca kendi tarayıcında saklanır, fotoğrafını doğrudan Gemini 2.5 Flash Vision ile analiz eder.
+              <strong>Google Gemini API Anahtarı:</strong> Yalnızca kendi tarayıcında saklanır, fotoğrafını doğrudan Gemini Vision ile analiz eder.
             </div>
             <div className="flex gap-2">
               <input
@@ -396,7 +396,7 @@ export function AiRoomDesignerView({
                       <CheckCircle2 className="w-4 h-4" />
                       <span>
                         {plan.usedGeminiVision
-                          ? 'Gemini 2.5 Flash Vision ile Üretildi'
+                          ? 'Gemini Vision ile Üretildi'
                           : 'Parametrik TALAŞ Motoru ile Üretildi'}
                       </span>
                     </span>

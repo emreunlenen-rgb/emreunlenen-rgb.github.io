@@ -36,7 +36,7 @@ export function DigitalTutorWidget({
     {
       role: 'model',
       text: 'Merhaba! Ben TALAŞ Dijital Usta. Kesim payı, kavela birleşimi, doğru makine seçimi veya ahşap hataları hakkında her şeyi sorabilirsin.',
-      source: getGeminiApiKey() ? 'Gemini 2.5 Flash · Hazır' : 'TALAŞ Dijital Usta',
+      source: getGeminiApiKey() ? 'Gemini Flash · Hazır' : 'TALAŞ Dijital Usta',
     },
   ]);
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -133,9 +133,9 @@ export function DigitalTutorWidget({
       {
         role: 'model',
         text: active
-          ? 'Gemini 2.5 Flash API bağlantısı aktif! Artık tüm marangozluk ve tasarım sorularına gerçek yapay zekâ ile derinlemesine yanıt verebilirim.'
+          ? 'Gemini Flash API bağlantısı aktif! Artık tüm marangozluk ve tasarım sorularına gerçek yapay zekâ ile derinlemesine yanıt verebilirim.'
           : 'API anahtarı temizlendi; yerel rehber moduna geçildi.',
-        source: active ? 'Gemini 2.5 Flash Aktif' : 'Yerel Mod',
+        source: active ? 'Gemini Flash Aktif' : 'Yerel Mod',
       },
     ]);
   };
@@ -176,7 +176,7 @@ export function DigitalTutorWidget({
               hasKey ? 'bg-[#2E7D5B]/30 text-[#8CF2BE]' : 'bg-white/10 text-[#C8D1CC]'
             }`}
           >
-            {hasKey ? 'Gemini 2.5' : 'API Bekliyor'}
+            {hasKey ? 'Gemini AI' : 'API Bekliyor'}
           </span>
         </div>
         <div className="flex items-center gap-1">
