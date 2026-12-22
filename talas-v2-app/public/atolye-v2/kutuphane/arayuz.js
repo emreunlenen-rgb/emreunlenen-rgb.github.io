@@ -1449,6 +1449,7 @@ window.TALAS.kutuphaneUI = (function(){
       '<span><strong>' + esc(item.code) + ' · ' + esc(item.name) + '</strong> <small>(' + item.dims.w + '×' + item.dims.d + '×' + item.dims.h + ' mm)</small></span>' +
      '</div>' +
      '<div class="ws-cams">' +
+      '<button type="button" class="cam-btn" id="lib-bg-toggle" title="Arka plan ortamını değiştir">🏛 Gerçek Atölye</button>' +
       '<button type="button" class="cam-btn" id="lib-measure">📏 Metre</button>' +
       '<button type="button" class="cam-btn" id="lib-xray">🔍 Röntgen</button>' +
       '<button type="button" class="cam-btn" id="lib-voice-mic" data-vu-mic="1" aria-pressed="false" title="Sesli komut: Sıradaki parça, önceki, tekrarla, uygula">🎤 Sesli Usta</button>' +
@@ -1668,6 +1669,15 @@ window.TALAS.kutuphaneUI = (function(){
    activeScene.setCalloutsVisible(lblOn);
    e.target.classList.toggle('active', lblOn);
   });
+  const bgBtn = document.getElementById('lib-bg-toggle');
+  if(bgBtn){
+   bgBtn.addEventListener('click', () => {
+    const next = activeScene.getBackdropMode && activeScene.getBackdropMode() === 'workshop' ? 'studio' : 'workshop';
+    if(activeScene.setBackdropMode) activeScene.setBackdropMode(next);
+    bgBtn.textContent = next === 'workshop' ? '🌑 Sade Stüdyo' : '🏛 Gerçek Atölye';
+    bgBtn.classList.toggle('active', next === 'workshop');
+   });
+  }
   document.getElementById('lib-measure').addEventListener('click', e => {
    const n = !activeScene.isMeasureMode();
    activeScene.setMeasureMode(n);
@@ -1703,7 +1713,6 @@ window.TALAS.kutuphaneUI = (function(){
   hostEl.innerHTML =
    '<div class="paper" style="max-width:1120px">' +
     '<div class="d2-seg-bar" role="tablist" aria-label="Keşfet sekmeleri">' +
-     '<button type="button" role="tab" aria-selected="false" class="d2-seg-btn" id="lib-go-devices">🔧 108 Cihaz 3B Kılavuzu (108)</button>' +
      '<button type="button" role="tab" aria-selected="true" class="d2-seg-btn is-active">🪵 Mobilya Kütüphanesi (' + all.length + ')</button>' +
      '<button type="button" role="tab" aria-selected="false" class="d2-seg-btn" id="lib-go-vitrin">🏆 Usta Vitrini</button>' +
     '</div>' +

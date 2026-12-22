@@ -1108,6 +1108,25 @@ window.TALAS.sahne3d = (function(){
   api.clearMeasure = clearMeasure;
   api.isMeasureMode = () => measureMode;
   api.resetCamera = resetCamera;
+  let backdropMode = 'studio';
+  let workshopTex = null;
+  api.setBackdropMode = mode => {
+   backdropMode = mode === 'workshop' ? 'workshop' : 'studio';
+   if(backdropMode === 'workshop'){
+    if(!workshopTex){
+     workshopTex = new T.TextureLoader().load('varliklar/atolye_bg.jpg', tex => {
+      tex.colorSpace = T.SRGBColorSpace;
+      if(backdropMode === 'workshop'){ scene.background = tex; render(); }
+     });
+    }else{
+     scene.background = workshopTex;
+    }
+   }else{
+    scene.background = new T.Color(0x19201c);
+   }
+   render();
+  };
+  api.getBackdropMode = () => backdropMode;
   api.setWoodOverride = name => { woodOverride = (name && mats[name]) ? name : null; };
   api.getWoodOverride = () => woodOverride;
   api.dispose = () => {

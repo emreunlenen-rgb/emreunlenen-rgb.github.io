@@ -58,6 +58,7 @@ import {
   subscribeAuthState,
   type CloudUserInfo,
 } from './engine/cloudAuth';
+import {getNeutralDeviceInfo} from './data/brandNeutral';
 
 function toRelativeAsset(assetPath: string): string {
   return assetPath.startsWith('/') ? `.${assetPath}` : assetPath;
@@ -406,7 +407,7 @@ export default function App() {
         <div className="bg-[#EAE5DA] border-b border-[#222321]/10">
           <div className="max-w-[1200px] mx-auto px-6 py-2.5 flex items-center gap-2 overflow-x-auto">
             {[
-              {id: 'guides', label: '3B Cihaz Kılavuzları (108)', active: route.view === 'home', onClick: () => navigate({view: 'home'})},
+              {id: 'guides', label: 'Makine & Alet Rehberi', active: route.view === 'home', onClick: () => navigate({view: 'home'})},
               {id: 'maliyet', label: 'm³ Maliyet Hesabı', active: route.view === 'atolye' && (route.tab ?? 'maliyet') === 'maliyet', onClick: () => navigate({view: 'atolye', tab: 'maliyet'})},
               {id: 'pafta', label: 'Levha Pafta (3 mm Kerf)', active: route.view === 'atolye' && route.tab === 'pafta', onClick: () => navigate({view: 'atolye', tab: 'pafta'})},
               {id: 'defter', label: 'Ustanın Defteri', active: route.view === 'atolye' && route.tab === 'defter', onClick: () => navigate({view: 'atolye', tab: 'defter'})},
@@ -567,7 +568,7 @@ export default function App() {
                         className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-md bg-[#222321] text-[#F4F0E8] text-sm font-semibold hover:bg-[#30312E] transition-colors cursor-pointer"
                       >
                         <Compass className="w-4 h-4 text-[#D69A4A]" aria-hidden="true" />
-                        <span>Bosch GTS 254 · 3B Kılavuzu Başlat</span>
+                        <span>Tezgâh Testeresi · 3B Kılavuzu Başlat</span>
                       </button>
                       <button
                         type="button"
@@ -1062,6 +1063,7 @@ export default function App() {
 }
 
 function ProductCard({product, onOpen}: {product: ProductEntry; onOpen: () => void}) {
+  const neutral = getNeutralDeviceInfo(product);
   return (
     <div className="hc-surface bg-[#FAF8F3] border border-[#222321]/12 rounded-lg overflow-hidden flex flex-col justify-between hover:border-[#D69A4A] transition-colors">
       <div className="p-3 pb-0">
@@ -1075,11 +1077,11 @@ function ProductCard({product, onOpen}: {product: ProductEntry; onOpen: () => vo
                 className="w-2.5 h-2.5 rounded-xs shrink-0"
                 style={{backgroundColor: product.palette.primary}}
               />
-              {product.brand}
+              {neutral.badge}
             </span>
             <span className="font-mono text-[11px]">{product.learningLevel}</span>
           </div>
-          <h3 className="font-editorial text-lg text-[#222321] leading-snug">{product.fullName}</h3>
+          <h3 className="font-editorial text-lg text-[#222321] leading-snug">{neutral.title}</h3>
           <p className="text-xs text-[#4E504B] leading-relaxed">{product.summary}</p>
         </div>
 

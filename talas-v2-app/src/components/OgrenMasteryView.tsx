@@ -18,6 +18,7 @@ import {
 } from '../engine/experienceStore';
 import {completeMasteryTask, type UstalikState} from '../engine/ustalikStore';
 import {ProductThumbnail} from './ProductThumbnail';
+import {getNeutralDeviceInfo} from '../data/brandNeutral';
 
 interface SkillLesson {
   id: string;
@@ -351,7 +352,9 @@ export function OgrenMasteryView({
           </div>
 
           <div className="space-y-3">
-            {recommended.map(({product, reasonTr, tipTr}) => (
+            {recommended.map(({product, reasonTr, tipTr}) => {
+              const neutral = getNeutralDeviceInfo(product);
+              return (
               <div
                 key={product.slug}
                 className="p-3 rounded-lg bg-[#F4F0E8] border border-[#222321]/12 space-y-2.5"
@@ -361,11 +364,11 @@ export function OgrenMasteryView({
                     <ProductThumbnail product={product} allowQuickUpload={false} />
                   </div>
                   <div className="col-span-7 space-y-1">
-                    <div className="text-[11px] font-mono text-[#79543B]">
-                      {product.brand} · {product.typeName}
+                    <div className="text-[11px] font-semibold text-[#79543B]">
+                      {neutral.badge} · {product.typeName}
                     </div>
                     <div className="font-semibold text-sm text-[#222321]">
-                      {product.fullName}
+                      {neutral.title}
                     </div>
                     <p className="text-xs text-[#4A4C47] leading-snug">{reasonTr}</p>
                   </div>
@@ -385,7 +388,8 @@ export function OgrenMasteryView({
                   </button>
                 </div>
               </div>
-            ))}
+            );
+            })}
           </div>
         </div>
       </section>

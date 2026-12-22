@@ -7,6 +7,7 @@ import {
 } from '../engine/experienceStore';
 import type {UstalikState} from '../engine/ustalikStore';
 import {ProductThumbnail} from './ProductThumbnail';
+import {getNeutralDeviceInfo} from '../data/brandNeutral';
 
 interface FurnitureLibraryViewProps {
   ustalik: UstalikState;
@@ -76,7 +77,9 @@ export function FurnitureLibraryView({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {recs.map(({label, rec}) => (
+          {recs.map(({label, rec}) => {
+            const neutral = getNeutralDeviceInfo(rec.product);
+            return (
             <div
               key={label + rec.product.slug}
               className="p-3 rounded-lg bg-[#F5F2EC] border border-[#222321]/10 flex items-center gap-3"
@@ -90,7 +93,7 @@ export function FurnitureLibraryView({
                   <span>{label}</span>
                 </div>
                 <div className="text-sm font-bold text-[#222321] truncate">
-                  {rec.product.fullName}
+                  {neutral.title}
                 </div>
                 <p className="text-xs text-[#4A4C47] line-clamp-2 leading-snug">
                   {rec.reasonTr}
@@ -105,7 +108,8 @@ export function FurnitureLibraryView({
                 </button>
               </div>
             </div>
-          ))}
+          );
+          })}
         </div>
       </section>
 

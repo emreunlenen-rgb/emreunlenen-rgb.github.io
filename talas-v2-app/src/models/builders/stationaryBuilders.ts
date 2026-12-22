@@ -26,6 +26,124 @@ export function buildStationaryMachine(ctx: BuilderContext): CustomAnimator | nu
   const {mats, groups} = ctx;
   const {motorGroup, activeSpinner, guardPivot, guideGroup, primaryAdjustGroup, secondaryAdjustGroup, powerGroup, dustGroup} = groups;
 
+  // 1. Sulu Bileme Makinesi (Wet Grinder): Su haznesi + geniş ıslak taş + deri honlama diski + krom destek çubuğu
+  if (/sulu-bileme/.test(slug)) {
+    place(motorGroup, beveledBox(0.38, 0.24, 0.26, mats.bodyMat, 0.028, 0.006), 0, 0.14, 0);
+    place(motorGroup, beveledBox(0.42, 0.03, 0.3, mats.darkMetalMat, 0.015, 0.004), 0, 0.015, 0);
+    addCoolingVents(motorGroup, [0, 0.14, 0.13], 5, 0.14, 0.012, 0.01, 0.022, mats.darkMetalMat, 'y');
+    // Sol: Geniş ıslak bileme taşı + alt su haznesi
+    const wetStone = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.06, 36), mats.tableMat);
+    wetStone.rotation.z = Math.PI / 2;
+    place(activeSpinner, wetStone, -0.23, 0.17, 0);
+    // Sağ: Deri honlama diski
+    const leatherWheel = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.04, 32), mats.rosewoodMat);
+    leatherWheel.rotation.z = Math.PI / 2;
+    place(activeSpinner, leatherWheel, 0.22, 0.17, 0);
+    // Su haznesi (guardPivot)
+    place(guardPivot, beveledBox(0.1, 0.11, 0.24, mats.guardMat, 0.016, 0.003), -0.23, 0.075, 0);
+    // Krom üniversal bileme destek çubuğu (guideGroup)
+    place(guideGroup, bentTube([[-0.28, 0.2, -0.11], [-0.28, 0.34, -0.11], [0.06, 0.34, -0.11], [0.06, 0.2, -0.11]], 0.01, mats.chromeMat), 0, 0, 0);
+    place(primaryAdjustGroup, latheMesh([[0, 0], [0.022, 0], [0.022, 0.025], [0, 0.03]], mats.primaryCtrlMat), -0.28, 0.27, -0.11);
+    place(secondaryAdjustGroup, latheMesh([[0, 0], [0.022, 0], [0.022, 0.025], [0, 0.03]], mats.secondaryCtrlMat), 0.06, 0.27, -0.11);
+    place(powerGroup, beveledBox(0.06, 0.055, 0.03, mats.powerMat, 0.008, 0.002), 0.08, 0.14, 0.14);
+    place(dustGroup, beveledBox(0.08, 0.04, 0.08, mats.dustMat, 0.01, 0.002), -0.23, 0.04, 0.12);
+    return null;
+  }
+
+  // 2. Ahşap Tornası (Wood Lathe): Uzun çift yatak, fener mili, kalem dayama, punta + el çarkı
+  if (/ahsap-tornasi/.test(slug)) {
+    place(motorGroup, beveledBox(0.96, 0.05, 0.18, mats.castIronMat, 0.012, 0.003), 0, 0.06, 0);
+    place(motorGroup, beveledBox(0.22, 0.24, 0.2, mats.bodyMat, 0.024, 0.005), -0.36, 0.2, 0);
+    addCoolingVents(motorGroup, [-0.36, 0.2, 0.1], 4, 0.12, 0.012, 0.01, 0.022, mats.darkMetalMat, 'y');
+    // Dönen iş parçası + ayna
+    const spindle = latheMesh([[0, 0], [0.05, 0], [0.042, 0.12], [0.055, 0.25], [0.036, 0.38], [0.048, 0.5], [0, 0.5]], mats.woodHandleMat, 28);
+    spindle.rotation.z = -Math.PI / 2;
+    place(activeSpinner, spindle, -0.24, 0.23, 0);
+    // Gezer punta (sağ)
+    place(guardPivot, beveledBox(0.16, 0.22, 0.16, mats.darkMetalMat, 0.018, 0.004), 0.36, 0.19, 0);
+    // Kalem dayama (tool rest)
+    place(guideGroup, beveledBox(0.28, 0.04, 0.03, mats.chromeMat, 0.006, 0.002), 0.02, 0.21, 0.11);
+    const wheel = latheMesh([[0, 0], [0.05, 0], [0.05, 0.015], [0.02, 0.028], [0, 0.028]], mats.primaryCtrlMat);
+    wheel.rotation.z = Math.PI / 2;
+    place(primaryAdjustGroup, wheel, 0.46, 0.23, 0);
+    place(secondaryAdjustGroup, beveledBox(0.06, 0.08, 0.06, mats.secondaryCtrlMat, 0.01, 0.002), 0.02, 0.12, 0.09);
+    place(powerGroup, beveledBox(0.075, 0.06, 0.035, mats.powerMat, 0.008, 0.002), -0.36, 0.16, 0.11);
+    place(dustGroup, beveledBox(0.12, 0.04, 0.08, mats.dustMat, 0.01, 0.002), 0, 0.04, -0.1);
+    return null;
+  }
+
+  // 3. Kızaklı Gönye Testeresi (Sliding Miter Saw): Döner dairesel alt tabla, çift krom kızak mili, mafsallı kafa
+  if (/gonye-testeresi/.test(slug)) {
+    place(motorGroup, new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.05, 36), mats.castIronMat), 0, 0.03, 0.04);
+    place(motorGroup, beveledBox(0.68, 0.04, 0.22, mats.tableMat, 0.014, 0.003), 0, 0.05, -0.02);
+    // Çift krom kızak mili
+    place(motorGroup, new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.42, 18), mats.chromeMat), -0.05, 0.24, -0.08).rotation.x = Math.PI / 2;
+    place(motorGroup, new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.42, 18), mats.chromeMat), 0.05, 0.24, -0.08).rotation.x = Math.PI / 2;
+    // Mafsallı motor kafası + üst D-kabza
+    place(motorGroup, beveledBox(0.22, 0.18, 0.22, mats.bodyMat, 0.026, 0.005), 0.08, 0.34, 0.04);
+    place(motorGroup, bentTube([[0, 0.36, 0.12], [0, 0.46, 0.24], [0, 0.36, 0.32]], 0.018, mats.rubberMat), 0, 0, 0);
+    place(activeSpinner, createToothedBlade(0.145, 0.01, 32, mats.bladeMat, mats.bladeAccentMat, 'x'), -0.02, 0.26, 0.05);
+    const guard = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.032, 32, 1, false, 0, Math.PI * 1.1), mats.guardMat);
+    guard.rotation.z = Math.PI / 2;
+    place(guardPivot, guard, -0.02, 0.27, 0.05);
+    place(guideGroup, beveledBox(0.62, 0.09, 0.03, mats.guideMat, 0.008, 0.002), 0, 0.1, -0.08);
+    place(primaryAdjustGroup, beveledBox(0.055, 0.035, 0.16, mats.primaryCtrlMat, 0.01, 0.002), 0, 0.05, 0.31);
+    place(secondaryAdjustGroup, beveledBox(0.05, 0.05, 0.05, mats.secondaryCtrlMat, 0.01, 0.002), 0, 0.24, -0.26);
+    place(powerGroup, beveledBox(0.035, 0.05, 0.04, mats.powerMat, 0.008, 0.002), 0, 0.42, 0.24);
+    const bag = latheMesh([[0, 0], [0.032, 0], [0.06, 0.08], [0.05, 0.18], [0, 0.21]], mats.canvasBagMat, 20);
+    bag.rotation.x = -Math.PI / 2;
+    place(dustGroup, bag, -0.02, 0.3, -0.14);
+    return null;
+  }
+
+  // 4. Bant ve Disk Zımpara (Belt & Disc Sander)
+  if (/bant-ve-disk/.test(slug)) {
+    place(motorGroup, beveledBox(0.54, 0.18, 0.3, mats.castIronMat, 0.02, 0.005), 0, 0.09, 0);
+    // Yatay zımpara bandı gövdesi
+    place(motorGroup, beveledBox(0.46, 0.12, 0.16, mats.bodyMat, 0.024, 0.005), -0.06, 0.24, -0.04);
+    place(activeSpinner, beveledBox(0.44, 0.03, 0.14, mats.abrasiveMat, 0.012, 0.002), -0.06, 0.31, -0.04);
+    // Sağ yanda büyük zımpara diski + tabla
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.02, 32), mats.abrasiveMat);
+    disc.rotation.z = Math.PI / 2;
+    place(activeSpinner, disc, 0.29, 0.22, 0.04);
+    place(guideGroup, beveledBox(0.14, 0.024, 0.24, mats.tableMat, 0.008, 0.002), 0.37, 0.16, 0.04);
+    place(guardPivot, beveledBox(0.08, 0.16, 0.14, mats.guardMat, 0.012, 0.003), 0.24, 0.24, 0.04);
+    place(primaryAdjustGroup, beveledBox(0.05, 0.04, 0.05, mats.primaryCtrlMat, 0.01, 0.002), -0.28, 0.24, 0.05);
+    place(secondaryAdjustGroup, beveledBox(0.04, 0.04, 0.04, mats.secondaryCtrlMat, 0.01, 0.002), 0.34, 0.11, 0.04);
+    place(powerGroup, beveledBox(0.08, 0.06, 0.035, mats.powerMat, 0.008, 0.002), -0.06, 0.1, 0.16);
+    place(dustGroup, new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.04, 0.1, 20), mats.dustMat), 0.22, 0.1, -0.16).rotation.x = Math.PI / 2;
+    return null;
+  }
+
+  // 5. Salınımlı Silindir Zımpara (Oscillating Spindle Sander)
+  if (/salinimli-silindir/.test(slug)) {
+    place(motorGroup, beveledBox(0.42, 0.28, 0.42, mats.bodyMat, 0.028, 0.006), 0, 0.14, 0);
+    place(motorGroup, beveledBox(0.48, 0.035, 0.48, mats.castIronMat, 0.018, 0.004), 0, 0.3, 0);
+    place(activeSpinner, new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.18, 28), mats.abrasiveMat), 0, 0.4, 0);
+    place(guardPivot, new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.012, 28), mats.darkMetalMat), 0, 0.32, 0);
+    place(guideGroup, beveledBox(0.18, 0.025, 0.06, mats.guideMat, 0.008, 0.002), 0.15, 0.33, 0);
+    place(primaryAdjustGroup, beveledBox(0.05, 0.04, 0.05, mats.primaryCtrlMat, 0.01, 0.002), -0.18, 0.2, 0.22);
+    place(secondaryAdjustGroup, beveledBox(0.05, 0.04, 0.05, mats.secondaryCtrlMat, 0.01, 0.002), 0.18, 0.2, 0.22);
+    place(powerGroup, beveledBox(0.085, 0.065, 0.035, mats.powerMat, 0.008, 0.002), 0, 0.18, 0.22);
+    place(dustGroup, new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.04, 0.1, 20), mats.dustMat), 0, 0.14, -0.24).rotation.x = Math.PI / 2;
+    return null;
+  }
+
+  // 6. Tezgâh Tipi Kıl Testere (Scroll Saw)
+  if (/kil-testere/.test(slug)) {
+    place(motorGroup, beveledBox(0.24, 0.12, 0.58, mats.castIronMat, 0.02, 0.004), 0, 0.06, 0);
+    place(motorGroup, bentTube([[0, 0.12, -0.24], [0, 0.42, -0.24], [0, 0.42, 0.16]], 0.026, mats.bodyMat), 0, 0, 0);
+    place(guideGroup, beveledBox(0.32, 0.03, 0.38, mats.tableMat, 0.016, 0.003), 0, 0.2, 0.12);
+    place(activeSpinner, beveledBox(0.005, 0.22, 0.01, mats.bladeMat, 0.001, 0.001), 0, 0.29, 0.14);
+    place(guardPivot, beveledBox(0.06, 0.08, 0.08, mats.guardMat, 0.01, 0.002), 0, 0.27, 0.14);
+    place(primaryAdjustGroup, latheMesh([[0, 0], [0.025, 0], [0.025, 0.025], [0, 0.03]], mats.primaryCtrlMat), 0, 0.44, -0.22);
+    place(secondaryAdjustGroup, beveledBox(0.05, 0.04, 0.04, mats.secondaryCtrlMat, 0.01, 0.002), 0.12, 0.16, 0.12);
+    place(powerGroup, beveledBox(0.075, 0.06, 0.035, mats.powerMat, 0.008, 0.002), 0.12, 0.08, 0.18);
+    place(dustGroup, new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.08, 20), mats.dustMat), 0, 0.08, -0.3).rotation.x = Math.PI / 2;
+    return null;
+  }
+
+  // 7. Şerit Testere
   if (/serit-testere/.test(slug)) {
     place(motorGroup, beveledBox(0.46, 0.06, 0.38, mats.castIronMat, 0.02, 0.005), 0, 0.03, 0);
     place(motorGroup, beveledBox(0.18, 0.96, 0.24, mats.bodyMat, 0.025, 0.006), -0.14, 0.54, 0);
@@ -34,8 +152,7 @@ export function buildStationaryMachine(ctx: BuilderContext): CustomAnimator | nu
     const topWheel = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.045, 32), mats.bladeAccentMat);
     topWheel.rotation.x = Math.PI / 2;
     place(activeSpinner, topWheel, -0.02, 0.85, 0.05);
-    const botWheel = topWheel.clone();
-    place(activeSpinner, botWheel, -0.02, 0.23, 0.05);
+    place(activeSpinner, topWheel.clone(), -0.02, 0.23, 0.05);
     place(activeSpinner, beveledBox(0.006, 0.64, 0.016, mats.bladeMat, 0.002, 0.001), 0.12, 0.54, 0.05);
     place(guardPivot, beveledBox(0.075, 0.14, 0.085, mats.guardMat, 0.012, 0.003), 0.12, 0.62, 0.05);
     place(guideGroup, beveledBox(0.032, 0.065, 0.44, mats.guideMat, 0.008, 0.002), 0.21, 0.53, 0);
@@ -46,6 +163,7 @@ export function buildStationaryMachine(ctx: BuilderContext): CustomAnimator | nu
     return null;
   }
 
+  // 8. Planya / Kalınlık
   if (/planya|kalinlik/.test(slug)) {
     place(motorGroup, beveledBox(0.76, 0.24, 0.34, mats.darkMetalMat, 0.022, 0.005), 0, 0.12, 0);
     place(motorGroup, beveledBox(0.88, 0.038, 0.32, mats.tableMat, 0.012, 0.003), 0, 0.26, 0);
@@ -63,6 +181,7 @@ export function buildStationaryMachine(ctx: BuilderContext): CustomAnimator | nu
     return null;
   }
 
+  // 9. Sütunlu Matkap
   if (/sutunlu-matkap/.test(slug)) {
     place(motorGroup, beveledBox(0.36, 0.05, 0.46, mats.castIronMat, 0.024, 0.005), 0, 0.025, 0);
     place(motorGroup, new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.034, 0.84, 28), mats.chromeMat), 0, 0.46, -0.12);
@@ -78,7 +197,7 @@ export function buildStationaryMachine(ctx: BuilderContext): CustomAnimator | nu
     return null;
   }
 
-  // Default stationary saw / miter saw / bench router / lathe / sander with real toothed blade & tubular roll-cage
+  // 10. Tezgâh Testeresi & Tezgâh Tipi Freze
   place(motorGroup, bentTube([[-0.34, 0.04, -0.26], [-0.34, 0.46, -0.26], [0.34, 0.46, -0.26], [0.34, 0.04, -0.26]], 0.018, mats.darkMetalMat), 0, 0, 0);
   place(motorGroup, bentTube([[-0.34, 0.04, 0.26], [-0.34, 0.46, 0.26], [0.34, 0.46, 0.26], [0.34, 0.04, 0.26]], 0.018, mats.darkMetalMat), 0, 0, 0);
   place(motorGroup, beveledBox(0.54, 0.26, 0.44, mats.bodyMat, 0.028, 0.006), 0, 0.34, 0);

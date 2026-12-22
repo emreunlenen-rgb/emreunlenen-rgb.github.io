@@ -26,6 +26,7 @@ const notes=[
 const lic={'CC0':'publicdomain/zero/1.0/','CC BY-SA 4.0':'licenses/by-sa/4.0/','CC BY-SA 2.0':'licenses/by-sa/2.0/','CC BY 2.0':'licenses/by/2.0/'}
 function credit(p){
  if(!p.sample)return '<small>'+(photo(p.img)?'Kullanıcı fotoğrafı':'Kütüphane modeli')+'</small>'
+ if(p.code==='TK-01')return '<small class="p-credit">TALAŞ Stüdyo Görseli · Özgün Tasarım</small>'
  const [name,url,license]=refs[p.ref]
  return '<small class="p-credit">Referans fotoğrafı · <a target="_blank" rel="noopener" href="'+url+'">'+e(name)+' / Wikimedia Commons</a> · '+(lic[license]?'<a target="_blank" rel="noopener" href="https://creativecommons.org/'+lic[license]+'">'+license+'</a>':license)+'</small>'
 }
@@ -61,7 +62,7 @@ const posts=()=>[...read().posts.filter(p=>owner()&&p.owner===owner()).map(p=>({
 const saved=id=>(read().saved[owner()]||[]).includes(id)
 const btn=(a,s,v='',c='')=>'<button type="button" class="'+c+'" data-board="'+a+'" data-id="'+e(v)+'">'+e(s)+'</button>'
 function art(p){
- const url=photo(p.img)||(p.sample?'sosyal/ref-'+p.ref+'.jpg':'')||(/^(TM|TS|TT)-0[1-4]$|^TK-01$/.test(p.code)?'sosyal/'+p.code+'.webp':'')
+ const url=photo(p.img)||(p.code==='TK-01'?'sosyal/TK-01.jpg':'')||(p.sample?'sosyal/ref-'+p.ref+'.jpg':'')||(/^(TM|TS|TT)-0[1-4]$|^TK-01$/.test(p.code)?'sosyal/'+p.code+'.webp':'')
  return url?'<img src="'+url+'" alt="'+e(p.title)+(photo(p.img)?' · proje fotoğrafı':p.sample?' · referans fotoğrafı':' · model görseli')+'">':'<span class="p-drawn">'+e(find(p.code).name)+'</span>'
 }
 let code='',author='',tab='all',q=''
