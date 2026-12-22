@@ -1977,7 +1977,16 @@ window.TALAS.kutuphaneUI = (function(){
   if(arBtn){
    arBtn.addEventListener('click', () => {
     if(window.TALAS && window.TALAS.arYerlestir){
+     const prevStep = activeStep;
+     if(prevStep !== 0){
+      activeStep = 0;
+      renderFurniture3D(item);
+     }
      window.TALAS.arYerlestir.openArModal(item, activeScene);
+     if(prevStep !== 0){
+      activeStep = prevStep;
+      renderFurniture3D(item);
+     }
     }
    });
   }

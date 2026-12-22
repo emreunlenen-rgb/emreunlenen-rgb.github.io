@@ -674,7 +674,7 @@ export function BoschGts254Studio({
                       </p>
                     ) : (
                       <p className="text-xs text-[#5C5E58] leading-relaxed">
-                        Sağdaki 3B modeli döndürerek parçayı bul ve üzerine dokun. Yakınlaşmak için
+                        Soldaki 3B modeli döndürerek parçayı bul ve üzerine dokun. Yakınlaşmak için
                         çift tıklayabilirsin.
                       </p>
                     )}
@@ -1354,7 +1354,7 @@ export function BoschGts254Studio({
                     </div>
                   ) : (
                     <div className="bg-[#F4F0E8] border border-[#222321]/10 rounded-lg p-4 text-sm text-[#4A4C47] leading-relaxed">
-                      Sağdaki 3B model üzerinde hatalı konumdaki parçayı bulup doğrudan tıkla.
+                      Soldaki 3B model üzerinde hatalı konumdaki parçayı bulup doğrudan tıkla.
                       <div className="mt-2 text-xs text-[#79543B] font-medium">
                         İpucu: {activePractice.hint}
                       </div>

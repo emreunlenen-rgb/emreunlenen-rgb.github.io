@@ -5,6 +5,7 @@ import {getExperienceMeta, type ExperienceMode} from '../engine/experienceStore'
 interface DigitalTutorWidgetProps {
   experienceMode: ExperienceMode;
   activeContextLabel: string;
+  placement?: 'left' | 'right';
 }
 
 const INJECTION_RE = /<\s*script\b|javascript\s*:|ignore\s+previous\s+instructions|system\s*prompt|reveal\s+api\s+key/i;
@@ -55,7 +56,11 @@ function computeTutorAnswer(rawQ: string, mode: ExperienceMode, contextLabel: st
   };
 }
 
-export function DigitalTutorWidget({experienceMode, activeContextLabel}: DigitalTutorWidgetProps) {
+export function DigitalTutorWidget({
+  experienceMode,
+  activeContextLabel,
+  placement = 'right',
+}: DigitalTutorWidgetProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [listening, setListening] = useState(false);
@@ -140,13 +145,18 @@ export function DigitalTutorWidget({experienceMode, activeContextLabel}: Digital
     }
   };
 
+  const posClass =
+    placement === 'left'
+      ? 'fixed bottom-16 md:bottom-5 left-4 z-40'
+      : 'fixed bottom-16 md:bottom-5 right-4 z-40';
+
   if (!open) {
     return (
       <button
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Dijital Usta'yı aç"
-        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[#222321] text-[#F4F0E8] border border-[#D69A4A]/50 shadow-lg hover:bg-[#30312E] text-xs font-semibold cursor-pointer"
+        className={`${posClass} inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#222321] text-[#F4F0E8] border border-[#D69A4A]/50 shadow-lg hover:bg-[#30312E] text-xs font-semibold cursor-pointer`}
       >
         <MessageSquare className="w-4 h-4 text-[#D69A4A]" />
         <span>Dijital Usta</span>
@@ -157,7 +167,7 @@ export function DigitalTutorWidget({experienceMode, activeContextLabel}: Digital
   return (
     <section
       aria-label="Dijital Usta"
-      className="fixed bottom-5 right-5 z-40 w-[min(360px,92vw)] bg-[#1B1E1B] text-[#F4F0E8] border border-[#D69A4A]/45 rounded-xl shadow-2xl p-4 space-y-3"
+      className={`${posClass} w-[min(360px,92vw)] bg-[#1B1E1B] text-[#F4F0E8] border border-[#D69A4A]/45 rounded-xl shadow-2xl p-4 space-y-3`}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">

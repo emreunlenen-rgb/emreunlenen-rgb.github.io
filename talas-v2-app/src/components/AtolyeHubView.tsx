@@ -1,5 +1,5 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {Award, Calculator, Download, Grid, Plus, Trash2, Upload} from 'lucide-react';
+import {Download, Plus, Trash2, Upload} from 'lucide-react';
 import {
   FURNITURE_CATALOG,
   WOOD_SPECIES,
@@ -64,7 +64,7 @@ export function AtolyeHubView({
 
   // Sheet nester settings
   const [sheetPresetIdx, setSheetPresetIdx] = useState<number>(0);
-  const [kerfMm, setKerfMm] = useState<number>(4);
+  const [kerfMm, setKerfMm] = useState<number>(3);
 
   // Profile fields
   const [displayName, setDisplayName] = useState(ustalik.displayName);
@@ -171,46 +171,15 @@ export function AtolyeHubView({
 
   return (
     <div className="max-w-[1200px] mx-auto px-6 py-12 space-y-10">
-      {/* Header & Sub-Tabs */}
-      <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#222321]/12">
-        <div className="space-y-2.5 max-w-2xl">
+      {/* Header */}
+      <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-[#222321]/12">
+        <div className="space-y-1.5 max-w-2xl">
           <div className="text-xs font-mono text-[#79543B]">
-            ATÖLYE ÇALIŞMA MASASI · MALİYET · LEVHA PAFTASI · USTALIK DEFTERİ
+            ATÖLYE ÇALIŞMA MASASI · {activeTab === 'maliyet' ? 'm³ MALİYET' : activeTab === 'pafta' ? '2D LEVHA PAFTASI (3 mm KERF)' : 'USTANIN DEFTERİ'}
           </div>
-          <h1 className="font-editorial text-4xl sm:text-5xl text-[#222321] leading-[1.08]">
+          <h1 className="font-editorial text-3xl sm:text-4xl text-[#222321] leading-tight">
             Üretimden önce her milimetreyi planla.
           </h1>
-        </div>
-
-        <div className="inline-flex rounded-lg bg-[#FAF8F3] border border-[#222321]/14 p-1 gap-1 self-start">
-          {[
-            {id: 'maliyet' as const, label: 'Kereste & Maliyet', icon: Calculator},
-            {id: 'pafta' as const, label: '2D Levha Paftası', icon: Grid},
-            {id: 'defter' as const, label: 'Ustalık Defteri', icon: Award},
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => {
-                  setActiveTab(tab.id);
-                  if (tab.id === 'pafta') {
-                    recordWorkbenchMilestone('paftaUsed', '2D Levha Paftası kesim planı incelendi');
-                  } else if (tab.id === 'maliyet') {
-                    recordWorkbenchMilestone('costUsed', 'm³ kereste maliyet motoru kullanıldı');
-                  }
-                }}
-                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                  active ? 'bg-[#222321] text-[#F4F0E8]' : 'text-[#4E504B] hover:text-[#222321]'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
         </div>
       </section>
 
@@ -218,7 +187,7 @@ export function AtolyeHubView({
       {activeTab !== 'defter' && (
         <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FAF8F3] border border-[#222321]/12 rounded-lg px-5 py-3.5">
           <div className="text-xs text-[#4E504B]">
-            <strong className="text-[#222321]">Hazır Proje Yükle:</strong> 13 mimari mobilyadan birinin
+            <strong className="text-[#222321]">Hazır Proje Yükle:</strong> 21 mimari mobilyadan birinin
             kesim listesini tek tıkla aktarıp düzenleyebilirsin.
           </div>
           <select
