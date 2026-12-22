@@ -18,8 +18,9 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #F5F2EC;
-    color: #292824;
+    font-size: 18px;
+    background-color: #FFFFFF;
+    color: #1E201D;
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
   }
@@ -59,10 +60,10 @@ html.high-contrast .hc-dark {
 
 /* Adjustable typography scale */
 html[data-font-scale="large"] {
-  font-size: 18px;
+  font-size: 20px;
 }
 html[data-font-scale="xlarge"] {
-  font-size: 20px;
+  font-size: 22px;
 }
 
 /* Reduce motion compliance */

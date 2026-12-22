@@ -45,6 +45,7 @@ import {BoschGts254Studio} from './components/BoschGts254Studio';
 import {CategoryBlueprintVisual} from './components/CategoryBlueprintVisual';
 import {FurnitureLibraryView} from './components/FurnitureLibraryView';
 import {GlossaryView} from './components/GlossaryView';
+import {LandingPageView} from './components/LandingPageView';
 import {OgrenMasteryView} from './components/OgrenMasteryView';
 import {ProductThumbnail} from './components/ProductThumbnail';
 import {TalasExportModal} from './components/TalasExportModal';
@@ -69,6 +70,7 @@ function toRelativeAsset(assetPath: string): string {
 }
 
 type ActiveRoute =
+  | {view: 'landing'}
   | {view: 'home'}
   | {view: 'ogren'}
   | {view: 'mobilya'}
@@ -97,7 +99,7 @@ function readInitialRoute(): ActiveRoute {
   if (section === 'cihazlar' || section === 'kilavuzlar') return {view: 'home'};
   if (section === 'atolye') return {view: 'atolye', tab: 'maliyet'};
   if (section === 'defter') return {view: 'atolye', tab: 'defter'};
-  return {view: 'ogren'};
+  return {view: 'landing'};
 }
 
 export default function App() {
@@ -343,7 +345,8 @@ export default function App() {
   // =========================================================================
   // UNIFIED TALAŞ v2 SHELL (Two-Tier Centered Brand Header · Bright Full-Width)
   // =========================================================================
-  const navItems: Array<{id: 'ogren' | 'mobilya' | 'tasarla' | 'atolye' | 'sozluk'; label: string}> = [
+  const navItems: Array<{id: 'landing' | 'ogren' | 'mobilya' | 'tasarla' | 'atolye' | 'sozluk'; label: string}> = [
+    {id: 'landing', label: 'Ana Sayfa'},
     {id: 'ogren', label: 'Öğren'},
     {id: 'mobilya', label: 'Mobilya'},
     {id: 'tasarla', label: 'Fotoğraftan Tasarla'},
@@ -397,7 +400,7 @@ export default function App() {
           <div className="flex justify-center">
             <button
               type="button"
-              onClick={() => navigate({view: 'ogren'})}
+              onClick={() => navigate({view: 'landing'})}
               aria-label="TALAŞ Ana Sayfa"
               className="inline-flex items-center justify-center cursor-pointer"
             >
@@ -556,6 +559,14 @@ export default function App() {
 
       {/* ACTIVE SECTION CONTENT */}
       <main id="ust" className="flex-1 pb-16 md:pb-0">
+        {route.view === 'landing' && (
+          <LandingPageView
+            experienceMode={experienceMode}
+            onSelectExperienceMode={handleSelectExperience}
+            onNavigate={(target) => navigate({view: target})}
+          />
+        )}
+
         {route.view === 'ogren' && (
           <>
             <section className="max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-12 pt-6">
@@ -1114,30 +1125,32 @@ export default function App() {
         aria-label="Mobil ana menü"
         className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[#222321]/12 grid grid-cols-5 h-14"
       >
-        {navItems.map((item) => {
-          const active =
-            route.view === item.id ||
-            (item.id === 'atolye' && route.view === 'home');
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() =>
-                item.id === 'atolye'
-                  ? navigate({view: 'home'})
-                  : navigate({view: item.id})
-              }
-              aria-current={active ? 'page' : undefined}
-              className={`flex items-center justify-center text-[11px] font-semibold transition-colors cursor-pointer ${
-                active
-                  ? 'text-[#1C2A24] bg-[#F8F7F4] border-t-2 border-[#D69A4A]'
-                  : 'text-[#595B55]'
-              }`}
-            >
-              {item.id === 'sozluk' ? 'Sözlük' : item.id === 'tasarla' ? 'Tasarla' : item.label}
-            </button>
-          );
-        })}
+        {navItems
+          .filter((it) => it.id !== 'sozluk')
+          .map((item) => {
+            const active =
+              route.view === item.id ||
+              (item.id === 'atolye' && route.view === 'home');
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() =>
+                  item.id === 'atolye'
+                    ? navigate({view: 'home'})
+                    : navigate({view: item.id})
+                }
+                aria-current={active ? 'page' : undefined}
+                className={`flex items-center justify-center text-[11px] font-semibold transition-colors cursor-pointer ${
+                  active
+                    ? 'text-[#1C2A24] bg-[#F8F7F4] border-t-2 border-[#D69A4A]'
+                    : 'text-[#595B55]'
+                }`}
+              >
+                {item.id === 'landing' ? 'Ana' : item.id === 'tasarla' ? 'Tasarla' : item.label}
+              </button>
+            );
+          })}
       </nav>
 
       {/* Help & Safety Dialog (WCAG 2.2 AA: role=dialog, aria-modal, Escape close) */}
