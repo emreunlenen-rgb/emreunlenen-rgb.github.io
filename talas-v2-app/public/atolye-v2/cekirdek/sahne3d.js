@@ -1109,20 +1109,89 @@ window.TALAS.sahne3d = (function(){
   api.isMeasureMode = () => measureMode;
   api.resetCamera = resetCamera;
   let backdropMode = 'studio';
-  let workshopTex = null;
+  let scandiRoom = null;
+
+  function buildScandinavianWorkshop3D(){
+   const grp = new T.Group();
+   grp.name = 'scandi_workshop_room';
+   const wallMat = new T.MeshStandardMaterial({ color: 0xeae3d5, roughness: 0.94, metalness: 0.02 });
+   const floorMat = new T.MeshStandardMaterial({ color: 0xcfc7b8, roughness: 0.88, metalness: 0.04 });
+   const beamMat = new T.MeshStandardMaterial({ color: 0x222725, roughness: 0.55, metalness: 0.42 });
+   const glassMat = new T.MeshBasicMaterial({ color: 0xf6f8f2 });
+
+   function rmBox(x, y, z, w, h, d, mat, rz){
+    const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    if(rz) m.rotation.z = rz;
+    m.receiveShadow = true;
+    grp.add(m);
+    return m;
+   }
+
+   // Geniş sıcak beton / açık taş atölye zemini
+   rmBox(0, -1.2, 0, 820, 2.4, 820, floorMat);
+
+   // Arka duvar (krem sıcak sıva) & Sağ duvar (kamera önünü kapatmamak için uzak mesafede)
+   rmBox(0, 175, -310, 820, 350, 10, wallMat);
+   rmBox(380, 175, 0, 10, 350, 820, wallMat);
+   // Sol duvar (gün ışığı pencereli)
+   rmBox(-380, 32, 0, 10, 64, 820, wallMat);
+   rmBox(-380, 325, 0, 10, 50, 820, wallMat);
+   rmBox(-380, 175, -260, 10, 350, 130, wallMat);
+   rmBox(-380, 175, 260, 10, 350, 130, wallMat);
+   // Sol duvarda gün ışığı camları + siyah çelik çerçeve kayıtları
+   rmBox(-382, 182, 0, 2, 236, 390, glassMat);
+   for(let z = -180; z <= 180; z += 60) rmBox(-375, 182, z, 6, 240, 4, beamMat);
+   for(let y = 90; y <= 270; y += 60) rmBox(-375, y, 0, 6, 4, 390, beamMat);
+
+   // Siyah çelik mimari kolonlar ve tavan kirişleri
+   [-280, 0, 280].forEach(x => {
+    rmBox(x, 175, -300, 14, 350, 14, beamMat);
+   });
+   [-220, 0, 220].forEach(z => {
+    rmBox(0, 336, z, 780, 14, 14, beamMat);
+   });
+   rmBox(0, 346, -300, 780, 14, 14, beamMat);
+
+   // Arka duvarda İskandinav meşe raflar ve düzenli ahşap bloklar
+   rmBox(-40, 185, -292, 210, 5, 28, mats.oak);
+   rmBox(-40, 230, -292, 210, 5, 28, mats.oak);
+   rmBox(-100, 198, -292, 55, 20, 18, mats.birch);
+   rmBox(-10, 195, -292, 42, 14, 16, mats.dark);
+   rmBox(42, 240, -292, 68, 15, 18, mats.pine);
+   // Arka duvar alt konsol tezgâh
+   rmBox(-40, 82, -278, 220, 6, 52, mats.oak);
+   rmBox(-142, 40, -278, 8, 80, 48, beamMat);
+   rmBox(62, 40, -278, 8, 80, 48, beamMat);
+
+   // Sağ arka köşede duvara yaslı masif kereste tahtaları
+   rmBox(250, 95, -292, 14, 190, 5, mats.pine, 0.08);
+   rmBox(272, 105, -290, 16, 210, 5, mats.oak, 0.06);
+   rmBox(295, 90, -291, 13, 180, 5, mats.dark, 0.05);
+   rmBox(316, 100, -292, 15, 200, 5, mats.birch, 0.07);
+
+   // Sıcak gün ışığı dolgu ışığı (sol pencereden içeri doğru)
+   const sun = new T.DirectionalLight(0xfff6e5, 0.65);
+   sun.position.set(-280, 220, 40);
+   grp.add(sun);
+
+   return grp;
+  }
+
   api.setBackdropMode = mode => {
    backdropMode = mode === 'workshop' ? 'workshop' : 'studio';
    if(backdropMode === 'workshop'){
-    if(!workshopTex){
-     workshopTex = new T.TextureLoader().load('varliklar/atolye_bg.jpg', tex => {
-      tex.colorSpace = T.SRGBColorSpace;
-      if(backdropMode === 'workshop'){ scene.background = tex; render(); }
-     });
-    }else{
-     scene.background = workshopTex;
+    if(!scandiRoom){
+     scandiRoom = buildScandinavianWorkshop3D();
+     scene.add(scandiRoom);
     }
+    scandiRoom.visible = true;
+    scene.background = new T.Color(0xeae3d5);
+    if(scene.fog) scene.fog = new T.Fog(0xeae3d5, 680, 1350);
    }else{
+    if(scandiRoom) scandiRoom.visible = false;
     scene.background = new T.Color(0x19201c);
+    if(scene.fog) scene.fog = new T.Fog(0x19201c, 420, 960);
    }
    render();
   };

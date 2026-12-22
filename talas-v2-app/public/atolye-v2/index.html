@@ -496,6 +496,7 @@ body.is-workshop .pdf-studio-head{background:#193830;padding:10px 3%}
 <script src="cekirdek/cizim.js"></script>
 <script src="cekirdek/foy.js"></script>
 <script src="cekirdek/sahne3d.js"></script>
+<script src="cekirdek/ar_yerlestir.js"></script>
 <script src="atolyeler/raf.js"></script>
 <script src="atolyeler/kutu.js"></script>
 <script src="atolyeler/cerceve.js"></script>
@@ -535,11 +536,19 @@ body.is-workshop .pdf-studio-head{background:#193830;padding:10px 3%}
 TALAS.uygulama.init();
 (function(){
  var p = new URLSearchParams(window.location.search);
- if(p.get('embed') === 'library'){
+ var arId = p.get('ar');
+ if(p.get('embed') === 'library' || arId){
   var h = document.querySelector('header'); if(h) h.style.display = 'none';
   var f = document.querySelector('footer'); if(f) f.style.display = 'none';
   if(window.TALAS && TALAS.intro) try{ TALAS.intro.close('done'); }catch(_){}
   TALAS.uygulama.openLibrary();
+  if(arId && window.TALAS && TALAS.kutuphaneUI){
+   TALAS.kutuphaneUI.openItem(arId);
+   setTimeout(function(){
+    var arBtn = document.getElementById('lib-ar-btn');
+    if(arBtn) arBtn.click();
+   }, 450);
+  }
  }
 })();
 </script>
