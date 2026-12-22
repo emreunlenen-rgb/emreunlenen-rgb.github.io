@@ -22,11 +22,12 @@ async function resolveActiveGeminiModels(apiKey: string): Promise<string[]> {
       const usable = models
         .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
         .map((m) => String(m.name || '').replace(/^models\//, ''))
-        .filter((id) => /gemini/i.test(id) && !/embedding|imagen|veo|tts|audio|robotics/i.test(id));
-      // Prefer newest flash models first
-      const flashes = usable.filter((id) => /flash/i.test(id)).sort().reverse();
-      const merged = Array.from(new Set([...flashes, ...FALLBACK_MODELS, ...usable]));
-      if (merged.length > 0) return merged.slice(0, 6);
+        .filter((id) => /gemini/i.test(id) && !/embedding|imagen|veo|tts|audio|robotics|exp|preview/i.test(id));
+      // Ücretsiz (Free Tier) kotası en yüksek kararlı flash ve flash-lite modellerini öne al
+      const stableFlash = usable.filter((id) => /flash/i.test(id) && !/lite/i.test(id)).sort().reverse();
+      const stableLite = usable.filter((id) => /flash-lite/i.test(id)).sort().reverse();
+      const merged = Array.from(new Set([...stableFlash, ...stableLite, ...FALLBACK_MODELS, ...usable]));
+      if (merged.length > 0) return merged.slice(0, 8);
     }
   } catch {
     // fallback to static list
@@ -54,8 +55,8 @@ async function callGeminiGenerate(apiKey: string, body: Record<string, unknown>)
       }
       lastStatus = res.status;
       lastErr = await res.text();
-      // 404 veya model desteklenmiyorsa bir sonraki aktif modele geç
-      if (res.status === 404 || res.status === 400) continue;
+      // 404, 400 veya 429 (bu modelin Free Tier kotası 0/dolu) ise bir sonraki kararlı modele geç!
+      if (res.status === 404 || res.status === 400 || res.status === 429) continue;
       break;
     } catch (e) {
       lastErr = e instanceof Error ? e.message : 'Ağ hatası';
