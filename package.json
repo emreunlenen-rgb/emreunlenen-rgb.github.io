@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && (cd talas-v2-app && npm install --no-audit --no-fund && npx tsc --noEmit && npm run build && mkdir -p ../dist/talas && cp -r dist/* ../dist/talas/)",
+    "build": "tsc -b && vite build && (cd talas-v2-app && npm install --legacy-peer-deps --no-audit --no-fund && npx tsc --noEmit && npm run build && mkdir -p ../dist/talas && cp -r dist/* ../dist/talas/)",
     "preview": "vite preview",
     "lint": "eslint ."
   },
