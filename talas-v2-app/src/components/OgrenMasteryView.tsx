@@ -17,6 +17,7 @@ import {
   type WorkshopOperation,
 } from '../engine/experienceStore';
 import {completeMasteryTask, type UstalikState} from '../engine/ustalikStore';
+import {InteractiveTechniqueDiagram} from './InteractiveTechniqueDiagram';
 import {ProductThumbnail} from './ProductThumbnail';
 
 interface SkillLesson {
@@ -40,7 +41,7 @@ const SKILL_LESSONS: SkillLesson[] = [
     summary:
       'Masif ahşap canlı bir malzemedir; neme göre enine genişler ve daralır. Lif yönünü okumak kıymıksız kesim, çatlamayan montaj ve pürüzsüz yüzeyin ilk kuralıdır.',
     operation: 'ahsap_lif',
-    linkedTrackId: 'raf',
+    linkedTrackId: 'lif',
     steps: [
       'Tahtanın yüzeyindeki damar çizgilerinin yükseldiği yönü parmağınla ve gözle kontrol et.',
       'Rende, freze ve zımpara işlemlerini daima lif yönünde (damar boyunca) uygula.',
@@ -111,6 +112,22 @@ const SKILL_LESSONS: SkillLesson[] = [
       'Doğal yağ veya su bazlı verniği kalın tek kat yerine 2–3 ince kat halinde uygula.',
     ],
     safetyRule: 'Zımpara ve püskürtme sırasında FFP2 toz/boya maskesi tak ve ortamı havalandır.',
+  },
+  {
+    id: 'boyama',
+    number: '06',
+    title: 'Boyama & Son Kat',
+    question: 'Kat sayısı, yağ ve vernik',
+    summary:
+      'İnce ve eşit katmanlar ahşabı korurken doğal damarı ortaya çıkarır. Yüzey alanına göre sarfiyat (ml) ve katlar arası kuruma süresini doğru planla.',
+    operation: 'yuzey',
+    linkedTrackId: 'boyama',
+    steps: [
+      'Yüzeyi 220–240 kumla bitirip nemli bezle tozdan tamamen arındır.',
+      'Doğal yağ veya su bazlı verniği lif yönünde ince 2–3 kat uygula.',
+      'Katlar arası kuruma süresini bekle; gerekirse 320 kumla hafif ara zımpara yap.',
+    ],
+    safetyRule: 'Yağlı bezleri katlayıp çöpe atma (kendiliğinden tutuşabilir); açık havada düz kurut veya suya batır.',
   },
 ];
 
@@ -232,8 +249,8 @@ export function OgrenMasteryView({
         </div>
       </section>
 
-      {/* 5 Core Woodworking Skill Selector */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      {/* 6 Core Woodworking Skill Selector */}
+      <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
         {SKILL_LESSONS.map((item) => {
           const active = item.id === lesson.id;
           return (
@@ -424,89 +441,102 @@ export function OgrenMasteryView({
           </div>
         </div>
 
-        <form onSubmit={handleCheck} className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {task.fields.map((field, idx) => {
-              const val = inputs[`${taskKey}:${idx}`] ?? '';
-              const status = feedback ? feedback.fieldResults[idx] : null;
-              return (
-                <label key={idx} className="block space-y-1.5">
-                  <span className="text-xs font-medium text-[#30312E]">
-                    {field.label} ({field.unit})
-                  </span>
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={val}
-                    onChange={(e) =>
-                      setInputs((prev) => ({...prev, [`${taskKey}:${idx}`]: e.target.value}))
-                    }
-                    placeholder={`Örn: ${field.answer}`}
-                    className={`w-full px-3 py-2.5 rounded-md bg-white border text-sm font-mono ${
-                      status === true
-                        ? 'border-[#2E7D5B] bg-[#EEF7F2]'
-                        : status === false
-                          ? 'border-[#C8232C] bg-[#FDF2F0]'
-                          : 'border-[#222321]/20'
-                    }`}
-                  />
-                </label>
-              );
-            })}
-          </div>
+        <form onSubmit={handleCheck} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-7 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              {task.fields.map((field, idx) => {
+                const val = inputs[`${taskKey}:${idx}`] ?? '';
+                const status = feedback ? feedback.fieldResults[idx] : null;
+                return (
+                  <label key={idx} className="block space-y-1.5">
+                    <span className="text-xs font-medium text-[#30312E]">
+                      {field.label} ({field.unit})
+                    </span>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={val}
+                      onChange={(e) =>
+                        setInputs((prev) => ({...prev, [`${taskKey}:${idx}`]: e.target.value}))
+                      }
+                      placeholder={`Örn: ${field.answer}`}
+                      className={`w-full px-3 py-2.5 rounded-md bg-white border text-sm font-mono ${
+                        status === true
+                          ? 'border-[#2E7D5B] bg-[#EEF7F2]'
+                          : status === false
+                            ? 'border-[#C8232C] bg-[#FDF2F0]'
+                            : 'border-[#222321]/20'
+                      }`}
+                    />
+                  </label>
+                );
+              })}
+            </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="submit"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#52634F] text-white text-sm font-semibold hover:bg-[#435240] cursor-pointer"
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>Ölçümü Doğrula (+{tier.tp} TP)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowHints((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-md border border-[#222321]/20 text-xs font-medium text-[#222321] hover:bg-[#EAE6DC] cursor-pointer"
-            >
-              <HelpCircle className="w-3.5 h-3.5" />
-              <span>{showHints ? 'İpuçlarını Gizle' : 'Formül / İpucu Göster'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleResetFields}
-              className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-md text-xs text-[#595B55] hover:text-[#222321] cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Temizle</span>
-            </button>
-            {isCompleted && (
-              <span className="text-xs font-semibold text-[#2E7D5B]">
-                ✓ Bu kademe tamamlandı
-              </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="submit"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#52634F] text-white text-sm font-semibold hover:bg-[#435240] cursor-pointer"
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Ölçümü Doğrula (+{tier.tp} TP)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowHints((v) => !v)}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-md border border-[#222321]/20 text-xs font-medium text-[#222321] hover:bg-[#EAE6DC] cursor-pointer"
+              >
+                <HelpCircle className="w-3.5 h-3.5" />
+                <span>{showHints ? 'İpuçlarını Gizle' : 'Formül / İpucu Göster'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleResetFields}
+                className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-md text-xs text-[#595B55] hover:text-[#222321] cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Temizle</span>
+              </button>
+              {isCompleted && (
+                <span className="text-xs font-semibold text-[#2E7D5B]">
+                  ✓ Bu kademe tamamlandı
+                </span>
+              )}
+            </div>
+
+            {showHints && (
+              <div className="p-3.5 rounded-lg bg-[#F4F0E8] border border-[#222321]/12 text-xs text-[#454742] space-y-1">
+                <div className="font-semibold text-[#222321]">İpuçları:</div>
+                {task.fields.map((f, i) => (
+                  <div key={i}>• <strong>{f.label}:</strong> {f.hint}</div>
+                ))}
+              </div>
+            )}
+
+            {feedback && (
+              <div
+                role="status"
+                className={`p-3.5 rounded-lg text-sm font-medium ${
+                  feedback.ok
+                    ? 'bg-[#E5EFE9] text-[#193830] border border-[#32735E]/30'
+                    : 'bg-[#FBF0EC] text-[#7A2018] border border-[#C8232C]/25'
+                }`}
+              >
+                {feedback.message}
+              </div>
             )}
           </div>
 
-          {showHints && (
-            <div className="p-3.5 rounded-lg bg-[#F4F0E8] border border-[#222321]/12 text-xs text-[#454742] space-y-1">
-              <div className="font-semibold text-[#222321]">İpuçları:</div>
-              {task.fields.map((f, i) => (
-                <div key={i}>• <strong>{f.label}:</strong> {f.hint}</div>
-              ))}
-            </div>
-          )}
-
-          {feedback && (
-            <div
-              role="status"
-              className={`p-3.5 rounded-lg text-sm font-medium ${
-                feedback.ok
-                  ? 'bg-[#E5EFE9] text-[#193830] border border-[#32735E]/30'
-                  : 'bg-[#FBF0EC] text-[#7A2018] border border-[#C8232C]/25'
-              }`}
-            >
-              {feedback.message}
-            </div>
-          )}
+          {/* Side-by-side Live Animated Technical Diagram */}
+          <div className="lg:col-span-5">
+            <InteractiveTechniqueDiagram
+              trackId={track.id}
+              task={task}
+              rawValues={task.fields.map((_, idx) => inputs[`${taskKey}:${idx}`] ?? '')}
+              fieldResults={feedback ? feedback.fieldResults : null}
+              allCorrect={Boolean(feedback?.ok)}
+            />
+          </div>
         </form>
       </section>
     </div>

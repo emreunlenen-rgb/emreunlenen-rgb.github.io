@@ -65,7 +65,7 @@ export interface MasteryTaskInstance {
 }
 
 export interface MasteryTrack {
-  id: 'raf' | 'kutu' | 'cerceve' | 'cekmece' | 'masa';
+  id: 'raf' | 'kutu' | 'cerceve' | 'cekmece' | 'masa' | 'lif' | 'boyama';
   number: string;
   name: string;
   skill: string;
@@ -269,6 +269,70 @@ export const MASTERY_TRACKS: MasteryTrack[] = [
           unit: 'mm',
           hint: 'Kısa kenardan iki taşma ve iki ayak enini çıkar.',
         },
+      ],
+    })),
+  },
+  {
+    id: 'lif',
+    number: '06',
+    name: 'Ahşap & Lif Yönü',
+    skill: 'Nem Dengesi ve Enine Genleşme Payı',
+    summary: 'Masif ahşap neme göre lif yönüne dik genişler. Panel enine göre genleşme payını ve toplam kasa açıklığını hesapla.',
+    svgPath: 'M24 52h152v68H24z M32 68h136 M32 86h136 M32 104h136',
+    steps: [
+      'Lif yönünü okuyup genleşmenin enine gerçekleşeceğini belirle.',
+      'Net panel genişliğine her iki kenar için genleşme payı ekle.',
+      'Kasa veya çerçeve içi net yuva açıklığını doğrula.',
+    ],
+    relatedToolSlugs: ['bosch-universalhumid', 'bosch-pho-2000', 'einhell-tc-sp-204-2'],
+    tasks: (
+      [
+        ['Tek kapak', 300, 2, 1],
+        ['Çift panel', 420, 3, 2],
+        ['Masa tablası', 680, 4, 2],
+        ['Geniş dolap', 850, 5, 3],
+        ['Masif tezgâh', 960, 6, 4],
+      ] as Array<[string, number, number, number]>
+    ).map(([title, w, g, n]) => ({
+      rowTitle: title,
+      note: 'Ahşap lif yönüne dik çalışır. Her panelin iki kenarına yarımşar genleşme payı bırakılır.',
+      specLine: `Net panel eni ${w} mm · toplam çalışma payı ${g} mm · ${n} panel`,
+      fields: [
+        {label: 'Net panel eni', answer: w, unit: 'mm', hint: 'Verilen tek panel net genişliği.'},
+        {label: 'Tek panel çalışma payı', answer: g, unit: 'mm', hint: 'Lif yönüne dik bırakılan toplam boşluk.'},
+        {label: 'Yuva toplam açıklığı', answer: (w + g) * n, unit: 'mm', hint: '(Net en + çalışma payı) × panel sayısı.'},
+      ],
+    })),
+  },
+  {
+    id: 'boyama',
+    number: '07',
+    name: 'Boyama & Son Kat',
+    skill: 'Alan, Kat Sayısı ve Vernik Sarfiyatı',
+    summary: 'Boyanacak yüzey alanından kat sayısına göre gereken boya/yağ miktarını (ml) ve katlar arası toplam kuruma süresini hesapla.',
+    svgPath: 'M30 40h110v86H30z M154 44h24v78h-24z',
+    steps: [
+      'Boyanacak toplam yüzey alanını (m²) ve kat sayısını belirle.',
+      'Metrekare başı sarfiyat (ml/m²) ile kat sayısını çarp.',
+      'Katlar arası bekleme süresiyle toplam kuruma süresini hesapla.',
+    ],
+    relatedToolSlugs: ['bosch-pfs-3000-2', 'bosch-gex-125-1-ae', 'scheppach-dc500'],
+    tasks: (
+      [
+        ['Tek raf yağlama', 1, 2, 100, 30],
+        ['Tabure vernik', 2, 2, 110, 45],
+        ['Çalışma masası', 3, 3, 120, 60],
+        ['Kitaplık serisi', 5, 3, 110, 60],
+        ['Atölye komple set', 8, 3, 125, 90],
+      ] as Array<[string, number, number, number, number]>
+    ).map(([title, area, coats, mlPerM2, dryMin]) => ({
+      rowTitle: title,
+      note: 'İnce katlar kalın tek kattan daima daha pürüzsüz sonuç verir. Her kat arası kuruma beklenir.',
+      specLine: `Yüzey ${area} m² · ${coats} kat · sarfiyat ${mlPerM2} ml/m² · kat arası ${dryMin} dk`,
+      fields: [
+        {label: 'Toplam boyanacak alan', answer: area * coats, unit: 'm²', hint: 'Yüzey alanı × kat sayısı.'},
+        {label: 'Gereken boya / vernik', answer: area * coats * mlPerM2, unit: 'ml', hint: 'Toplam alan × ml/m² sarfiyat.'},
+        {label: 'Toplam kuruma süresi', answer: coats * dryMin, unit: 'dk', hint: 'Kat sayısı × tek kat kuruma süresi.'},
       ],
     })),
   },
