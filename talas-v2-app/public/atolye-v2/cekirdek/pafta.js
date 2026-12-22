@@ -539,29 +539,32 @@ window.TALAS.pafta = (function(){
    });
   });
 
-  // 2D Pafta uzerinde kirmizi acilan parca olcu & 0-0 mm kerf koordinat popup'i
+  // 2D Pafta uzerinde zarif terakota-kirmizi vurgulu parca olcu & 0-0 mm kerf koordinat popup'i
   let pop = document.getElementById('pf-red-popup');
   if(!pop){
    pop = document.createElement('div');
    pop.id = 'pf-red-popup';
-   pop.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;display:none;min-width:220px;max-width:290px;background:#1e1312;color:#fff6ef;border:2px solid #e04a32;border-radius:10px;box-shadow:0 12px 28px rgba(0,0,0,.45);overflow:hidden;font-family:system-ui,sans-serif;font-size:12px;';
+   pop.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;display:none;width:232px;background:rgba(24,26,24,.92);color:#E9E4DC;border:1px solid rgba(217,91,67,.36);border-left:3px solid #D95B43;border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.38);backdrop-filter:blur(10px);overflow:hidden;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;';
    document.body.appendChild(pop);
   }
   rootEl.querySelectorAll('.pf-part-g').forEach(g => {
    g.addEventListener('pointerenter', () => {
     const d = g.dataset;
     const rect = g.querySelector('.pf-part-rect');
-    if(rect){ rect.setAttribute('stroke', '#ff4b2b'); rect.setAttribute('stroke-width', '2.4'); }
+    if(rect){ rect.setAttribute('stroke', '#D95B43'); rect.setAttribute('stroke-width', '2.2'); }
     pop.innerHTML =
-     '<div style="background:#c9332b;padding:6px 10px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px">' +
-      '<span>' + esc(d.tag) + ' · ' + esc(d.ad) + '</span>' +
-      '<span style="background:rgba(0,0,0,.28);padding:1px 6px;border-radius:5px;font-size:11px">Şerit ' + esc(d.strip) + '</span>' +
+     '<div style="background:rgba(217,91,67,.14);border-bottom:1px solid rgba(217,91,67,.24);padding:6px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px">' +
+      '<span style="display:inline-flex;align-items:center;gap:6px;min-width:0">' +
+       '<span style="background:#D95B43;color:#fff;font-family:monospace;font-weight:700;font-size:10.5px;padding:1px 5px;border-radius:4px;flex-shrink:0">' + esc(d.tag) + '</span>' +
+       '<span style="font-weight:600;font-size:11.5px;color:#F7F3EC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(d.ad) + '</span>' +
+      '</span>' +
+      '<span style="color:#C8BFB4;font-size:10px;font-weight:600;flex-shrink:0">Şerit ' + esc(d.strip) + '</span>' +
      '</div>' +
-     '<div style="padding:8px 10px;display:grid;gap:4px">' +
-      '<div><strong>Net Ölçü:</strong> ' + esc(d.w) + ' × ' + esc(d.h) + ' × ' + esc(d.kal) + ' mm' + (d.aci ? ' · <em>' + esc(d.aci) + '</em>' : '') + '</div>' +
-      '<div style="border-top:1px solid rgba(255,255,255,.12);padding-top:4px">' +
-       '<div><strong style="color:#ff9f87">X (0–0 mm):</strong> ' + esc(d.x0) + ' – ' + esc(d.x1) + ' mm' + (Number(d.x0) > 0 ? ' <small style="color:#ffd27d">(+' + esc(d.kerf) + ' mm kerf)</small>' : ' <small style="color:#8cf2be">(başlangıç)</small>') + '</div>' +
-       '<div><strong style="color:#ff9f87">Y (0–0 mm):</strong> ' + esc(d.y0) + ' – ' + esc(d.y1) + ' mm' + (Number(d.y0) > 0 ? ' <small style="color:#ffd27d">(+' + esc(d.kerf) + ' mm kerf)</small>' : '') + '</div>' +
+     '<div style="padding:7px 10px;display:grid;gap:4px;line-height:1.35">' +
+      '<div style="display:flex;justify-content:space-between;gap:8px"><span style="color:#A6A198">Net Ölçü</span><span style="font-family:monospace;font-weight:600;color:#FAF7F2">' + esc(d.w) + ' × ' + esc(d.h) + ' × ' + esc(d.kal) + ' mm</span></div>' +
+      '<div style="border-top:1px solid rgba(255,255,255,.08);padding-top:4px;display:grid;gap:3px">' +
+       '<div style="display:flex;justify-content:space-between;gap:8px"><span style="color:#E89885;font-weight:600">X (0–0)</span><span style="font-family:monospace;font-weight:700;color:#fff">' + esc(d.x0) + ' – ' + esc(d.x1) + ' mm' + (Number(d.x0) > 0 ? ' <small style="color:#E5C07B;font-weight:500">+' + esc(d.kerf) + '</small>' : '') + '</span></div>' +
+       '<div style="display:flex;justify-content:space-between;gap:8px"><span style="color:#E89885;font-weight:600">Y (0–0)</span><span style="font-family:monospace;font-weight:600;color:#EAE5DD">' + esc(d.y0) + ' – ' + esc(d.y1) + ' mm' + (Number(d.y0) > 0 ? ' <small style="color:#E5C07B;font-weight:500">+' + esc(d.kerf) + '</small>' : '') + '</span></div>' +
       '</div>' +
      '</div>';
     pop.style.display = 'block';

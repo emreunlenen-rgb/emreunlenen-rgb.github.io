@@ -576,20 +576,20 @@ window.TALAS.kutuphaneUI = (function(){
   if(bar && sh){
    const firstStrip = sh.strips[0];
    const stripHtml = sh.strips.slice(0, 3).map(st =>
-    '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">' +
-     '<strong style="color:#ff9f87;min-width:96px">Şerit ' + st.stripNo + ' (Y:' + Math.round(st.y) + '–' + Math.round(st.y + st.h) + ')</strong>' +
+    '<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">' +
+     '<strong style="color:#E69A86;min-width:88px;font-size:10.5px;font-weight:700">Şerit ' + st.stripNo + ' (Y:' + Math.round(st.y) + '–' + Math.round(st.y + st.h) + ')</strong>' +
      st.items.map((it, idx) =>
-      (idx > 0 ? '<span style="color:#ff6b4a;font-weight:800;font-size:10px">+' + kerf + '</span>' : '') +
-      '<button type="button" class="sheet-coord-pill" data-sheet-tag="' + esc(it.tag) + '" style="background:rgba(201,51,43,.22);border:1px solid rgba(224,74,50,.65);color:#fff4ec;border-radius:6px;padding:2px 7px;font-size:11px;font-family:monospace;cursor:pointer">' +
-       '<strong>' + esc(it.tag) + '</strong> ' + it.x0 + '–' + it.x1 + ' mm' +
+      (idx > 0 ? '<span style="color:#D97A64;font-weight:700;font-size:9.5px">+' + kerf + '</span>' : '') +
+      '<button type="button" class="sheet-coord-pill" data-sheet-tag="' + esc(it.tag) + '" style="background:rgba(217,91,67,.12);border:1px solid rgba(217,91,67,.35);color:#F4EFE8;border-radius:6px;padding:2px 6px;font-size:10.5px;font-family:monospace;cursor:pointer;transition:background .15s">' +
+       '<strong style="color:#F3A693">' + esc(it.tag) + '</strong> ' + it.x0 + '–' + it.x1 +
       '</button>'
      ).join('') +
     '</div>'
    ).join('');
    bar.innerHTML =
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap">' +
-     '<span style="font-weight:800;color:#ffd27d;font-size:11px">📐 0–0 mm ÇİZİM DESTEĞİ · KERF: ' + kerf + ' mm</span>' +
-     '<span style="font-size:10.5px;color:#c9d6cf">A: Ayak · B: Basamak · D: Dikme · K: Kiriş · T: Tabla · Y: Yan</span>' +
+     '<span style="font-weight:700;color:#E8C38E;font-size:10.5px;letter-spacing:.02em">📐 0–0 mm ÇİZİM DESTEĞİ · KERF: ' + kerf + ' mm</span>' +
+     '<span style="font-size:10px;color:#B8C2BC">A: Ayak · B: Basamak · D: Dikme · K: Kiriş · T: Tabla · Y: Yan</span>' +
     '</div>' +
     '<div style="display:grid;gap:4px">' + stripHtml + '</div>';
    bar.style.display = 'block';
@@ -636,23 +636,26 @@ window.TALAS.kutuphaneUI = (function(){
   }
   const d = mesh.userData.sheetPart;
   pop.innerHTML =
-   '<div style="background:#c9332b;padding:7px 11px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px;color:#fff">' +
-    '<span>' + esc(d.tag) + ' · ' + esc(d.ad) + '</span>' +
-    '<span style="background:rgba(0,0,0,.28);padding:2px 6px;border-radius:5px;font-size:10.5px">Şerit ' + d.stripNo + '</span>' +
+   '<div style="background:rgba(217,91,67,.14);border-bottom:1px solid rgba(217,91,67,.24);padding:6px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px">' +
+    '<span style="display:inline-flex;align-items:center;gap:6px;min-width:0">' +
+     '<span style="background:#D95B43;color:#fff;font-family:monospace;font-weight:700;font-size:10.5px;padding:1px 5px;border-radius:4px;flex-shrink:0">' + esc(d.tag) + '</span>' +
+     '<span style="font-weight:600;font-size:11.5px;color:#F7F3EC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(d.ad) + '</span>' +
+    '</span>' +
+    '<span style="color:#C8BFB4;font-size:10px;font-weight:600;flex-shrink:0">Şerit ' + d.stripNo + '</span>' +
    '</div>' +
-   '<div style="padding:9px 11px;display:grid;gap:5px;color:#fff6ef;font-size:12px">' +
-    '<div><strong>Net Ölçü:</strong> ' + d.w + ' × ' + d.h + ' × ' + d.kalinlik + ' mm' + (d.aci ? ' · <em style="color:#ffd27d">' + esc(d.aci) + '</em>' : '') + '</div>' +
-    '<div style="border-top:1px solid rgba(255,255,255,.14);padding-top:5px;display:grid;gap:3px">' +
-     '<div><strong style="color:#ff9f87">X (0–0 mm):</strong> <span style="font-family:monospace;font-weight:800;font-size:13px">' + d.x0 + ' – ' + d.x1 + ' mm</span>' + (d.x0 > 0 ? ' <small style="color:#ffd27d">(+' + d.kerf + ' mm kerf)</small>' : ' <small style="color:#8cf2be">(sıfır kenar)</small>') + '</div>' +
-     '<div><strong style="color:#ff9f87">Y (0–0 mm):</strong> <span style="font-family:monospace;font-weight:800">' + d.y0 + ' – ' + d.y1 + ' mm</span>' + (d.y0 > 0 ? ' <small style="color:#ffd27d">(+' + d.kerf + ' mm kerf)</small>' : '') + '</div>' +
-     (d.nextTag ? '<div style="font-size:11px;color:#d6e4dc;margin-top:2px">Sonraki (<strong>' + esc(d.nextTag) + '</strong>): <span style="font-family:monospace">' + d.nextX0 + '–' + d.nextX1 + ' mm</span></div>' : '') +
+   '<div style="padding:7px 10px;display:grid;gap:4px;color:#E9E4DC;font-size:11px;line-height:1.35">' +
+    '<div style="display:flex;justify-content:space-between;gap:8px"><span style="color:#A6A198">Net Ölçü</span><span style="font-family:monospace;font-weight:600;color:#FAF7F2">' + d.w + ' × ' + d.h + ' × ' + d.kalinlik + ' mm' + (d.aci ? ' · ' + esc(d.aci) : '') + '</span></div>' +
+    '<div style="border-top:1px solid rgba(255,255,255,.08);padding-top:4px;display:grid;gap:3px">' +
+     '<div style="display:flex;justify-content:space-between;gap:8px"><span style="color:#E89885;font-weight:600">X (0–0)</span><span style="font-family:monospace;font-weight:700;color:#fff">' + d.x0 + ' – ' + d.x1 + ' mm' + (d.x0 > 0 ? ' <small style="color:#E5C07B;font-weight:500">+' + d.kerf + '</small>' : '') + '</span></div>' +
+     '<div style="display:flex;justify-content:space-between;gap:8px"><span style="color:#E89885;font-weight:600">Y (0–0)</span><span style="font-family:monospace;font-weight:600;color:#EAE5DD">' + d.y0 + ' – ' + d.y1 + ' mm' + (d.y0 > 0 ? ' <small style="color:#E5C07B;font-weight:500">+' + d.kerf + '</small>' : '') + '</span></div>' +
+     (d.nextTag ? '<div style="display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#A8B5AE;padding-top:2px"><span>Sonraki (' + esc(d.nextTag) + ')</span><span style="font-family:monospace">' + d.nextX0 + ' – ' + d.nextX1 + ' mm</span></div>' : '') +
     '</div>' +
    '</div>';
   const rect = viewEl.getBoundingClientRect();
   let left = 16, top = 56;
   if(clientEvt){
-   left = Math.min(rect.width - 285, Math.max(10, clientEvt.clientX - rect.left + 16));
-   top = Math.min(rect.height - 150, Math.max(46, clientEvt.clientY - rect.top - 18));
+   left = Math.min(rect.width - 246, Math.max(10, clientEvt.clientX - rect.left + 16));
+   top = Math.min(rect.height - 130, Math.max(46, clientEvt.clientY - rect.top - 16));
   }
   pop.style.left = left + 'px';
   pop.style.top = top + 'px';
@@ -665,14 +668,14 @@ window.TALAS.kutuphaneUI = (function(){
   if(!pop){
    pop = document.createElement('div');
    pop.id = 'lib-sheet-popup';
-   pop.style.cssText = 'position:absolute;z-index:26;pointer-events:none;display:none;width:270px;background:rgba(28,17,16,.96);border:2px solid #e04a32;border-radius:11px;box-shadow:0 14px 32px rgba(0,0,0,.5);overflow:hidden;font-family:system-ui,sans-serif;';
+   pop.style.cssText = 'position:absolute;z-index:26;pointer-events:none;display:none;width:232px;background:rgba(24,26,24,.92);border:1px solid rgba(217,91,67,.36);border-left:3px solid #D95B43;border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.38);backdrop-filter:blur(10px);overflow:hidden;font-family:"Plus Jakarta Sans",system-ui,sans-serif;';
    viewEl.appendChild(pop);
   }
   let bar = document.getElementById('lib-sheet-ruler-bar');
   if(!bar){
    bar = document.createElement('div');
    bar.id = 'lib-sheet-ruler-bar';
-   bar.style.cssText = 'position:absolute;left:12px;right:12px;bottom:34px;z-index:22;display:none;background:rgba(20,27,25,.92);border:1px solid rgba(224,74,50,.55);border-radius:10px;padding:8px 11px;backdrop-filter:blur(6px);max-height:112px;overflow-y:auto;';
+   bar.style.cssText = 'position:absolute;left:12px;right:12px;bottom:34px;z-index:22;display:none;background:rgba(22,25,23,.88);border:1px solid rgba(217,91,67,.32);border-radius:10px;padding:7px 10px;backdrop-filter:blur(8px);max-height:104px;overflow-y:auto;';
    viewEl.appendChild(bar);
   }
   const T = window.THREE;
