@@ -112,6 +112,19 @@ const SLUG_STUDIO_PHOTOS: Record<string, string> = {
   'bosch-gsb-183-li': './varliklar/cihazlar/akulu-matkap.jpg',
   'bosch-gex-125-1-ae': './varliklar/cihazlar/eksantrik-zimpara.jpg',
   'gyokucho-610': './varliklar/cihazlar/japon-ryoba.jpg',
+  'bosch-universalhumid': './varliklar/cihazlar/bosch-universalhumid.png',
+  'bosch-pho-2000': './varliklar/cihazlar/bosch-pho-2000.png',
+  'scheppach-pl55': './varliklar/cihazlar/scheppach-pl55.jpg',
+  'bosch-gll-2-15-g': './varliklar/cihazlar/bosch-gll-2-15-g.png',
+  'kreg-kphj320': './varliklar/cihazlar/kreg-kphj320.jpg',
+  'bosch-pfs-3000-2': './varliklar/cihazlar/bosch-pfs-3000-2.jpg',
+  'dasqua-2000-2005': './varliklar/cihazlar/dasqua-2000-2005.jpg',
+  'bosch-gst-8000-e': './varliklar/cihazlar/bosch-gst-8000-e.png',
+  'bosch-zamo': './varliklar/cihazlar/bosch-zamo.png',
+  'bosch-psm-200-aes': './varliklar/cihazlar/bosch-psm-200-aes.jpg',
+  'milescraft-jointmate-1319': './varliklar/cihazlar/milescraft-jointmate.jpg',
+  'scheppach-dc500': './varliklar/cihazlar/scheppach-dc500.jpg',
+  'stanley-bailey-no-4-1-12-004': './varliklar/cihazlar/stanley-bailey-no-4.jpg',
 };
 
 export function getDeviceReferenceInfo(product: ProductEntry): DeviceReferenceInfo {

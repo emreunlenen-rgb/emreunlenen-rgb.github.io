@@ -102,7 +102,12 @@ export function ProductThumbnail({product, allowQuickUpload = true}: ProductThum
           src={imgSrc}
           alt={product.fullName}
           referrerPolicy="no-referrer"
-          className="w-full h-full object-cover transition-transform duration-300 group-hover/thumb:scale-[1.03]"
+          className={`w-full h-full transition-transform duration-300 group-hover/thumb:scale-[1.03] ${
+            /\.png($|\?)/i.test(imgSrc) ||
+            /scheppach-|kreg-|bosch-pfs|bosch-psm|dasqua-|milescraft-|stanley-/.test(imgSrc)
+              ? 'object-contain bg-white p-2'
+              : 'object-cover'
+          }`}
         />
       ) : (
         <div
