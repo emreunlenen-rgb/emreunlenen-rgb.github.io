@@ -43,8 +43,8 @@ interface UniversalDeviceViewportProps {
   onSimulationUpdate?: (phase: SimulationPhase, progress: number) => void;
 }
 
-const DEFAULT_CAM_POS = new THREE.Vector3(1.18, 1.08, 1.24);
-const DEFAULT_CAM_TARGET = new THREE.Vector3(0.02, 0.44, 0.0);
+const DEFAULT_CAM_POS = new THREE.Vector3(0.86, 0.78, 0.92);
+const DEFAULT_CAM_TARGET = new THREE.Vector3(0.02, 0.42, 0.0);
 
 function detectSoftwareGl(): boolean {
   try {

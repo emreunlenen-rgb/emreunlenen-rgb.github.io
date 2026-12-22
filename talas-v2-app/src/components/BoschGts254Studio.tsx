@@ -15,8 +15,8 @@ import {
   Lock,
   Maximize2,
   Minimize2,
-  PanelLeftClose,
-  PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
   Play,
   RotateCcw,
   ShieldAlert,
@@ -392,17 +392,17 @@ export function BoschGts254Studio({
                 ? 'border-[#D69A4A]/60 text-[#F4F0E8] bg-[#252623]'
                 : 'border-[#F4F0E8]/16 text-[#D8BE98] hover:border-[#D69A4A]'
             }`}
-            aria-label={dockCollapsed ? 'Sol eğitim panelini aç' : 'Sol eğitim panelini gizle'}
-            title={dockCollapsed ? 'Sol eğitim panelini aç' : 'Sol eğitim panelini gizle'}
+            aria-label={dockCollapsed ? 'Sağ eğitim panelini aç' : 'Sağ eğitim panelini gizle'}
+            title={dockCollapsed ? 'Sağ eğitim panelini aç' : 'Sağ eğitim panelini gizle'}
           >
             {dockCollapsed ? (
               <>
-                <PanelLeftOpen className="w-4 h-4" aria-hidden="true" />
+                <PanelRightOpen className="w-4 h-4" aria-hidden="true" />
                 <span className="hidden sm:inline">Paneli Aç</span>
               </>
             ) : (
               <>
-                <PanelLeftClose className="w-4 h-4" aria-hidden="true" />
+                <PanelRightClose className="w-4 h-4" aria-hidden="true" />
                 <span className="hidden sm:inline">Paneli Gizle</span>
               </>
             )}
@@ -497,16 +497,16 @@ export function BoschGts254Studio({
       </header>
 
       {/* ================================================================= */}
-      {/* SPLIT STUDIO: LEFT LEARNING PANEL + WIDE RIGHT PEPPERCORN 3D STAGE*/}
+      {/* SPLIT STUDIO: WIDE LEFT PEPPERCORN 3D STAGE + RIGHT CONTROLS PANEL*/}
       {/* ================================================================= */}
-      <div className="flex-1 min-h-0 flex flex-col-reverse lg:flex-row overflow-hidden bg-[#181917]">
+      <div className="flex-1 min-h-0 flex flex-col-reverse md:flex-row-reverse overflow-hidden bg-[#181917]">
         {/* --------------------------------------------------------------- */}
-        {/* LEFT SIDEBAR: LEARNING & CONTROLS PANEL (Warm Ivory Surface)    */}
+        {/* RIGHT SIDEBAR: LEARNING & CONTROLS PANEL (Warm Ivory Surface)   */}
         {/* --------------------------------------------------------------- */}
         {!dockCollapsed && (
           <aside
             aria-label="Eğitim ve kontrol paneli"
-            className="hc-surface w-full h-[46vh] lg:h-full lg:w-[400px] xl:w-[424px] shrink-0 bg-[#FAF8F3] text-[#222321] border-t lg:border-t-0 lg:border-r border-[#222321]/14 flex flex-col z-20"
+            className="hc-surface w-full h-[46vh] md:h-full md:w-[372px] lg:w-[400px] xl:w-[424px] shrink-0 bg-[#FAF8F3] text-[#222321] border-t md:border-t-0 md:border-l border-[#222321]/14 flex flex-col z-20"
           >
             {/* 4 Clean Mode Tabs */}
             <nav
@@ -1512,7 +1512,7 @@ export function BoschGts254Studio({
                 title="Paneli gizle ve tam 3B sahneye geç"
                 aria-label="Paneli gizle"
               >
-                <PanelLeftClose className="w-4 h-4" />
+                <PanelRightClose className="w-4 h-4" />
               </button>
             </div>
           </aside>
@@ -1553,7 +1553,7 @@ export function BoschGts254Studio({
                   onClick={() => setDockCollapsed(false)}
                   className="pointer-events-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#FAF8F3] text-[#222321] text-xs font-semibold shadow-lg hover:bg-[#EBE5D8]"
                 >
-                  <PanelLeftOpen className="w-3.5 h-3.5" />
+                  <PanelRightOpen className="w-3.5 h-3.5" />
                   <span>Paneli Aç</span>
                 </button>
               )}
