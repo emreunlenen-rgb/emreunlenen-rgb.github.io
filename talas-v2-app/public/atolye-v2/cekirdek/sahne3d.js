@@ -864,11 +864,20 @@ window.TALAS.sahne3d = (function(){
     cam.position.copy(eye);
     cam.rotation.set(pitch, yaw, 0, 'YXZ');
    }
-   // Akilli duvar gizleme: kamera yan veya arka duvarin arkasına gecince duvarlari otomatik sakla
+   // Akilli duvar & tavan kirisi gizleme: kamera duvarin arkasina veya ust bakisa gecince otomatik sakla
    const isTop = api.mode === 2;
-   wallLeft.visible = !isTop && cam.position.x > -175;
-   wallRight.visible = !isTop && cam.position.x < 175;
-   wallBackGroup.visible = !isTop && cam.position.z > -115;
+   const inWorkshop = backdropMode === 'workshop';
+   wallLeft.visible = !inWorkshop && !isTop && cam.position.x > -175;
+   wallRight.visible = !inWorkshop && !isTop && cam.position.x < 175;
+   wallBackGroup.visible = !inWorkshop && !isTop && cam.position.z > -115;
+   if(scandiRoom && scandiRoom.visible && scandiRoom.userData.cutaway){
+    const c = scandiRoom.userData.cutaway;
+    const highView = isTop || cam.position.y > 205 || api.elev > 0.56;
+    c.backWall.visible = !isTop && cam.position.z > -95;
+    c.leftWall.visible = !isTop && cam.position.x > -130;
+    c.rightWall.visible = !isTop && cam.position.x < 130;
+    c.ceilingBeams.visible = !highView && cam.position.z > -80;
+   }
    api.yuz.draw(()=>renderer.render(scene, cam));
    updateCalloutPositions(cam);
   }
@@ -1114,61 +1123,63 @@ window.TALAS.sahne3d = (function(){
   function buildScandinavianWorkshop3D(){
    const grp = new T.Group();
    grp.name = 'scandi_workshop_room';
+   const backWall = new T.Group();
+   const leftWall = new T.Group();
+   const rightWall = new T.Group();
+   const ceilingBeams = new T.Group();
+   grp.add(backWall, leftWall, rightWall, ceilingBeams);
+   grp.userData.cutaway = { backWall, leftWall, rightWall, ceilingBeams };
+
    const wallMat = new T.MeshStandardMaterial({ color: 0xeae3d5, roughness: 0.94, metalness: 0.02 });
    const floorMat = new T.MeshStandardMaterial({ color: 0xcfc7b8, roughness: 0.88, metalness: 0.04 });
    const beamMat = new T.MeshStandardMaterial({ color: 0x222725, roughness: 0.55, metalness: 0.42 });
    const glassMat = new T.MeshBasicMaterial({ color: 0xf6f8f2 });
 
-   function rmBox(x, y, z, w, h, d, mat, rz){
+   function rmBox(x, y, z, w, h, d, mat, parent, rz){
     const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat);
     m.position.set(x, y, z);
     if(rz) m.rotation.z = rz;
     m.receiveShadow = true;
-    grp.add(m);
+    (parent || grp).add(m);
     return m;
    }
 
-   // Geniş sıcak beton / açık taş atölye zemini
-   rmBox(0, -1.2, 0, 820, 2.4, 820, floorMat);
+   // Geniş sıcak beton / açık taş atölye zemini (daima görünür)
+   rmBox(0, -1.2, 0, 860, 2.4, 860, floorMat, grp);
 
-   // Arka duvar (krem sıcak sıva) & Sağ duvar (kamera önünü kapatmamak için uzak mesafede)
-   rmBox(0, 175, -310, 820, 350, 10, wallMat);
-   rmBox(380, 175, 0, 10, 350, 820, wallMat);
-   // Sol duvar (gün ışığı pencereli)
-   rmBox(-380, 32, 0, 10, 64, 820, wallMat);
-   rmBox(-380, 325, 0, 10, 50, 820, wallMat);
-   rmBox(-380, 175, -260, 10, 350, 130, wallMat);
-   rmBox(-380, 175, 260, 10, 350, 130, wallMat);
-   // Sol duvarda gün ışığı camları + siyah çelik çerçeve kayıtları
-   rmBox(-382, 182, 0, 2, 236, 390, glassMat);
-   for(let z = -180; z <= 180; z += 60) rmBox(-375, 182, z, 6, 240, 4, beamMat);
-   for(let y = 90; y <= 270; y += 60) rmBox(-375, y, 0, 6, 4, 390, beamMat);
-
-   // Siyah çelik mimari kolonlar ve tavan kirişleri
+   // Arka duvar (krem sıcak sıva) + kolonlar + raflar + konsol + keresteler (kamera arkaya geçince otomatik gizlenir)
+   rmBox(0, 190, -340, 860, 380, 10, wallMat, backWall);
    [-280, 0, 280].forEach(x => {
-    rmBox(x, 175, -300, 14, 350, 14, beamMat);
+    rmBox(x, 190, -330, 12, 380, 12, beamMat, backWall);
    });
-   [-220, 0, 220].forEach(z => {
-    rmBox(0, 336, z, 780, 14, 14, beamMat);
-   });
-   rmBox(0, 346, -300, 780, 14, 14, beamMat);
+   rmBox(-40, 185, -322, 210, 5, 28, mats.oak, backWall);
+   rmBox(-40, 230, -322, 210, 5, 28, mats.oak, backWall);
+   rmBox(-100, 198, -322, 55, 20, 18, mats.birch, backWall);
+   rmBox(-10, 195, -322, 42, 14, 16, mats.dark, backWall);
+   rmBox(42, 240, -322, 68, 15, 18, mats.pine, backWall);
+   rmBox(-40, 82, -308, 220, 6, 52, mats.oak, backWall);
+   rmBox(-142, 40, -308, 8, 80, 48, beamMat, backWall);
+   rmBox(62, 40, -308, 8, 80, 48, beamMat, backWall);
+   rmBox(250, 95, -322, 14, 190, 5, mats.pine, backWall, 0.08);
+   rmBox(272, 105, -320, 16, 210, 5, mats.oak, backWall, 0.06);
+   rmBox(295, 90, -321, 13, 180, 5, mats.dark, backWall, 0.05);
+   rmBox(316, 100, -322, 15, 200, 5, mats.birch, backWall, 0.07);
 
-   // Arka duvarda İskandinav meşe raflar ve düzenli ahşap bloklar
-   rmBox(-40, 185, -292, 210, 5, 28, mats.oak);
-   rmBox(-40, 230, -292, 210, 5, 28, mats.oak);
-   rmBox(-100, 198, -292, 55, 20, 18, mats.birch);
-   rmBox(-10, 195, -292, 42, 14, 16, mats.dark);
-   rmBox(42, 240, -292, 68, 15, 18, mats.pine);
-   // Arka duvar alt konsol tezgâh
-   rmBox(-40, 82, -278, 220, 6, 52, mats.oak);
-   rmBox(-142, 40, -278, 8, 80, 48, beamMat);
-   rmBox(62, 40, -278, 8, 80, 48, beamMat);
+   // Sağ duvar (kamera sağa geçince otomatik gizlenir)
+   rmBox(420, 190, 0, 10, 380, 860, wallMat, rightWall);
 
-   // Sağ arka köşede duvara yaslı masif kereste tahtaları
-   rmBox(250, 95, -292, 14, 190, 5, mats.pine, 0.08);
-   rmBox(272, 105, -290, 16, 210, 5, mats.oak, 0.06);
-   rmBox(295, 90, -291, 13, 180, 5, mats.dark, 0.05);
-   rmBox(316, 100, -292, 15, 200, 5, mats.birch, 0.07);
+   // Sol duvar (gün ışığı pencereli — kamera sola geçince otomatik gizlenir)
+   rmBox(-420, 32, 0, 10, 64, 860, wallMat, leftWall);
+   rmBox(-420, 355, 0, 10, 50, 860, wallMat, leftWall);
+   rmBox(-420, 190, -280, 10, 380, 150, wallMat, leftWall);
+   rmBox(-420, 190, 280, 10, 380, 150, wallMat, leftWall);
+   rmBox(-422, 192, 0, 2, 260, 410, glassMat, leftWall);
+   for(let z = -180; z <= 180; z += 60) rmBox(-415, 192, z, 6, 260, 4, beamMat, leftWall);
+   for(let y = 95; y <= 290; y += 65) rmBox(-415, y, 0, 6, 4, 410, beamMat, leftWall);
+
+   // Siyah çelik tavan kirişleri (yüksek tavan y=378 + üst bakışta/yüksek açıda otomatik gizlenir!)
+   rmBox(0, 378, -330, 840, 12, 12, beamMat, ceilingBeams);
+   rmBox(0, 378, -120, 840, 10, 10, beamMat, ceilingBeams);
 
    // Sıcak gün ışığı dolgu ışığı (sol pencereden içeri doğru)
    const sun = new T.DirectionalLight(0xfff6e5, 0.65);
