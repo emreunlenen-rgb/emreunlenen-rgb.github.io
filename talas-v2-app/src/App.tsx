@@ -446,13 +446,10 @@ export default function App() {
                           : 'bg-[#FAF8F3] text-[#222321] border-[#222321]/12 hover:border-[#D69A4A]'
                       }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <span className={`text-[11px] font-semibold ${active ? 'text-[#D69A4A]' : 'text-[#79543B]'}`}>
-                          {m.badge}
-                        </span>
-                        {active && <span className="text-[11px] font-semibold text-[#D69A4A]">✓ Aktif</span>}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-sm">{m.title}</span>
+                        {active && <span className="text-[11px] font-semibold text-[#D69A4A] shrink-0">✓ Aktif</span>}
                       </div>
-                      <div className="font-bold text-base mt-1">{m.title}</div>
                       <div className={`text-xs mt-1 ${active ? 'text-[#D8BE98]' : 'text-[#595B55]'}`}>
                         {m.subtitle}
                       </div>
@@ -511,13 +508,10 @@ export default function App() {
                           : 'bg-[#FAF8F3] text-[#222321] border-[#222321]/12 hover:border-[#D69A4A]'
                       }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <span className={`text-[11px] font-mono ${active ? 'text-[#D69A4A]' : 'text-[#79543B]'}`}>
-                          {m.badge}
-                        </span>
-                        {active && <span className="text-[11px] font-semibold text-[#D69A4A]">✓ Aktif</span>}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-sm">{m.title}</span>
+                        {active && <span className="text-[11px] font-semibold text-[#D69A4A] shrink-0">✓ Aktif</span>}
                       </div>
-                      <div className="font-semibold text-base mt-1">{m.title}</div>
                       <div className={`text-xs mt-1 ${active ? 'text-[#D8BE98]' : 'text-[#595B55]'}`}>
                         {m.subtitle}
                       </div>

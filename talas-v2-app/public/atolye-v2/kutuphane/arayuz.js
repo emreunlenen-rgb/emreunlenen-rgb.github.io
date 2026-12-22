@@ -1757,6 +1757,43 @@ window.TALAS.kutuphaneUI = (function(){
         return '<div class="live-readout" style="margin:0;border-color:#45d48a;background:rgba(45,111,90,.25)"><strong>✓ Önerilen İstasyon: TZ-08 Merkez Montaj Adası</strong><br>' + esc(fit.reason || 'Tabure ve işkence alanı bu yüzeye sığıyor') + '</div>';
        })() : '') +
 
+       '<details class="lego-details" open>' +
+        '<summary>🛠 Kullanılacak Cihazlar (3B Kılavuz)</summary>' +
+        '<div style="display:grid;gap:7px;margin-top:8px">' +
+         (function(){
+          const urlMode = new URLSearchParams(window.location.search).get('mode') || 'atolye';
+          const modeTools = {
+           ev: [
+            { slug: 'gyokucho-610', name: 'Gyokucho 610 Japon Testeresi', role: 'Hassas Kesim', img: '../varliklar/cihazlar/japon-ryoba.jpg' },
+            { slug: 'bosch-gsb-183-li', name: 'Bosch GSB 183-LI Akülü Matkap', role: 'Kavela & Montaj', img: '../varliklar/cihazlar/akulu-matkap.jpg' },
+            { slug: 'bosch-gex-125-1-ae', name: 'Bosch GEX 125-1 AE Zımpara', role: 'Yüzey Hazırlığı', img: '../varliklar/cihazlar/eksantrik-zimpara.jpg' }
+           ],
+           hobi: [
+            { slug: 'bosch-gks-190', name: 'Bosch GKS 190 Daire Testere', role: 'Plaka Kesimi', img: '../varliklar/cihazlar/daire-testere.jpg' },
+            { slug: 'bosch-gcm-8-sjl', name: 'Bosch GCM 8 SJL Gönye Testere', role: 'Açılı & Verev Kesim', img: '../varliklar/cihazlar/gonye-testeresi.jpg' },
+            { slug: 'bosch-pof-1200-ae', name: 'Bosch POF 1200 AE Dik Freze', role: 'Kanal & Kenar', img: '../kilavuzlar/assets/images/bosch-pof-1200-ae.jpg' }
+           ],
+           atolye: [
+            { slug: 'bosch-gts-254', name: 'Bosch GTS 254 Tezgâh Testeresi', role: '3 mm Kerf Plaka Kesimi', img: '../kilavuzlar/assets/images/bosch-gts-254.jpg' },
+            { slug: 'einhell-tc-sp-204-2', name: 'Einhell TC-SP 204/2 Planya', role: 'Yüzey & Kalınlık', img: '../varliklar/cihazlar/planya-kalinlik.jpg' },
+            { slug: 'bosch-pbd-40', name: 'Bosch PBD 40 Sütunlu Matkap', role: '90° Kavela Deliği', img: '../varliklar/cihazlar/sutunlu-matkap.jpg' }
+           ]
+          };
+          const list = modeTools[urlMode] || modeTools.atolye;
+          return list.map(t =>
+           '<div style="display:flex;align-items:center;gap:9px;padding:6px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)">' +
+            '<img src="' + esc(t.img) + '" alt="' + esc(t.name) + '" style="width:48px;height:38px;object-fit:cover;border-radius:6px;flex-shrink:0;background:#141a17" onerror="this.style.display=\'none\'">' +
+            '<div style="min-width:0;flex:1">' +
+             '<div style="font-size:11.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(t.name) + '</div>' +
+             '<div style="font-size:10.5px;color:#c9d6cf">' + esc(t.role) + '</div>' +
+            '</div>' +
+            '<button type="button" class="btn-sm" data-open-v4-device="' + esc(t.slug) + '" style="padding:4px 8px;font-size:11px;border-color:#d5a15f;color:#ffd27d;flex-shrink:0">3B →</button>' +
+           '</div>'
+          ).join('');
+         })() +
+        '</div>' +
+       '</details>' +
+
        '<details class="lego-details">' +
         '<summary>💰 Ahşap Türü &amp; m³ Maliyet Hesabı' + (cost ? ' (' + window.TALAS.maliyet.fmtTL(cost.totalCost) + ')' : '') + '</summary>' +
         '<div style="margin-top:10px">' +
@@ -1818,6 +1855,14 @@ window.TALAS.kutuphaneUI = (function(){
 
   hostEl.querySelectorAll('[data-step-idx]').forEach(btn => {
    btn.addEventListener('click', () => goStep(Number(btn.dataset.stepIdx)));
+  });
+  hostEl.querySelectorAll('[data-open-v4-device]').forEach(btn => {
+   btn.addEventListener('click', () => {
+    const slug = btn.dataset.openV4Device;
+    if(slug && window.parent && window.parent !== window){
+     window.parent.postMessage({ type: 'talas-open-device', slug }, '*');
+    }
+   });
   });
 
   document.getElementById('lib-send-pafta').addEventListener('click', () => {
@@ -1966,22 +2011,17 @@ window.TALAS.kutuphaneUI = (function(){
   ];
 
   hostEl.innerHTML =
-   '<div class="paper" style="max-width:1120px">' +
-    '<div class="d2-seg-bar" role="tablist" aria-label="Keşfet sekmeleri">' +
-     '<button type="button" role="tab" aria-selected="true" class="d2-seg-btn is-active">🪵 Mobilya Kütüphanesi (' + all.length + ')</button>' +
-     '<button type="button" role="tab" aria-selected="false" class="d2-seg-btn" id="lib-go-vitrin">🏆 Usta Vitrini</button>' +
-    '</div>' +
-    '<h1>Mobilya Kütüphanesi</h1>' +
-    '<p class="lead" style="margin:4px 0 12px">' + all.length + ' özgün ahşap planı · Büyük plakadan kesim, iki düzlemli cm/mm tezgâh cetvelinde ölçüm ve adım adım 3D montaj.</p>' +
-    '<details class="d2-filter-box" open style="margin:10px 0">' +
-     '<summary style="cursor:pointer;font-weight:700;font-size:13px;color:var(--d2-ink-2);margin-bottom:8px">Filtrele & Ara (' + filtered.length + ' / ' + all.length + ' model)</summary>' +
-     '<div class="line" style="justify-content:space-between;margin:6px 0 0">' +
-      '<div class="line">' +
-       cats.map(([cid, lbl]) => '<button type="button" class="'+(activeCat===cid?'go':'')+'" data-lib-cat="'+cid+'">'+lbl+'</button>').join('') +
-      '</div>' +
-      '<input id="lib-search" aria-label="Model veya ahşap ara" placeholder="Model veya ahşap ara…" value="'+esc(searchQuery)+'" style="max-width:300px;margin:0">' +
+   '<div class="paper" style="max-width:1180px">' +
+    '<div class="line" style="justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px">' +
+     '<div class="d2-seg-bar" role="tablist" aria-label="Mobilya sekmeleri">' +
+      '<button type="button" role="tab" aria-selected="true" class="d2-seg-btn is-active">Kütüphane (' + all.length + ')</button>' +
+      '<button type="button" role="tab" aria-selected="false" class="d2-seg-btn" id="lib-go-vitrin">Usta Vitrini</button>' +
      '</div>' +
-    '</details>' +
+     '<input id="lib-search" aria-label="Model veya ahşap ara" placeholder="Model veya ahşap ara…" value="'+esc(searchQuery)+'" style="max-width:260px;margin:0">' +
+    '</div>' +
+    '<div class="line" style="margin:0 0 16px;gap:8px">' +
+     cats.map(([cid, lbl]) => '<button type="button" class="'+(activeCat===cid?'go':'')+'" data-lib-cat="'+cid+'">'+lbl+'</button>').join('') +
+    '</div>' +
     (filtered.length
      ? '<section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">' +
        filtered.map(it => {

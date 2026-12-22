@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TALAŞ · Ustalık defteri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f0e6;color:#193830;font:16px/1.5 system-ui,-apple-system,sans-serif}
@@ -418,6 +421,28 @@ body.is-workshop .pdf-studio-head{background:#193830;padding:10px 3%}
  #sheet table{border-collapse:collapse;width:100%;margin:12px 0}
  #sheet th,#sheet td{border:1px solid #666;padding:6px 8px;text-align:left}
 }
+/* TALAŞ V4 Tasarım Sistemi (embed=library için birebir V4 görünüm) */
+body.talas-v4-embed:not(.is-workshop){background:#F5F2EC!important;color:#222321!important;font-family:'Plus Jakarta Sans','Manrope',system-ui,-apple-system,sans-serif!important}
+body.talas-v4-embed:not(.is-workshop) main{width:min(1200px,94%)!important;margin:18px auto 32px!important}
+body.talas-v4-embed h1,body.talas-v4-embed h2,body.talas-v4-embed h3{font-family:'Manrope','Plus Jakarta Sans',system-ui,sans-serif!important;letter-spacing:-.02em}
+body.talas-v4-embed:not(.is-workshop) h1{font-size:28px!important;font-weight:800!important;color:#222321!important;margin:0!important}
+body.talas-v4-embed:not(.is-workshop) .d2-seg-bar{display:inline-flex;gap:4px;background:#EAE6DC;padding:4px;border-radius:10px;border:1px solid rgba(34,35,33,.08)}
+body.talas-v4-embed:not(.is-workshop) .d2-seg-btn{background:transparent;border:none;color:#595B55;font-size:13px;font-weight:600;padding:7px 14px;border-radius:8px;transition:all .15s}
+body.talas-v4-embed:not(.is-workshop) .d2-seg-btn.is-active{background:#222321;color:#F4F0E8}
+body.talas-v4-embed:not(.is-workshop) .d2-seg-btn:hover:not(.is-active){background:rgba(34,35,33,.06);color:#222321}
+body.talas-v4-embed:not(.is-workshop) button:not(.d2-seg-btn){font-family:'Plus Jakarta Sans',system-ui,sans-serif;border-radius:10px;border:1px solid rgba(34,35,33,.14);background:#FAF8F3;color:#222321;font-size:13px;font-weight:600;padding:8px 14px;transition:all .15s}
+body.talas-v4-embed:not(.is-workshop) button.go{background:#222321!important;color:#F4F0E8!important;border-color:#222321!important}
+body.talas-v4-embed:not(.is-workshop) button:hover:enabled{background:#EAE6DC;color:#222321;border-color:#D69A4A}
+body.talas-v4-embed:not(.is-workshop) button.go:hover:enabled{background:#79543B!important;color:#fff!important;border-color:#79543B!important}
+body.talas-v4-embed:not(.is-workshop) input{border-radius:10px!important;border:1px solid rgba(34,35,33,.16)!important;background:#FAF8F3!important;color:#222321!important;font-size:13px!important;padding:8px 12px!important}
+body.talas-v4-embed:not(.is-workshop) .lib-card{background:#FAF8F3!important;border:1px solid rgba(34,35,33,.12)!important;border-radius:14px!important;padding:16px!important;box-shadow:0 1px 3px rgba(34,35,33,.04)!important;transition:border-color .15s,transform .15s,box-shadow .15s}
+body.talas-v4-embed:not(.is-workshop) .lib-card:hover{border-color:#D69A4A!important;transform:translateY(-2px);box-shadow:0 8px 20px rgba(34,35,33,.07)!important}
+body.talas-v4-embed:not(.is-workshop) .lib-card h2{font-size:16px!important;font-weight:700!important;color:#222321!important;margin:8px 0 4px!important}
+body.talas-v4-embed:not(.is-workshop) .tag-doc{background:#EFECE4!important;color:#79543B!important;border:none!important;border-radius:6px!important;font-size:11px!important;font-weight:700!important;padding:3px 8px!important}
+body.talas-v4-embed:not(.is-workshop) .muted{color:#595B55!important;font-size:12.5px!important}
+body.talas-v4-embed.is-workshop{font-family:'Plus Jakarta Sans','Manrope',system-ui,sans-serif!important}
+body.talas-v4-embed.is-workshop .ws-topbar{background:#222321!important;border-bottom:1px solid rgba(255,255,255,.1)!important}
+body.talas-v4-embed.is-workshop .cam-btn{border-radius:8px!important;font-family:'Plus Jakarta Sans',system-ui,sans-serif!important}
 </style>
 <link rel="stylesheet" href="sosyal/pano.css">
 <link rel="stylesheet" href="cekirdek/tasarim2.css"></head>
@@ -538,6 +563,7 @@ TALAS.uygulama.init();
  var p = new URLSearchParams(window.location.search);
  var arId = p.get('ar');
  if(p.get('embed') === 'library' || arId){
+  document.body.classList.add('talas-v4-embed');
   var h = document.querySelector('header'); if(h) h.style.display = 'none';
   var f = document.querySelector('footer'); if(f) f.style.display = 'none';
   if(window.TALAS && TALAS.intro) try{ TALAS.intro.close('done'); }catch(_){}

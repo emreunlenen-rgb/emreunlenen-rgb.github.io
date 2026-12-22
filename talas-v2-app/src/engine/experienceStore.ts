@@ -37,7 +37,7 @@ export const EXPERIENCE_MODES: ExperienceModeMeta[] = [
     id: 'ev',
     title: 'Evde Temel Araçlar',
     shortTitle: 'Evde Temel',
-    subtitle: 'El testeresi, metre, gönye, akülü matkap ve kavela şablonu',
+    subtitle: 'El aletleri ve matkap',
     heroTitle: 'Basit el aletleriyle ilk mobilyanı güvenle üret.',
     heroDesc:
       'Büyük atölye makinelerine ihtiyaç duymadan Japon testeresi, akülü matkap ve işkenceyle adım adım ahşap öğren.',
@@ -47,7 +47,7 @@ export const EXPERIENCE_MODES: ExperienceModeMeta[] = [
     id: 'hobi',
     title: 'Hobi Tezgâhı',
     shortTitle: 'Hobi Tezgâhı',
-    subtitle: 'Daire/gönye testere, dik freze, eksantrik zımpara ve kavela',
+    subtitle: 'Daire testere, freze, zımpara',
     heroTitle: 'Kendi hızında öğren, hobi tezgâhında hassas üret.',
     heroDesc:
       'Daire testere, gönye testere ve dik frezeyi 3B sahnede güvenle tanı; kesim payı ve birleşimleri prova et.',
@@ -57,7 +57,7 @@ export const EXPERIENCE_MODES: ExperienceModeMeta[] = [
     id: 'atolye',
     title: 'Tam Marangozhane',
     shortTitle: 'Marangozhane',
-    subtitle: 'Tezgâh testere, planya-kalınlık, sütunlu matkap ve toz emiş',
+    subtitle: 'Tezgâh testere, planya, matkap',
     heroTitle: 'Tezgâh testere, planya ve 3 mm kerf paftasıyla ustalaş.',
     heroDesc:
       'Sabit atölye makineleri, 3 mm testere izi optimizasyonu ve profesyonel 3B makine kılavuzlarıyla tam üretim kontrolü.',

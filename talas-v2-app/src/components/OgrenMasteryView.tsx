@@ -36,7 +36,7 @@ const SKILL_LESSONS: SkillLesson[] = [
     id: 'ahsap_lif',
     number: '01',
     title: 'Ahşap & Lif Yönü',
-    question: 'Ahşap nasıl çalışır, lif yönü neden kritiktir?',
+    question: 'Lif yönü ve nem',
     summary:
       'Masif ahşap canlı bir malzemedir; neme göre enine genişler ve daralır. Lif yönünü okumak kıymıksız kesim, çatlamayan montaj ve pürüzsüz yüzeyin ilk kuralıdır.',
     operation: 'ahsap_lif',
@@ -52,7 +52,7 @@ const SKILL_LESSONS: SkillLesson[] = [
     id: 'olcum',
     number: '02',
     title: 'Ölçme & İşaretleme',
-    question: 'Milimetrik ölçü ve 3 mm kesim payı (kerf) nasıl hesaplanır?',
+    question: 'Milimetrik ölçü ve kerf',
     summary:
       'Her testere bıçağı kendi kalınlığı kadar (genellikle 3 mm) ahşabı talaşa çevirir. Ölçüyü referans yüzünden almak ve kerfi artık tarafa bırakmak hatasız montaj sağlar.',
     operation: 'olcum',
@@ -67,8 +67,8 @@ const SKILL_LESSONS: SkillLesson[] = [
   {
     id: 'kesim',
     number: '03',
-    title: 'Kesme Nasıl Yapılır?',
-    question: 'Düz, gönyeli ve 45° verev kesimler nasıl güvenle yapılır?',
+    title: 'Kesme',
+    question: 'Düz, gönyeli ve 45°',
     summary:
       'Temiz bir kesim için doğru bıçak seçimi, sağlam işkence sabitlemesi ve kontrollü besleme hızı gerekir. 45° çerçeve köşelerinde çapraz uzunluk eşitliği kontrol edilir.',
     operation: 'kesim',
@@ -83,8 +83,8 @@ const SKILL_LESSONS: SkillLesson[] = [
   {
     id: 'delme',
     number: '04',
-    title: 'Delme & Birleştirme Nasıl Yapılır?',
-    question: 'Kör delik, kavela ve ray boşlukları nasıl hatasız açılır?',
+    title: 'Delme & Birleştirme',
+    question: 'Kavela ve ray payı',
     summary:
       'Sağlam mobilya gizli birleşimlerde saklıdır. Kavela deliğinde 2 mm tutkal boşluğu bırakmak, çekmecede ray payını doğru düşmek montajı sorunsuz kılar.',
     operation: 'delme',
@@ -99,8 +99,8 @@ const SKILL_LESSONS: SkillLesson[] = [
   {
     id: 'yuzey',
     number: '05',
-    title: 'Yüzey İşleme & Montaj',
-    question: 'Zımpara sırası, gönye kontrolü ve son kat nasıl uygulanır?',
+    title: 'Yüzey & Montaj',
+    question: 'Zımpara ve gönye',
     summary:
       'İyi bir yüzey hazırlığı mobilyaya karakterini verir. Kademeli zımpara, çapraz köşe gönye kontrolü ve ince katmanlı doğal yağ/vernik ile profesyonel sonuç elde edilir.',
     operation: 'yuzey',
@@ -207,36 +207,27 @@ export function OgrenMasteryView({
 
   return (
     <div className="max-w-[1200px] mx-auto px-6 py-10 space-y-10">
-      {/* Editorial Intro Band */}
-      <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#222321]/12">
-        <div className="space-y-3 max-w-2xl">
-          <div className="text-xs font-semibold tracking-wider uppercase text-[#79543B]">
-            Ahşap Eğitim Müfredatı · Temel Becerilerden Ustalığa
-          </div>
-          <h1 className="font-editorial text-3xl sm:text-4xl text-[#222321] leading-tight">
-            Kesme, delme ve birleştirmeyi adım adım öğren.
-          </h1>
-          <p className="text-base text-[#4A4C47] leading-relaxed">
-            Ahşap işçiliğinin beş temel disiplinini, elindeki ekipman düzeyine göre önerilen
-            gerçek 3B cihazlarla ve etkileşimli ölçü alıştırmalarıyla keşfet.
-          </p>
-        </div>
+      {/* Minimal Intro Band */}
+      <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#222321]/12">
+        <h1 className="font-editorial text-2xl sm:text-3xl text-[#222321] leading-tight">
+          Kesme, delme ve birleştirmeyi öğren.
+        </h1>
 
-        <div className="flex flex-wrap items-center gap-4 bg-[#FAF8F3] border border-[#222321]/12 rounded-lg px-5 py-4 shrink-0">
-          <div>
-            <div className="font-mono text-2xl font-semibold text-[#222321] tabular-nums">
+        <div className="flex items-center gap-4 bg-[#FAF8F3] border border-[#222321]/12 rounded-lg px-4 py-2.5 shrink-0">
+          <div className="flex items-baseline gap-2">
+            <span className="font-mono text-lg font-semibold text-[#222321] tabular-nums">
               {totalCompleted}/{totalTasks}
-            </div>
-            <div className="text-xs text-[#595B55]">Tamamlanan uygulama</div>
+            </span>
+            <span className="text-xs text-[#595B55]">uygulama</span>
           </div>
-          <div className="h-10 w-px bg-[#222321]/12" />
+          <div className="h-6 w-px bg-[#222321]/12" />
           <button
             type="button"
             onClick={onGoToGuides}
-            className="inline-flex items-center gap-2 text-xs font-semibold text-[#79543B] hover:text-[#222321] cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#79543B] hover:text-[#222321] cursor-pointer"
           >
-            <Compass className="w-4 h-4" />
-            <span>108 Cihaz 3B Kılavuzu →</span>
+            <Compass className="w-3.5 h-3.5" />
+            <span>Makine & Alet Rehberi →</span>
           </button>
         </div>
       </section>
