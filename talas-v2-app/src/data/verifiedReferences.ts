@@ -18,7 +18,7 @@ export interface DeviceReferenceInfo {
 const VERIFIED_DEVICES: Record<string, Omit<DeviceReferenceInfo, 'manufacturerSearchUrl' | 'repoGlbPath'>> = {
   'bosch-gts-254': {
     verifiedFromWeb: true,
-    studioReferenceImage: '/src/assets/images/ref_bosch_gts_254_1797845367508.jpg',
+    studioReferenceImage: './kilavuzlar/assets/images/bosch-gts-254.jpg',
     specs: [
       {label: 'Motor Gücü', value: '1.800 W'},
       {label: 'Boşta Devir', value: '4.300 dev/dak'},
@@ -39,7 +39,7 @@ const VERIFIED_DEVICES: Record<string, Omit<DeviceReferenceInfo, 'manufacturerSe
   },
   'einhell-te-ts-10-t': {
     verifiedFromWeb: true,
-    studioReferenceImage: '/src/assets/images/ref_einhell_te_ts_10_t_1797845366669.jpg',
+    studioReferenceImage: './kilavuzlar/assets/images/einhell-te-ts-10-t.jpg',
     specs: [
       {label: 'Motor Gücü (S1 / S6)', value: '2.000 W'},
       {label: 'Boşta Devir', value: '4.700 dev/dak'},
@@ -60,7 +60,7 @@ const VERIFIED_DEVICES: Record<string, Omit<DeviceReferenceInfo, 'manufacturerSe
   },
   'scheppach-hbs261': {
     verifiedFromWeb: true,
-    studioReferenceImage: '/src/assets/images/ref_scheppach_hbs261_1797845367516.jpg',
+    studioReferenceImage: './kilavuzlar/assets/images/scheppach-hbs261.jpg',
     specs: [
       {label: 'Motor Gücü', value: '550 W (sessiz endüksiyon)'},
       {label: 'Kesme Hızları (2 Kademe)', value: '660 / 960 m/dak'},
@@ -81,7 +81,7 @@ const VERIFIED_DEVICES: Record<string, Omit<DeviceReferenceInfo, 'manufacturerSe
   },
   'bosch-pof-1200-ae': {
     verifiedFromWeb: true,
-    studioReferenceImage: '/src/assets/images/ref_bosch_pof_1200_ae_1797845411950.jpg',
+    studioReferenceImage: './kilavuzlar/assets/images/bosch-pof-1200-ae.jpg',
     specs: [
       {label: 'Giriş / Çıkış Gücü', value: '1.200 W / 650 W'},
       {label: 'Boşta Devir', value: '11.000 – 28.000 dev/dak (elektronik)'},
@@ -101,6 +101,25 @@ const VERIFIED_DEVICES: Record<string, Omit<DeviceReferenceInfo, 'manufacturerSe
   },
 };
 
+const TYPE_STUDIO_PHOTOS: Record<string, string> = {
+  'tezgah-testeresi': './kilavuzlar/assets/images/bosch-gts-254.jpg',
+  'kizakli-gonye-testeresi': './varliklar/cihazlar/gonye-testeresi.jpg',
+  'serit-testere': './kilavuzlar/assets/images/scheppach-hbs261.jpg',
+  'kombine-planya-ve-kalinlik': './varliklar/cihazlar/planya-kalinlik.jpg',
+  'bagimsiz-kalinlik-makinesi': './varliklar/cihazlar/planya-kalinlik.jpg',
+  'sutunlu-matkap': './varliklar/cihazlar/sutunlu-matkap.jpg',
+  'ahsap-tornasi': './varliklar/cihazlar/ahsap-tornasi.jpg',
+  'sulu-bileme-makinesi': './varliklar/cihazlar/sulu-bileme.jpg',
+  'el-tipi-daire-testere': './varliklar/cihazlar/daire-testere.jpg',
+  'rayli-dalma-testere': './varliklar/cihazlar/daire-testere.jpg',
+  'dik-freze': './kilavuzlar/assets/images/bosch-pof-1200-ae.jpg',
+  'akulu-matkap-ve-vidalama': './varliklar/cihazlar/akulu-matkap.jpg',
+  'kablolu-darbeli-matkap': './varliklar/cihazlar/akulu-matkap.jpg',
+  'darbeli-vidalama': './varliklar/cihazlar/akulu-matkap.jpg',
+  'eksantrik-zimpara': './varliklar/cihazlar/eksantrik-zimpara.jpg',
+  'japon-ryoba-testeresi': './varliklar/cihazlar/japon-ryoba.jpg',
+};
+
 export function getDeviceReferenceInfo(product: ProductEntry): DeviceReferenceInfo {
   const repoGlbPath = `kilavuzlar/assets/models/${product.slug}.glb`;
   const manufacturerSearchUrl = `https://www.google.com/search?q=${encodeURIComponent(
@@ -117,7 +136,8 @@ export function getDeviceReferenceInfo(product: ProductEntry): DeviceReferenceIn
   }
 
   return {
-    verifiedFromWeb: false,
+    verifiedFromWeb: Boolean(TYPE_STUDIO_PHOTOS[product.typeSlug]),
+    studioReferenceImage: TYPE_STUDIO_PHOTOS[product.typeSlug],
     specs: [
       {label: 'Marka / Seri', value: `${product.brand} (${product.brandLine})`},
       {label: 'Model Adı', value: product.model},
