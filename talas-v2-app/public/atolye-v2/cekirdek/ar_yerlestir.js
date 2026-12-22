@@ -60,8 +60,41 @@ window.TALAS.arYerlestir = (function(){
    return bvIndex;
   }
 
+  const texColorCache = new WeakMap();
+  function sampleMapColor(threeMat){
+   if(!threeMat || !threeMat.map || !threeMat.map.image) return null;
+   const img = threeMat.map.image;
+   if(texColorCache.has(img)) return texColorCache.get(img);
+   try{
+    const c = document.createElement('canvas');
+    c.width = 16; c.height = 16;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0, 16, 16);
+    const data = ctx.getImageData(0, 0, 16, 16).data;
+    let r = 0, g = 0, b = 0, n = 0;
+    for(let i = 0; i < data.length; i += 4){
+     r += data[i]; g += data[i+1]; b += data[i+2]; n++;
+    }
+    if(n > 0){
+     const lin = {
+      r: Math.pow((r / n) / 255, 2.2),
+      g: Math.pow((g / n) / 255, 2.2),
+      b: Math.pow((b / n) / 255, 2.2)
+     };
+     texColorCache.set(img, lin);
+     return lin;
+    }
+   }catch(_){}
+   return null;
+  }
+
   function getMatIndex(threeMat){
-   const col = (threeMat && threeMat.color) ? threeMat.color : { r: 0.72, g: 0.54, b: 0.34 };
+   const base = (threeMat && threeMat.color) ? threeMat.color : { r: 0.72, g: 0.54, b: 0.34 };
+   const texCol = sampleMapColor(threeMat);
+   const col = texCol
+    ? { r: base.r * texCol.r, g: base.g * texCol.g, b: base.b * texCol.b }
+    : (base.r > 0.96 && base.g > 0.96 && base.b > 0.96 && threeMat && threeMat.map
+       ? { r: 0.54, g: 0.31, b: 0.14 } : base);
    const rough = (threeMat && typeof threeMat.roughness === 'number') ? threeMat.roughness : 0.62;
    const metal = (threeMat && typeof threeMat.metalness === 'number') ? threeMat.metalness : 0.06;
    const key = col.r.toFixed(2) + '_' + col.g.toFixed(2) + '_' + col.b.toFixed(2) + '_' + rough.toFixed(2);
