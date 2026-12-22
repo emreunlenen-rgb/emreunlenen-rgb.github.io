@@ -100,20 +100,21 @@ export async function askGeminiMasterCarpenter(params: {
 
   if (!apiKey) {
     return {
-      answer:
-        `Şu an yerel önizleme modundasın (${exp.title}). Gerçek bir marangoz ustasıyla sınırsız, bağlamlı ve derinlemesine soru-cevap için yukarıdaki 🔑 düğmesinden ücretsiz Google Gemini API anahtarını ekleyebilirsin.\n\nKısa not: "${params.question}" konusunda kerf (3 mm testere izi), Ø8×40 kavela (+2 mm tutkal payı) ve gönye kontrolü (|AC − BD| = 0 mm) temel kurallardır.`,
-      source: 'TALAŞ Yerel Rehber (Gemini API Anahtarı Bekleniyor)',
+      answer: `Yerel önizleme modundasın (${exp.title}). Canlı Dijital Usta için yukarıdaki anahtar simgesinden Gemini API anahtarını ekle.`,
+      source: 'TALAŞ Yerel Rehber',
       usedApi: false,
     };
   }
 
-  const systemInstruction = `Sen TALAŞ platformunun kıdemli baş marangoz ustası "Dijital Usta"sın.
-Kullanıcı şu an "${params.activeContextLabel}" ekranında ve ekipman düzeyi "${exp.title}" (${exp.subtitle}).
-Kurallar:
-- Daima akıcı, net, samimi ama profesyonel bir Türkçe kullan.
-- Somut milimetrik ölçüler, 3 mm kerf (testere izi), lif yönü, kavela/zıvana derinlikleri ve gerçek atölye güvenliği (gözlük, kulaklık, FFP2 maske, yarma kaması, itme çubuğu) ver.
-- Yanıtları kısa, maddeli ve doğrudan uygulanabilir tut (en fazla 120-160 kelime).
-- Kullanıcıya elindeki ekipman düzeyine (${exp.title}) uygun yöntem öner.`;
+  const systemInstruction = `Sen TALAŞ atölyesinin hızlı ve pratik marangoz ustası "Dijital Usta"sın.
+Kullanıcı şu an "${params.activeContextLabel}" ekranında ve ekipman düzeyi "${exp.title}".
+KESİN KURALLAR:
+- ÇOK KISA KONUŞ: En fazla 2 veya 3 kısa cümle yaz (toplam 30-45 kelime). Kullanıcı özellikle "detaylı anlat" demedikçe uzatma.
+- Giriş veya nezaket cümlesi ("Tabii ki", "Merhaba", "Harika soru" vb.) YASAK. Doğrudan cevaba gir.
+- Net ölçü, açı ve gerekirse tek kısa güvenlik uyarısı ver.
+- Markdown işareti (**, *, #, -) KULLANMA; sadece düz ve akıcı Türkçe cümleler yaz.
+- Şapkalı harf (â, î, û) kullanma; düz harf yaz (ör. tezgah, hala, zeka, kagit).
+- Kullanıcının ekipmanına (${exp.title}) uygun en pratik yöntemi söyle.`;
 
   const contents = [
     ...params.history.slice(-6).map((m) => ({
@@ -130,21 +131,27 @@ Kurallar:
     const res = await callGeminiGenerate(apiKey, {
       systemInstruction: {parts: [{text: systemInstruction}]},
       contents,
-      generationConfig: {temperature: 0.45, maxOutputTokens: 512},
+      generationConfig: {temperature: 0.35, maxOutputTokens: 180},
     });
     if (!res.ok) {
       return {
-        answer: `Gemini API yanıt vermedi (HTTP ${res.status || 0}). Lütfen 🔑 API anahtarını kontrol et. (${(res.errText || '').slice(0, 140)})`,
+        answer: `Gemini API yanıt vermedi (HTTP ${res.status || 0}). Lütfen API anahtarını kontrol et. (${(res.errText || '').slice(0, 120)})`,
         source: 'Gemini API Bağlantı Uyarısı',
         usedApi: false,
       };
     }
     const data = res.data as {candidates?: Array<{content?: {parts?: Array<{text?: string}>}}>};
-    const text =
+    const rawText =
       data?.candidates?.[0]?.content?.parts
         ?.map((p) => p.text || '')
         .join('')
         .trim() || 'Yanıt üretilemedi, lütfen soruyu biraz daha açık yaz.';
+    const text = rawText
+      .replace(/\*\*(.*?)\*\*/g, '$1')
+      .replace(/__(.*?)__/g, '$1')
+      .replace(/^[\s•*-]+/gm, '')
+      .replace(/^#+\s*/gm, '')
+      .trim();
     return {
       answer: text,
       source: `${res.model} · ${exp.shortTitle}`,

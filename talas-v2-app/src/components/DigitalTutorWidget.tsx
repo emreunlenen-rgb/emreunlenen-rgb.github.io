@@ -1,5 +1,5 @@
-import {useEffect, useRef, useState} from 'react';
-import {KeyRound, Loader2, MessageSquare, Mic, MicOff, Send, Sparkles, Volume2, X} from 'lucide-react';
+import {useCallback, useEffect, useRef, useState} from 'react';
+import {KeyRound, Loader2, MessageSquare, Mic, MicOff, Send, Sparkles, Square, Volume2, X} from 'lucide-react';
 import type {ExperienceMode} from '../engine/experienceStore';
 import {
   askGeminiMasterCarpenter,
@@ -20,6 +20,56 @@ const QUICK_PROMPTS = [
   'Yanlış kestim, nasıl kurtarırım?',
 ];
 
+function prepareTurkishSpeechSentences(raw: string): string[] {
+  const cleaned = raw
+    // Şapkalı harfleri Türkçe TTS motorlarının hatasız okuyacağı düz harflere çevir
+    .replace(/â/g, 'a')
+    .replace(/Â/g, 'A')
+    .replace(/î/g, 'i')
+    .replace(/Î/g, 'I')
+    .replace(/û/g, 'u')
+    .replace(/Û/g, 'U')
+    // Markdown ve süs karakterlerini temizle
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/__(.*?)__/g, '$1')
+    .replace(/[*_`#]/g, '')
+    // Teknik sembolleri anlaşılır Türkçe okunuşa çevir
+    .replace(/[Øø]\s*(\d+)/g, '$1 milimetre çapında ')
+    .replace(/(\d+)\s*[×xX]\s*(\d+)/g, '$1 çarpı $2')
+    .replace(/(\d+)\s*mm\b/gi, '$1 milimetre')
+    .replace(/(\d+)\s*cm\b/gi, '$1 santimetre')
+    .replace(/(\d+)\s*°/g, '$1 derece')
+    .replace(/→/g, ', sonra ')
+    .replace(/[·—–|]/g, ', ')
+    .replace(/\//g, ' veya ')
+    // Satır sonlarını nokta ile ayır ki kelimeler birbirine ulanmasın
+    .replace(/([a-zA-Z0-9ğüşöçıİĞÜŞÖÇ])\s*\n+\s*/g, '$1. ')
+    .replace(/\n+/g, '. ')
+    .replace(/\s+/g, ' ')
+    .replace(/\.\s*\./g, '.')
+    .trim();
+
+  if (!cleaned) return [];
+  return cleaned
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function pickBestTurkishVoice(): SpeechSynthesisVoice | null {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices.length) return null;
+  const trVoices = voices.filter((v) => v.lang.toLowerCase().replace('_', '-').startsWith('tr'));
+  if (!trVoices.length) return null;
+  return (
+    trVoices.find((v) => /natural|online|emel|ahmet/i.test(v.name)) ||
+    trVoices.find((v) => /google/i.test(v.name)) ||
+    trVoices.find((v) => /yelda|cem/i.test(v.name)) ||
+    trVoices[0]
+  );
+}
+
 export function DigitalTutorWidget({
   experienceMode,
   activeContextLabel,
@@ -29,17 +79,31 @@ export function DigitalTutorWidget({
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
   const [showKeyBox, setShowKeyBox] = useState(false);
   const [apiKeyDraft, setApiKeyDraft] = useState(() => getGeminiApiKey());
   const [hasKey, setHasKey] = useState(() => Boolean(getGeminiApiKey()));
   const [messages, setMessages] = useState<TutorMessage[]>([
     {
       role: 'model',
-      text: 'Merhaba! Ben TALAŞ Dijital Usta. Kesim payı, kavela birleşimi, doğru makine seçimi veya ahşap hataları hakkında her şeyi sorabilirsin.',
+      text: 'Hazırım. Kesim, ölçü, kavela veya makine hakkında kısa ve net sorabilirsin.',
       source: getGeminiApiKey() ? 'Gemini Flash · Hazır' : 'TALAŞ Dijital Usta',
     },
   ]);
   const listRef = useRef<HTMLDivElement | null>(null);
+  const speechSessionRef = useRef(0);
+
+  const stopSpeaking = useCallback(() => {
+    speechSessionRef.current += 1;
+    try {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    } catch {
+      // ignore
+    }
+    setSpeaking(false);
+  }, []);
 
   useEffect(() => {
     if (listRef.current) {
@@ -47,22 +111,54 @@ export function DigitalTutorWidget({
     }
   }, [messages, open]);
 
+  useEffect(() => {
+    return () => {
+      stopSpeaking();
+    };
+  }, [stopSpeaking]);
+
   const speak = (text: string) => {
     try {
       if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'tr-TR';
-      u.rate = 1.0;
-      window.speechSynthesis.speak(u);
+      stopSpeaking();
+      const sentences = prepareTurkishSpeechSentences(text);
+      if (!sentences.length) return;
+
+      const sessionId = speechSessionRef.current;
+      const voice = pickBestTurkishVoice();
+      setSpeaking(true);
+
+      const speakIndex = (idx: number) => {
+        if (speechSessionRef.current !== sessionId) return;
+        if (idx >= sentences.length) {
+          setSpeaking(false);
+          return;
+        }
+        const u = new SpeechSynthesisUtterance(sentences[idx]);
+        u.lang = 'tr-TR';
+        if (voice) u.voice = voice;
+        u.rate = 0.96;
+        u.pitch = 1.0;
+        u.onend = () => {
+          if (speechSessionRef.current !== sessionId) return;
+          window.setTimeout(() => speakIndex(idx + 1), 160);
+        };
+        u.onerror = () => {
+          if (speechSessionRef.current === sessionId) setSpeaking(false);
+        };
+        window.speechSynthesis.speak(u);
+      };
+
+      speakIndex(0);
     } catch {
-      // ignore
+      setSpeaking(false);
     }
   };
 
   const handleAsk = async (rawQ: string) => {
     const clean = rawQ.trim();
     if (!clean || busy) return;
+    stopSpeaking();
     setQuery('');
     const nextHistory: TutorMessage[] = [...messages, {role: 'user', text: clean}];
     setMessages(nextHistory);
@@ -78,6 +174,7 @@ export function DigitalTutorWidget({
   };
 
   const handlePushToTalk = () => {
+    stopSpeaking();
     type SpeechRecLike = {
       lang: string;
       interimResults: boolean;
@@ -133,8 +230,8 @@ export function DigitalTutorWidget({
       {
         role: 'model',
         text: active
-          ? 'Gemini Flash API bağlantısı aktif! Artık tüm marangozluk ve tasarım sorularına gerçek yapay zekâ ile derinlemesine yanıt verebilirim.'
-          : 'API anahtarı temizlendi; yerel rehber moduna geçildi.',
+          ? 'Gemini bağlantısı aktif. Kısa ve net yanıt vermeye hazırım.'
+          : 'API anahtarı temizlendi; yerel moda geçildi.',
         source: active ? 'Gemini Flash Aktif' : 'Yerel Mod',
       },
     ]);
@@ -180,6 +277,18 @@ export function DigitalTutorWidget({
           </span>
         </div>
         <div className="flex items-center gap-1">
+          {speaking && (
+            <button
+              type="button"
+              onClick={stopSpeaking}
+              title="Sesli okumayı durdur"
+              aria-label="Sesli okumayı durdur"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold cursor-pointer"
+            >
+              <Square className="w-3 h-3 fill-current" />
+              <span>Durdur</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setShowKeyBox((v) => !v)}
@@ -193,7 +302,10 @@ export function DigitalTutorWidget({
           </button>
           <button
             type="button"
-            onClick={() => setOpen(false)}
+            onClick={() => {
+              stopSpeaking();
+              setOpen(false);
+            }}
             aria-label="Dijital Usta'yı kapat"
             className="p-1.5 rounded-md hover:bg-white/10 cursor-pointer"
           >
@@ -300,14 +412,25 @@ export function DigitalTutorWidget({
               {listening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
               <span>{listening ? 'Dinliyor…' : 'Bas-Konuş'}</span>
             </button>
-            <button
-              type="button"
-              onClick={() => lastModelMsg && speak(lastModelMsg.text)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-white/15 text-xs text-[#E4DFD3] hover:bg-white/10 cursor-pointer"
-            >
-              <Volume2 className="w-3.5 h-3.5" />
-              <span>Sesli Oku</span>
-            </button>
+            {speaking ? (
+              <button
+                type="button"
+                onClick={stopSpeaking}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white cursor-pointer"
+              >
+                <Square className="w-3.5 h-3.5 fill-current" />
+                <span>Durdur</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => lastModelMsg && speak(lastModelMsg.text)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-white/15 text-xs text-[#E4DFD3] hover:bg-white/10 cursor-pointer"
+              >
+                <Volume2 className="w-3.5 h-3.5" />
+                <span>Sesli Oku</span>
+              </button>
+            )}
           </div>
           {!hasKey && (
             <button
