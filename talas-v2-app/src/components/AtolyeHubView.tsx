@@ -170,7 +170,7 @@ export function AtolyeHubView({
   };
 
   return (
-    <div className="max-w-[1200px] mx-auto px-6 py-12 space-y-10">
+    <div className="max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-12 py-10 space-y-8">
       {/* Header */}
       <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-[#222321]/12">
         <div className="space-y-1.5 max-w-2xl">

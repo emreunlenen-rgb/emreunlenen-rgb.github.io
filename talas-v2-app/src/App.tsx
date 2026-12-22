@@ -38,6 +38,7 @@ import {AtolyeHubView} from './components/AtolyeHubView';
 import {BoschGts254Studio} from './components/BoschGts254Studio';
 import {CategoryBlueprintVisual} from './components/CategoryBlueprintVisual';
 import {FurnitureLibraryView} from './components/FurnitureLibraryView';
+import {GlossaryView} from './components/GlossaryView';
 import {OgrenMasteryView} from './components/OgrenMasteryView';
 import {ProductThumbnail} from './components/ProductThumbnail';
 import {TalasExportModal} from './components/TalasExportModal';
@@ -65,6 +66,7 @@ type ActiveRoute =
   | {view: 'home'}
   | {view: 'ogren'}
   | {view: 'mobilya'}
+  | {view: 'sozluk'}
   | {view: 'atolye'; tab?: 'maliyet' | 'pafta' | 'defter'; modelId?: string | null}
   | {view: 'category'; categorySlug: string}
   | {view: 'product'; productSlug: string};
@@ -83,6 +85,7 @@ function readInitialRoute(): ActiveRoute {
   const section = params.get('bolum');
   if (section === 'ogren') return {view: 'ogren'};
   if (section === 'mobilya') return {view: 'mobilya'};
+  if (section === 'sozluk') return {view: 'sozluk'};
   if (section === 'cihazlar' || section === 'kilavuzlar') return {view: 'home'};
   if (section === 'atolye') return {view: 'atolye', tab: 'maliyet'};
   if (section === 'defter') return {view: 'atolye', tab: 'defter'};
@@ -190,6 +193,7 @@ export default function App() {
       if (next.view === 'category') url.searchParams.set('category', next.categorySlug);
       if (next.view === 'ogren') url.searchParams.set('bolum', 'ogren');
       if (next.view === 'mobilya') url.searchParams.set('bolum', 'mobilya');
+      if (next.view === 'sozluk') url.searchParams.set('bolum', 'sozluk');
       if (next.view === 'atolye') {
         url.searchParams.set('bolum', next.tab === 'defter' ? 'defter' : 'atolye');
       }
@@ -276,73 +280,29 @@ export default function App() {
   }
 
   // =========================================================================
-  // UNIFIED TALAŞ v2 SHELL (ÖĞREN · MOBİLYA · ATÖLYE [3B Kılavuzlar altında])
+  // UNIFIED TALAŞ v2 SHELL (Two-Tier Centered Brand Header · Bright Full-Width)
   // =========================================================================
-  const navItems: Array<{id: 'ogren' | 'mobilya' | 'atolye'; label: string}> = [
+  const navItems: Array<{id: 'ogren' | 'mobilya' | 'atolye' | 'sozluk'; label: string}> = [
     {id: 'ogren', label: 'Öğren'},
     {id: 'mobilya', label: 'Mobilya'},
     {id: 'atolye', label: 'Atölye'},
+    {id: 'sozluk', label: 'Terimler Sözlüğü'},
   ];
 
   return (
-    <div className="min-h-screen bg-[#F4F0E8] text-[#222321] flex flex-col">
-      {/* Unified Editorial Top Navigation Bar */}
-      <header className="hc-surface sticky top-0 z-30 bg-[#F4F0E8]/95 border-b border-[#222321]/12 backdrop-blur-xs">
-        <div className="max-w-[1200px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-5">
-          {/* Zone 1: Official Fixed TALAS_Logo.png */}
-          <button
-            type="button"
-            onClick={() => navigate({view: 'ogren'})}
-            aria-label="TALAŞ Ana Sayfa"
-            className="flex items-center gap-2 text-left cursor-pointer shrink-0"
-          >
-            <span className="inline-flex items-center justify-center bg-[#161616] rounded-md px-2 sm:px-2.5 py-1 overflow-hidden h-8 sm:h-9">
-              <img
-                src="./varliklar/TALAS_Logo.png"
-                alt="TALAŞ"
-                className="h-9 sm:h-11 w-auto object-cover"
-              />
-            </span>
-          </button>
-
-          {/* Zone 2: Desktop Primary Sections (Öğren · Mobilya · Atölye) */}
-          <nav
-            aria-label="Ana bölümler"
-            className="hidden md:flex items-center gap-7 text-sm font-medium text-[#30312E]"
-          >
-            {navItems.map((item) => {
-              const active =
-                route.view === item.id ||
-                (item.id === 'atolye' && route.view === 'home');
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() =>
-                    item.id === 'atolye'
-                      ? navigate({view: 'home'})
-                      : navigate({view: item.id})
-                  }
-                  className={`py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                    active
-                      ? 'text-[#222321] font-semibold underline decoration-[#D69A4A] decoration-2 underline-offset-8'
-                      : 'text-[#4E504B] hover:text-[#222321]'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Zone 3: Compact Utility, Accessibility (AUX) & Ustalık Rank CTA */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+    <div className="min-h-screen bg-[#FFFFFF] text-[#1E201D] flex flex-col">
+      {/* Row 1 + Row 2: Two-Tier Centered-Brand Editorial Header (inspired by intaslar.com) */}
+      <header className="hc-surface sticky top-0 z-30 bg-white/95 border-b border-[#222321]/10 backdrop-blur-sm">
+        {/* Top Row: Left AUX · CENTERED TALAŞ BRAND · Right Account & TP */}
+        <div className="max-w-[1520px] mx-auto px-4 sm:px-8 lg:px-12 h-14 sm:h-16 grid grid-cols-3 items-center gap-2">
+          {/* Left: Accessibility (AUX) */}
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={cycleFontScale}
               title={`Yazı boyutu (${fontScale === 'normal' ? 'Normal' : fontScale === 'large' ? 'Büyük' : 'Çok Büyük'})`}
               aria-label="Yazı boyutunu değiştir"
-              className="inline-flex items-center justify-center px-2 h-8 rounded-md border border-[#222321]/16 text-[11px] font-bold text-[#30312E] hover:border-[#D69A4A] cursor-pointer"
+              className="inline-flex items-center justify-center px-2.5 h-9 rounded-lg border border-[#222321]/14 text-xs font-bold text-[#30312E] hover:border-[#D69A4A] cursor-pointer"
             >
               {fontScale === 'normal' ? 'A' : fontScale === 'large' ? 'A+' : 'A++'}
             </button>
@@ -352,10 +312,10 @@ export default function App() {
               aria-pressed={highContrast}
               title="Yüksek kontrast modu"
               aria-label="Yüksek kontrast modu"
-              className={`inline-flex items-center justify-center w-8 h-8 rounded-md border transition-colors cursor-pointer ${
+              className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border transition-colors cursor-pointer ${
                 highContrast
-                  ? 'bg-[#222321] text-[#F4F0E8] border-[#222321]'
-                  : 'border-[#222321]/16 text-[#30312E] hover:border-[#D69A4A]'
+                  ? 'bg-[#1C2A24] text-white border-[#1C2A24]'
+                  : 'border-[#222321]/14 text-[#30312E] hover:border-[#D69A4A]'
               }`}
             >
               <Contrast className="w-4 h-4" />
@@ -365,10 +325,32 @@ export default function App() {
               onClick={() => setHelpOpen(true)}
               title="Yardım ve kısayollar"
               aria-label="Yardım ve kısayollar"
-              className="inline-flex items-center justify-center w-8 h-8 rounded-md border border-[#222321]/16 text-[#30312E] hover:border-[#D69A4A] cursor-pointer"
+              className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#222321]/14 text-[#30312E] hover:border-[#D69A4A] cursor-pointer"
             >
               <HelpCircle className="w-4 h-4" />
             </button>
+          </div>
+
+          {/* Center: Prominent Centered TALAŞ Logo */}
+          <div className="flex justify-center">
+            <button
+              type="button"
+              onClick={() => navigate({view: 'ogren'})}
+              aria-label="TALAŞ Ana Sayfa"
+              className="inline-flex items-center justify-center cursor-pointer"
+            >
+              <span className="inline-flex items-center justify-center bg-[#161616] rounded-lg px-3.5 py-1 overflow-hidden h-9 sm:h-10 shadow-xs">
+                <img
+                  src="./varliklar/TALAS_Logo.png"
+                  alt="TALAŞ"
+                  className="h-10 sm:h-12 w-auto object-cover"
+                />
+              </span>
+            </button>
+          </div>
+
+          {/* Right: Google Sign-In & Ustalık TP */}
+          <div className="flex items-center justify-end gap-2">
             {cloudUser ? (
               <button
                 type="button"
@@ -377,7 +359,7 @@ export default function App() {
                   setAuthNotice('Oturum kapatıldı. Yerel kayıtların bu tarayıcıda korundu.');
                 }}
                 title={`${cloudUser.email} — Oturumu kapat`}
-                className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-md border border-[#222321]/20 text-[#222321] hover:bg-[#EBE5D8] whitespace-nowrap shrink-0 cursor-pointer"
+                className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#222321]/16 text-[#222321] hover:bg-[#F8F7F4] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>✓ {cloudUser.displayName.split(' ')[0]}</span>
               </button>
@@ -386,7 +368,7 @@ export default function App() {
                 type="button"
                 disabled={authBusy}
                 onClick={() => void handleGoogleAuth()}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-md border border-[#222321]/22 bg-[#FAF8F3] text-[#222321] hover:border-[#D69A4A] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#222321]/18 bg-white text-[#222321] hover:border-[#D69A4A] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
               >
                 <span>{authBusy ? 'Bağlanıyor…' : 'Google ile Giriş'}</span>
               </button>
@@ -394,14 +376,44 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigate({view: 'atolye', tab: 'defter'})}
-              className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs font-semibold rounded-md bg-[#222321] text-[#F4F0E8] hover:bg-[#30312E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[#1C2A24] text-white hover:bg-[#273A32] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Award className="w-3.5 h-3.5 text-[#D69A4A]" />
+              <Award className="w-4 h-4 text-[#E5B869]" />
               <span className="hidden sm:inline">{tpSummary.rank.name} ·</span>
-              <span className="font-mono text-[#D8BE98] tabular-nums">{tpSummary.totalTp} TP</span>
+              <span className="font-mono text-[#F3D89E] tabular-nums">{tpSummary.totalTp} TP</span>
             </button>
           </div>
         </div>
+
+        {/* Bottom Row: Centered Spacious Primary Navigation (Desktop) */}
+        <nav
+          aria-label="Ana bölümler"
+          className="hidden md:flex items-center justify-center gap-10 h-12 border-t border-[#222321]/8 bg-white text-[15px] font-semibold text-[#30312E]"
+        >
+          {navItems.map((item) => {
+            const active =
+              route.view === item.id ||
+              (item.id === 'atolye' && route.view === 'home');
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() =>
+                  item.id === 'atolye'
+                    ? navigate({view: 'home'})
+                    : navigate({view: item.id})
+                }
+                className={`h-full px-2 inline-flex items-center border-b-2 transition-colors cursor-pointer ${
+                  active
+                    ? 'text-[#1C2A24] border-[#D69A4A]'
+                    : 'text-[#555752] border-transparent hover:text-[#1C2A24]'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </nav>
       </header>
 
       {authNotice && (
@@ -422,10 +434,10 @@ export default function App() {
         </div>
       )}
 
-      {/* ATÖLYE SUB-NAVIGATION (3B Kılavuzlar · m³ Maliyet · Levha Pafta · Ustanın Defteri) */}
+      {/* ATÖLYE SUB-NAVIGATION */}
       {(route.view === 'home' || route.view === 'atolye') && (
-        <div className="bg-[#EAE5DA] border-b border-[#222321]/10">
-          <div className="max-w-[1200px] mx-auto px-6 py-2.5 flex items-center gap-2 overflow-x-auto">
+        <div className="bg-[#F8F7F4] border-b border-[#222321]/10">
+          <div className="max-w-[1520px] mx-auto px-4 sm:px-8 lg:px-12 py-3 flex items-center justify-center gap-2.5 overflow-x-auto">
             {[
               {id: 'guides', label: 'Makine & Alet Rehberi', active: route.view === 'home', onClick: () => navigate({view: 'home'})},
               {id: 'maliyet', label: 'm³ Maliyet Hesabı', active: route.view === 'atolye' && (route.tab ?? 'maliyet') === 'maliyet', onClick: () => navigate({view: 'atolye', tab: 'maliyet'})},
@@ -453,8 +465,8 @@ export default function App() {
       <main id="ust" className="flex-1 pb-16 md:pb-0">
         {route.view === 'ogren' && (
           <>
-            <section className="max-w-[1200px] mx-auto px-6 pt-6">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3" role="group" aria-label="Atölye deneyim modu seçimi">
+            <section className="max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-12 pt-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4" role="group" aria-label="Atölye deneyim modu seçimi">
                 {EXPERIENCE_MODES.map((m) => {
                   const active = experienceMode === m.id;
                   return (
@@ -462,17 +474,17 @@ export default function App() {
                       key={m.id}
                       type="button"
                       onClick={() => handleSelectExperience(m.id)}
-                      className={`text-left p-4 rounded-xl border transition-all cursor-pointer ${
+                      className={`text-left px-5 py-4 rounded-xl border transition-all cursor-pointer ${
                         active
-                          ? 'bg-[#222321] text-[#F4F0E8] border-[#222321] shadow-sm'
-                          : 'bg-[#FAF8F3] text-[#222321] border-[#222321]/12 hover:border-[#D69A4A]'
+                          ? 'bg-[#1C2A24] text-white border-[#1C2A24] shadow-sm'
+                          : 'bg-[#F8F7F4] text-[#1E201D] border-[#222321]/12 hover:border-[#D69A4A]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-bold text-sm">{m.title}</span>
-                        {active && <span className="text-[11px] font-semibold text-[#D69A4A] shrink-0">✓ Aktif</span>}
+                        <span className="font-bold text-base">{m.title}</span>
+                        {active && <span className="text-xs font-semibold text-[#E5B869] shrink-0">✓ Aktif</span>}
                       </div>
-                      <div className={`text-xs mt-1 ${active ? 'text-[#D8BE98]' : 'text-[#595B55]'}`}>
+                      <div className={`text-sm mt-1 ${active ? 'text-[#CFE0D6]' : 'text-[#555752]'}`}>
                         {m.subtitle}
                       </div>
                     </button>
@@ -489,6 +501,8 @@ export default function App() {
             />
           </>
         )}
+
+        {route.view === 'sozluk' && <GlossaryView />}
 
         {route.view === 'mobilya' && (
           <FurnitureLibraryView
@@ -515,7 +529,7 @@ export default function App() {
             {/* ============================================================= */}
             {/* 3 EXPERIENCE MODES — EVDE TEMEL / HOBİ / MARANGOZHANE         */}
             {/* ============================================================= */}
-            <section className="max-w-[1200px] mx-auto px-6 pt-6">
+            <section className="max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-12 pt-6">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3" role="group" aria-label="Atölye deneyim modu seçimi">
                 {EXPERIENCE_MODES.map((m) => {
                   const active = experienceMode === m.id;
@@ -546,7 +560,7 @@ export default function App() {
             {/* ============================================================= */}
             {/* EDITORIAL HERO SECTION — TALAŞ v2                             */}
             {/* ============================================================= */}
-            <section className="max-w-[1200px] mx-auto px-6 pt-8 pb-12 lg:pt-10 lg:pb-14">
+            <section className="max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-12 pt-8 pb-12 lg:pt-10 lg:pb-14">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
                 {/* Left Editorial Narrative Column */}
                 <div className="lg:col-span-6 flex flex-col justify-between space-y-8 py-2">
@@ -713,7 +727,7 @@ export default function App() {
               className="border-y border-[#222321]/12 bg-[#EBE5D8]/55 py-10"
               aria-label="Atölye cihaz arama"
             >
-              <div className="max-w-[1200px] mx-auto px-6 space-y-5">
+              <div className="max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-12 space-y-5">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="relative flex-1 max-w-2xl">
                     <Search
@@ -856,7 +870,7 @@ export default function App() {
             {/* ============================================================= */}
             {/* 9 THEMATIC WORKSHOP CATEGORIES (01 - 09)                      */}
             {/* ============================================================= */}
-            <section id="kategoriler" className="max-w-[1200px] mx-auto px-6 py-16 space-y-10">
+            <section id="kategoriler" className="max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-12 py-16 space-y-10">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="space-y-2">
                   <div className="text-xs font-mono text-[#79543B]">ATÖLYE BÖLÜMLERİ · 01 — 09</div>
@@ -935,7 +949,7 @@ export default function App() {
             {/* ARCHITECTURE & STANDALONE HTML BAND                           */}
             {/* ============================================================= */}
             <section className="border-t border-[#222321]/12 bg-[#222321] text-[#F4F0E8] py-14">
-              <div className="max-w-[1200px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div className="lg:col-span-7 space-y-3">
                   <div className="text-xs font-mono text-[#D69A4A]">
                     TALAŞ v2 · EMREUNLENEN.COM/TALAS İÇİN HAZIR MİMARİ
@@ -953,7 +967,7 @@ export default function App() {
                 <div className="lg:col-span-5 flex flex-wrap gap-3 lg:justify-end">
                   <a
                     href="./kilavuzlar/index.html"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-[#F4F0E8] text-[#222321] text-xs font-semibold hover:bg-[#D8BE98]"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-white text-[#1E201D] text-xs font-semibold hover:bg-[#D8BE98]"
                   >
                     <span>kilavuzlar/index.html</span>
                     <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -978,7 +992,7 @@ export default function App() {
       </main>
 
       <footer className="bg-[#F4F0E8] border-t border-[#222321]/12 py-8">
-        <div className="max-w-[1200px] mx-auto px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#595B55]">
+        <div className="max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#595B55]">
           <div>
             TALAŞ v2 · Ustalık Defteri & İnteraktif 3B Atölye Akademisi · İlerleme bu tarayıcıda tutulur.
           </div>
@@ -993,7 +1007,7 @@ export default function App() {
       {/* Mobile Bottom Navigation Bar (< md) */}
       <nav
         aria-label="Mobil ana menü"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FAF8F3]/95 backdrop-blur border-t border-[#222321]/14 grid grid-cols-3 h-14"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[#222321]/12 grid grid-cols-4 h-14"
       >
         {navItems.map((item) => {
           const active =
@@ -1011,11 +1025,11 @@ export default function App() {
               aria-current={active ? 'page' : undefined}
               className={`flex items-center justify-center text-xs font-semibold transition-colors cursor-pointer ${
                 active
-                  ? 'text-[#222321] bg-[#EFECE4] border-t-2 border-[#D69A4A]'
+                  ? 'text-[#1C2A24] bg-[#F8F7F4] border-t-2 border-[#D69A4A]'
                   : 'text-[#595B55]'
               }`}
             >
-              {item.label}
+              {item.id === 'sozluk' ? 'Sözlük' : item.label}
             </button>
           );
         })}
@@ -1142,9 +1156,9 @@ function CategoryDetailView({
   onOpenProduct: (slug: string) => void;
 }) {
   return (
-    <div className="min-h-screen bg-[#F4F0E8] text-[#222321]">
+    <div className="min-h-screen bg-white text-[#1E201D]">
       <header className="sticky top-0 z-20 bg-[#F4F0E8]/95 border-b border-[#222321]/12">
-        <div className="max-w-[1200px] mx-auto px-6 h-16 flex items-center justify-between gap-6">
+        <div className="max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-6">
           <button
             type="button"
             onClick={onBack}
@@ -1164,7 +1178,7 @@ function CategoryDetailView({
         </div>
       </header>
 
-      <main className="max-w-[1200px] mx-auto px-6 py-12 space-y-12">
+      <main className="max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-12 py-12 space-y-12">
         <section className="space-y-3 pb-8 border-b border-[#222321]/12">
           <div className="text-xs font-mono text-[#79543B]">
             KATEGORİ {category.number} · {category.types.length} CİHAZ TÜRÜ ·{' '}

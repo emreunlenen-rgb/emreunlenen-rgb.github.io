@@ -223,34 +223,43 @@ export function OgrenMasteryView({
   const totalTasks = MASTERY_TRACKS.length * MASTERY_TIERS.length;
 
   return (
-    <div className="max-w-[1200px] mx-auto px-6 py-10 space-y-10">
-      {/* Minimal Intro Band */}
-      <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#222321]/12">
-        <h1 className="font-editorial text-2xl sm:text-3xl text-[#222321] leading-tight">
-          Kesme, delme ve birleştirmeyi öğren.
-        </h1>
+    <div className="max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-12 py-8 space-y-8">
+      {/* Full-Width Architectural Hero Band with Millimeter Ruler Edge */}
+      <section className="rounded-2xl overflow-hidden bg-[#1C2A24] text-white shadow-sm">
+        <div
+          className="h-2.5 w-full opacity-55"
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(90deg, #D69A4A 0px, #D69A4A 1px, transparent 1px, transparent 12px)',
+          }}
+        />
+        <div className="px-6 sm:px-10 py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-white leading-tight">
+            Kesme, delme ve birleştirmeyi öğren.
+          </h1>
 
-        <div className="flex items-center gap-4 bg-[#FAF8F3] border border-[#222321]/12 rounded-lg px-4 py-2.5 shrink-0">
-          <div className="flex items-baseline gap-2">
-            <span className="font-mono text-lg font-semibold text-[#222321] tabular-nums">
-              {totalCompleted}/{totalTasks}
-            </span>
-            <span className="text-xs text-[#595B55]">uygulama</span>
+          <div className="flex items-center gap-4 bg-white/10 border border-white/15 rounded-xl px-5 py-3 shrink-0">
+            <div className="flex items-baseline gap-2">
+              <span className="font-mono text-2xl font-bold text-[#F3D89E] tabular-nums">
+                {totalCompleted}/{totalTasks}
+              </span>
+              <span className="text-sm text-[#D3DDD7]">uygulama</span>
+            </div>
+            <div className="h-7 w-px bg-white/20" />
+            <button
+              type="button"
+              onClick={onGoToGuides}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:text-[#F3D89E] cursor-pointer"
+            >
+              <Compass className="w-4 h-4 text-[#E5B869]" />
+              <span>Makine & Alet Rehberi →</span>
+            </button>
           </div>
-          <div className="h-6 w-px bg-[#222321]/12" />
-          <button
-            type="button"
-            onClick={onGoToGuides}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#79543B] hover:text-[#222321] cursor-pointer"
-          >
-            <Compass className="w-3.5 h-3.5" />
-            <span>Makine & Alet Rehberi →</span>
-          </button>
         </div>
       </section>
 
       {/* 6 Core Woodworking Skill Selector */}
-      <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+      <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
         {SKILL_LESSONS.map((item) => {
           const active = item.id === lesson.id;
           return (
@@ -274,10 +283,10 @@ export function OgrenMasteryView({
                 </span>
               </div>
               <div>
-                <div className="font-semibold text-sm leading-snug">{item.title}</div>
+                <div className="font-bold text-base leading-snug">{item.title}</div>
                 <div
-                  className={`text-xs mt-1 line-clamp-2 ${
-                    active ? 'text-[#D8BE98]' : 'text-[#595B55]'
+                  className={`text-sm mt-1 line-clamp-2 ${
+                    active ? 'text-[#D8BE98]' : 'text-[#555752]'
                   }`}
                 >
                   {item.question}
@@ -289,30 +298,30 @@ export function OgrenMasteryView({
       </section>
 
       {/* Active Skill Lesson + Mode-Based 108 Device Recommendations */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
         {/* Left: How-to & Safety */}
-        <div className="lg:col-span-7 bg-[#FAF8F3] border border-[#222321]/12 rounded-xl p-6 space-y-5">
+        <div className="lg:col-span-7 bg-[#F8F7F4] border border-[#222321]/10 rounded-2xl p-7 space-y-5">
           <div className="space-y-2">
-            <div className="text-xs font-semibold tracking-wide text-[#79543B]">
+            <div className="text-sm font-semibold tracking-wide text-[#79543B]">
               Ders {lesson.number} · {lesson.title}
             </div>
-            <h2 className="font-editorial text-2xl text-[#222321] leading-snug">
+            <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1E201D] leading-snug">
               {lesson.question}
             </h2>
-            <p className="text-sm text-[#353733] leading-relaxed">{lesson.summary}</p>
+            <p className="text-base text-[#353733] leading-relaxed">{lesson.summary}</p>
           </div>
 
-          <div className="space-y-2.5">
-            <div className="text-xs font-semibold text-[#595B55]">
+          <div className="space-y-3">
+            <div className="text-sm font-semibold text-[#555752]">
               Adım Adım Uygulama Tekniği
             </div>
-            <ol className="space-y-2">
+            <ol className="space-y-2.5">
               {lesson.steps.map((st, idx) => (
                 <li
                   key={idx}
-                  className="flex items-start gap-3 bg-[#F4F0E8] border border-[#222321]/10 rounded-lg p-3 text-sm text-[#222321]"
+                  className="flex items-start gap-3.5 bg-white border border-[#222321]/10 rounded-xl p-4 text-[15px] text-[#1E201D]"
                 >
-                  <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-[#222321] text-[#F4F0E8] shrink-0">
+                  <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-[#1C2A24] text-white shrink-0">
                     0{idx + 1}
                   </span>
                   <span>{st}</span>
@@ -321,8 +330,8 @@ export function OgrenMasteryView({
             </ol>
           </div>
 
-          <div className="flex items-start gap-3 p-3.5 rounded-lg bg-[#FBF0EC] border border-[#C8232C]/25 text-xs text-[#6B1D17]">
-            <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-[#C8232C]" />
+          <div className="flex items-start gap-3 p-4 rounded-xl bg-[#FDF2F0] border border-[#C8232C]/20 text-sm text-[#6B1D17]">
+            <ShieldAlert className="w-5 h-5 shrink-0 mt-0.5 text-[#C8232C]" />
             <div>
               <strong>Güvenlik Sınırı:</strong> {lesson.safetyRule}
             </div>
@@ -330,7 +339,7 @@ export function OgrenMasteryView({
         </div>
 
         {/* Right: Mode-Specific Device Recommendations from 108 Catalog */}
-        <div className="lg:col-span-5 bg-[#FAF8F3] border border-[#222321]/12 rounded-xl p-6 space-y-4">
+        <div className="lg:col-span-5 bg-[#F8F7F4] border border-[#222321]/10 rounded-2xl p-7 space-y-5">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <div className="text-xs font-mono text-[#79543B]">
@@ -399,7 +408,7 @@ export function OgrenMasteryView({
       </section>
 
       {/* Interactive Practice Exercise Linked to This Skill */}
-      <section className="bg-[#FAF8F3] border border-[#222321]/12 rounded-xl p-6 space-y-5">
+      <section className="bg-[#F8F7F4] border border-[#222321]/10 rounded-2xl p-7 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#222321]/10">
           <div>
             <div className="text-xs font-semibold tracking-wide text-[#79543B]">
