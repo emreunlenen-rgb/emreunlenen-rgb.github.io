@@ -1,0 +1,1141 @@
+import {useEffect, useMemo, useState} from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Award,
+  Compass,
+  Contrast,
+  ExternalLink,
+  HelpCircle,
+  Search,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
+import {
+  ALL_BRANDS,
+  ALL_OPERATIONS,
+  ALL_PRODUCTS,
+  ALL_TYPES,
+  CATALOG_CATEGORIES,
+  HERO_WORKSHOP_IMAGE,
+  STATUS_LABELS_TR,
+  getCategoryBySlug,
+  getProductBySlug,
+  type CategoryEntry,
+  type LearningLevel,
+  type ProductEntry,
+} from './data/catalog';
+import {
+  computeToolScore,
+  getToolProgress,
+  progressStorage,
+} from './engine/progressStore';
+import {
+  USTALIK_UPDATED_EVENT,
+  computeTotalUstalikTp,
+  loadUstalikState,
+  type UstalikState,
+} from './engine/ustalikStore';
+import {AtolyeHubView} from './components/AtolyeHubView';
+import {BoschGts254Studio} from './components/BoschGts254Studio';
+import {CategoryBlueprintVisual} from './components/CategoryBlueprintVisual';
+import {FurnitureLibraryView} from './components/FurnitureLibraryView';
+import {OgrenMasteryView} from './components/OgrenMasteryView';
+import {ProductThumbnail} from './components/ProductThumbnail';
+import {TalasExportModal} from './components/TalasExportModal';
+import {UniversalDeviceStudio} from './components/UniversalDeviceStudio';
+import {DigitalTutorWidget} from './components/DigitalTutorWidget';
+import {
+  EXPERIENCE_MODES,
+  getExperienceMeta,
+  loadExperienceMode,
+  saveExperienceMode,
+  type ExperienceMode,
+} from './engine/experienceStore';
+import {
+  signInGoogleAndSync,
+  signOutGoogle,
+  subscribeAuthState,
+  type CloudUserInfo,
+} from './engine/cloudAuth';
+
+function toRelativeAsset(assetPath: string): string {
+  return assetPath.startsWith('/') ? `.${assetPath}` : assetPath;
+}
+
+type ActiveRoute =
+  | {view: 'home'}
+  | {view: 'ogren'}
+  | {view: 'mobilya'}
+  | {view: 'atolye'; tab?: 'maliyet' | 'pafta' | 'defter'; modelId?: string | null}
+  | {view: 'category'; categorySlug: string}
+  | {view: 'product'; productSlug: string};
+
+function readInitialRoute(): ActiveRoute {
+  if (typeof window === 'undefined') return {view: 'home'};
+  const params = new URLSearchParams(window.location.search);
+  const productParam = params.get('product');
+  if (productParam && getProductBySlug(productParam)) {
+    return {view: 'product', productSlug: productParam};
+  }
+  const catParam = params.get('category');
+  if (catParam && getCategoryBySlug(catParam)) {
+    return {view: 'category', categorySlug: catParam};
+  }
+  const section = params.get('bolum');
+  if (section === 'ogren') return {view: 'ogren'};
+  if (section === 'mobilya') return {view: 'mobilya'};
+  if (section === 'atolye') return {view: 'atolye', tab: 'maliyet'};
+  if (section === 'defter') return {view: 'atolye', tab: 'defter'};
+  return {view: 'home'};
+}
+
+export default function App() {
+  const [route, setRoute] = useState<ActiveRoute>(readInitialRoute);
+  const [highContrast, setHighContrast] = useState(false);
+  const [fontScale, setFontScale] = useState<'normal' | 'large' | 'xlarge'>('normal');
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [ustalik, setUstalik] = useState<UstalikState>(() => loadUstalikState());
+  const [experienceMode, setExperienceMode] = useState<ExperienceMode>(() => loadExperienceMode());
+  const [cloudUser, setCloudUser] = useState<CloudUserInfo | null>(null);
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const [authBusy, setAuthBusy] = useState(false);
+
+  const handleSelectExperience = (mode: ExperienceMode) => {
+    setExperienceMode(mode);
+    saveExperienceMode(mode);
+  };
+
+  useEffect(() => {
+    return subscribeAuthState((u) => setCloudUser(u));
+  }, []);
+
+  const handleGoogleAuth = async () => {
+    setAuthBusy(true);
+    setAuthNotice(null);
+    const res = await signInGoogleAndSync();
+    setAuthBusy(false);
+    setAuthNotice(res.message);
+  };
+
+  // Search & filter state for 3B Kılavuzlar
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [selectedBrand, setSelectedBrand] = useState<string>('all');
+  const [selectedLevel, setSelectedLevel] = useState<string>('all');
+  const [selectedOperation, setSelectedOperation] = useState<string>('all');
+  const [showFilters, setShowFilters] = useState(false);
+
+  // Listen for live TP / Ustalık updates
+  useEffect(() => {
+    const sync = () => setUstalik(loadUstalikState());
+    window.addEventListener(USTALIK_UPDATED_EVENT, sync);
+    return () => window.removeEventListener(USTALIK_UPDATED_EVENT, sync);
+  }, []);
+
+  // Sync accessibility modes onto <html>
+  useEffect(() => {
+    document.documentElement.classList.toggle('high-contrast', highContrast);
+  }, [highContrast]);
+
+  useEffect(() => {
+    if (fontScale === 'normal') {
+      document.documentElement.removeAttribute('data-font-scale');
+    } else {
+      document.documentElement.setAttribute('data-font-scale', fontScale);
+    }
+  }, [fontScale]);
+
+  const cycleFontScale = () => {
+    setFontScale((prev) => (prev === 'normal' ? 'large' : prev === 'large' ? 'xlarge' : 'normal'));
+  };
+
+  const tpSummary = useMemo(() => computeTotalUstalikTp(ustalik), [ustalik, route]);
+
+  // Resume state from localStorage (supports all 108 devices)
+  const lastVisitedSlug = useMemo(() => progressStorage.getLastVisitedSlug(), [route]);
+  const lastVisitedProduct = useMemo(
+    () => (lastVisitedSlug ? getProductBySlug(lastVisitedSlug) : undefined),
+    [lastVisitedSlug]
+  );
+  const resumeProduct = useMemo(
+    () => lastVisitedProduct ?? getProductBySlug('bosch-gts-254')!,
+    [lastVisitedProduct]
+  );
+  const resumeTotalParts = resumeProduct.slug === 'bosch-gts-254' ? 12 : 8;
+  const resumeProgress = useMemo(() => getToolProgress(resumeProduct.slug), [resumeProduct.slug, route]);
+  const resumeScore = useMemo(
+    () => computeToolScore(resumeProgress, resumeTotalParts),
+    [resumeProgress, resumeTotalParts]
+  );
+
+  const navigate = (next: ActiveRoute) => {
+    setRoute(next);
+    window.scrollTo({top: 0, behavior: 'auto'});
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('product');
+      url.searchParams.delete('category');
+      url.searchParams.delete('bolum');
+      if (next.view === 'product') url.searchParams.set('product', next.productSlug);
+      if (next.view === 'category') url.searchParams.set('category', next.categorySlug);
+      if (next.view === 'ogren') url.searchParams.set('bolum', 'ogren');
+      if (next.view === 'mobilya') url.searchParams.set('bolum', 'mobilya');
+      if (next.view === 'atolye') {
+        url.searchParams.set('bolum', next.tab === 'defter' ? 'defter' : 'atolye');
+      }
+      window.history.replaceState({}, '', url.toString());
+    } catch {
+      // Ignore history errors in restricted iframes
+    }
+  };
+
+  const hasActiveSearch =
+    searchQuery.trim().length > 0 ||
+    selectedCategory !== 'all' ||
+    selectedBrand !== 'all' ||
+    selectedLevel !== 'all' ||
+    selectedOperation !== 'all';
+
+  const filteredProducts = useMemo(() => {
+    const q = searchQuery.trim().toLocaleLowerCase('tr');
+    return ALL_PRODUCTS.filter((p) => {
+      if (selectedCategory !== 'all' && p.categorySlug !== selectedCategory) return false;
+      if (selectedBrand !== 'all' && p.brand !== selectedBrand) return false;
+      if (selectedLevel !== 'all' && p.learningLevel !== (selectedLevel as LearningLevel)) return false;
+      if (selectedOperation !== 'all' && !p.operations.includes(selectedOperation)) return false;
+      if (!q) return true;
+      const haystack = [
+        p.brand,
+        p.model,
+        p.fullName,
+        p.typeName,
+        p.categoryName,
+        p.learningLevel,
+        ...p.operations,
+      ]
+        .join(' ')
+        .toLocaleLowerCase('tr');
+      return haystack.includes(q);
+    });
+  }, [searchQuery, selectedCategory, selectedBrand, selectedLevel, selectedOperation]);
+
+  // =========================================================================
+  // FULL-SCREEN 3D INTERACTIVE MACHINE STUDIOS (BOSCH GTS 254 + 107 DEVICES)
+  // =========================================================================
+  if (route.view === 'product') {
+    if (route.productSlug === 'bosch-gts-254') {
+      return (
+        <BoschGts254Studio
+          onBack={() => navigate({view: 'home'})}
+          highContrast={highContrast}
+          onToggleHighContrast={() => setHighContrast((v) => !v)}
+          fontScale={fontScale}
+          onCycleFontScale={cycleFontScale}
+        />
+      );
+    }
+    const product = getProductBySlug(route.productSlug);
+    if (product) {
+      return (
+        <UniversalDeviceStudio
+          product={product}
+          onBack={() => navigate({view: 'category', categorySlug: product.categorySlug})}
+          highContrast={highContrast}
+          onToggleHighContrast={() => setHighContrast((v) => !v)}
+          fontScale={fontScale}
+          onCycleFontScale={cycleFontScale}
+        />
+      );
+    }
+  }
+
+  // =========================================================================
+  // CATEGORY DETAIL VIEW (WITHIN 3B KILAVUZLAR)
+  // =========================================================================
+  if (route.view === 'category') {
+    const category = getCategoryBySlug(route.categorySlug);
+    if (category) {
+      return (
+        <CategoryDetailView
+          category={category}
+          onBack={() => navigate({view: 'home'})}
+          onOpenProduct={(slug) => navigate({view: 'product', productSlug: slug})}
+        />
+      );
+    }
+  }
+
+  // =========================================================================
+  // UNIFIED TALAŞ v2 SHELL (3B KILAVUZLAR · ÖĞREN · MOBİLYA · ATÖLYE)
+  // =========================================================================
+  const navItems: Array<{id: 'home' | 'ogren' | 'mobilya' | 'atolye'; label: string}> = [
+    {id: 'home', label: '3B Kılavuzlar'},
+    {id: 'ogren', label: 'Öğren'},
+    {id: 'mobilya', label: 'Mobilya'},
+    {id: 'atolye', label: 'Atölye'},
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#F4F0E8] text-[#222321] flex flex-col">
+      {/* Unified Editorial Top Navigation Bar */}
+      <header className="hc-surface sticky top-0 z-30 bg-[#F4F0E8]/95 border-b border-[#222321]/12 backdrop-blur-xs">
+        <div className="max-w-[1200px] mx-auto px-6 h-16 flex items-center justify-between gap-6">
+          {/* Zone 1: Official Fixed TALAS_Logo.png */}
+          <button
+            type="button"
+            onClick={() => navigate({view: 'home'})}
+            aria-label="TALAŞ Ana Sayfa"
+            className="flex items-center gap-2.5 text-left cursor-pointer shrink-0"
+          >
+            <span className="inline-flex items-center justify-center bg-[#161616] rounded-md px-2.5 py-1 overflow-hidden h-9">
+              <img
+                src="./varliklar/TALAS_Logo.png"
+                alt="TALAŞ"
+                className="h-11 w-auto object-cover"
+              />
+            </span>
+          </button>
+
+          {/* Zone 2: 4 Unified Sections (3B Kılavuzlar · Öğren · Mobilya · Atölye) */}
+          <nav
+            aria-label="Ana bölümler"
+            className="flex items-center gap-5 sm:gap-7 text-sm font-medium text-[#30312E] overflow-x-auto"
+          >
+            {navItems.map((item) => {
+              const active = route.view === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() =>
+                    item.id === 'atolye'
+                      ? navigate({view: 'atolye', tab: 'maliyet'})
+                      : navigate({view: item.id})
+                  }
+                  className={`py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    active
+                      ? 'text-[#222321] font-semibold underline decoration-[#D69A4A] decoration-2 underline-offset-8'
+                      : 'text-[#4E504B] hover:text-[#222321]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Zone 3: Compact Utility & Ustalık Rank CTA */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setHighContrast((v) => !v)}
+              title="Yüksek kontrast modu"
+              aria-label="Yüksek kontrast modu"
+              className="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-md border border-[#222321]/16 text-[#30312E] hover:border-[#D69A4A] cursor-pointer"
+            >
+              <Contrast className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setHelpOpen(true)}
+              title="Yardım ve kısayollar"
+              aria-label="Yardım ve kısayollar"
+              className="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-md border border-[#222321]/16 text-[#30312E] hover:border-[#D69A4A] cursor-pointer"
+            >
+              <HelpCircle className="w-4 h-4" />
+            </button>
+            {cloudUser ? (
+              <button
+                type="button"
+                onClick={() => {
+                  void signOutGoogle();
+                  setAuthNotice('Oturum kapatıldı. Yerel kayıtların bu tarayıcıda korundu.');
+                }}
+                title={`${cloudUser.email} — Oturumu kapat`}
+                className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-md border border-[#222321]/20 text-[#222321] hover:bg-[#EBE5D8] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <span>✓ {cloudUser.displayName.split(' ')[0]}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={authBusy}
+                onClick={() => void handleGoogleAuth()}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-md border border-[#222321]/22 bg-[#FAF8F3] text-[#222321] hover:border-[#D69A4A] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+              >
+                <span>{authBusy ? 'Bağlanıyor…' : 'Google ile Giriş'}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => navigate({view: 'atolye', tab: 'defter'})}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md bg-[#222321] text-[#F4F0E8] hover:bg-[#30312E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Award className="w-3.5 h-3.5 text-[#D69A4A]" />
+              <span>{tpSummary.rank.name}</span>
+              <span className="font-mono text-[#D8BE98] tabular-nums">· {tpSummary.totalTp} TP</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {authNotice && (
+        <div
+          role="status"
+          className="max-w-[1200px] w-full mx-auto px-6 pt-3"
+        >
+          <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-lg bg-[#FAF8F3] border border-[#D69A4A]/50 text-xs text-[#222321]">
+            <span>{authNotice}</span>
+            <button
+              type="button"
+              onClick={() => setAuthNotice(null)}
+              className="text-[#79543B] font-semibold cursor-pointer"
+            >
+              Kapat
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ACTIVE SECTION CONTENT */}
+      <main id="ust" className="flex-1">
+        {route.view === 'ogren' && (
+          <OgrenMasteryView
+            ustalik={ustalik}
+            experienceMode={experienceMode}
+            onChangeExperienceMode={handleSelectExperience}
+            onOpenTool={(slug) => navigate({view: 'product', productSlug: slug})}
+            onGoToGuides={() => navigate({view: 'home'})}
+          />
+        )}
+
+        {route.view === 'mobilya' && (
+          <FurnitureLibraryView
+            ustalik={ustalik}
+            experienceMode={experienceMode}
+            onSendToWorkbench={(modelId) =>
+              navigate({view: 'atolye', tab: 'maliyet', modelId})
+            }
+            onOpenTool={(slug) => navigate({view: 'product', productSlug: slug})}
+          />
+        )}
+
+        {route.view === 'atolye' && (
+          <AtolyeHubView
+            ustalik={ustalik}
+            initialTab={route.tab ?? 'maliyet'}
+            initialModelId={route.modelId ?? null}
+          />
+        )}
+
+        {route.view === 'home' && (
+          <>
+            {/* ============================================================= */}
+            {/* 3 EXPERIENCE MODES — EVDE TEMEL / HOBİ / MARANGOZHANE         */}
+            {/* ============================================================= */}
+            <section className="max-w-[1200px] mx-auto px-6 pt-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3" role="group" aria-label="Atölye deneyim modu seçimi">
+                {EXPERIENCE_MODES.map((m) => {
+                  const active = experienceMode === m.id;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => handleSelectExperience(m.id)}
+                      className={`text-left p-4 rounded-xl border transition-all cursor-pointer ${
+                        active
+                          ? 'bg-[#222321] text-[#F4F0E8] border-[#222321] shadow-sm'
+                          : 'bg-[#FAF8F3] text-[#222321] border-[#222321]/12 hover:border-[#D69A4A]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className={`text-[11px] font-mono ${active ? 'text-[#D69A4A]' : 'text-[#79543B]'}`}>
+                          {m.badge}
+                        </span>
+                        {active && <span className="text-[11px] font-semibold text-[#D69A4A]">✓ Aktif</span>}
+                      </div>
+                      <div className="font-semibold text-base mt-1">{m.title}</div>
+                      <div className={`text-xs mt-1 ${active ? 'text-[#D8BE98]' : 'text-[#595B55]'}`}>
+                        {m.subtitle}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* ============================================================= */}
+            {/* EDITORIAL HERO SECTION — TALAŞ v2                             */}
+            {/* ============================================================= */}
+            <section className="max-w-[1200px] mx-auto px-6 pt-8 pb-12 lg:pt-10 lg:pb-14">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+                {/* Left Editorial Narrative Column */}
+                <div className="lg:col-span-6 flex flex-col justify-between space-y-8 py-2">
+                  <div className="space-y-5">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#595B55]">
+                      <span>{getExperienceMeta(experienceMode).badge}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono tabular-nums">108 3B Makine</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono tabular-nums">5 Temel Beceri</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono tabular-nums">13 Mobilya Planı</span>
+                    </div>
+
+                    <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[3.25rem] leading-[1.06] text-[#222321] tracking-tight">
+                      {getExperienceMeta(experienceMode).heroTitle}
+                    </h1>
+
+                    <p className="text-base sm:text-[1.06rem] text-[#454742] leading-relaxed max-w-[52ch]">
+                      {getExperienceMeta(experienceMode).heroDesc}
+                    </p>
+
+                    <p className="text-xs font-mono tracking-wide text-[#79543B]">
+                      Keşfet → Etkileş → Anla → Uygula → Ustalaş
+                    </p>
+                  </div>
+
+                  <div className="space-y-5">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => navigate({view: 'product', productSlug: 'bosch-gts-254'})}
+                        className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-md bg-[#222321] text-[#F4F0E8] text-sm font-semibold hover:bg-[#30312E] transition-colors cursor-pointer"
+                      >
+                        <Compass className="w-4 h-4 text-[#D69A4A]" aria-hidden="true" />
+                        <span>Bosch GTS 254 · 3B Kılavuzu Başlat</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => navigate({view: 'ogren'})}
+                        className="inline-flex items-center gap-2 px-5 py-3.5 rounded-md border border-[#222321]/22 text-sm font-medium text-[#222321] hover:bg-[#EBE5D8] transition-colors cursor-pointer"
+                      >
+                        <span>Ustalık Parkurları (Öğren)</span>
+                      </button>
+                    </div>
+
+                    {/* Resume / Reference Progress Bar */}
+                    <div className="pt-4 border-t border-[#222321]/12 flex flex-wrap items-center justify-between gap-4 text-xs">
+                      <div className="space-y-0.5">
+                        <div className="text-[#595B55]">
+                          {lastVisitedProduct
+                            ? 'Kaldığın yerden devam et'
+                            : '108 Cihazda 3B Stüdyo ve 2.160 Etkinlik Hazır'}
+                        </div>
+                        <div className="font-medium text-[#222321]">
+                          {resumeProduct.fullName} ·{' '}
+                          <span className="font-mono tabular-nums text-[#79543B]">
+                            Puan {resumeScore.total}/100 · {resumeProgress.inspectedPartIds.length}/
+                            {resumeTotalParts} parça · {resumeScore.completedActivities}/20 görev
+                          </span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => navigate({view: 'product', productSlug: resumeProduct.slug})}
+                        className="inline-flex items-center gap-1.5 font-semibold text-[#79543B] hover:text-[#222321] cursor-pointer"
+                      >
+                        <span>{resumeScore.total > 0 ? 'Devam Et' : 'İncelemeye Başla'}</span>
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right Studio Photograph Showcase */}
+                <div className="lg:col-span-6 relative rounded-lg overflow-hidden border border-[#222321]/12 bg-[#2B2C29] min-h-[300px]">
+                  <img
+                    src={toRelativeAsset(HERO_WORKSHOP_IMAGE)}
+                    alt="TALAŞ modern İskandinav ahşap işleme atölyesi"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover lg:h-full"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#222321]/80 via-[#222321]/15 to-transparent" />
+                  <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4 text-[#F4F0E8]">
+                    <div>
+                      <div className="text-[11px] font-mono text-[#D8BE98]">
+                        01 · REFERANS DİJİTAL KILAVUZ
+                      </div>
+                      <div className="font-editorial text-xl leading-snug">
+                        Bosch GTS 254 Tezgâh Testeresi
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => navigate({view: 'product', productSlug: 'bosch-gts-254'})}
+                      className="px-3.5 py-2 rounded bg-[#D69A4A] text-[#222321] text-xs font-semibold hover:bg-[#E2AA5E] whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      3B İncele
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Unified Ecosystem Quick Strip (TALAŞ v1 + v2 Pillars) */}
+              <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button
+                  type="button"
+                  onClick={() => navigate({view: 'ogren'})}
+                  className="text-left p-5 rounded-lg bg-[#FAF8F3] border border-[#222321]/12 hover:border-[#D69A4A] transition-colors cursor-pointer flex items-center justify-between gap-4"
+                >
+                  <div>
+                    <div className="font-mono text-[11px] text-[#79543B]">ÖĞREN · 25 GÖREV</div>
+                    <div className="font-editorial text-lg text-[#222321] mt-0.5">
+                      5 Temel Ustalık Parkuru
+                    </div>
+                    <div className="text-xs text-[#595B55] mt-1">
+                      Kerf, kavela, 45° gönye, çekmece rayı ve masa kayıt hesabı
+                    </div>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-[#79543B] shrink-0" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => navigate({view: 'mobilya'})}
+                  className="text-left p-5 rounded-lg bg-[#FAF8F3] border border-[#222321]/12 hover:border-[#D69A4A] transition-colors cursor-pointer flex items-center justify-between gap-4"
+                >
+                  <div>
+                    <div className="font-mono text-[11px] text-[#79543B]">MOBİLYA · 13 MODEL</div>
+                    <div className="font-editorial text-lg text-[#222321] mt-0.5">
+                      Mimari İmalat Kütüphanesi
+                    </div>
+                    <div className="text-xs text-[#595B55] mt-1">
+                      3B kesit, milimetrik kesim listesi, gönye açıları ve donanım
+                    </div>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-[#79543B] shrink-0" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => navigate({view: 'atolye', tab: 'maliyet'})}
+                  className="text-left p-5 rounded-lg bg-[#FAF8F3] border border-[#222321]/12 hover:border-[#D69A4A] transition-colors cursor-pointer flex items-center justify-between gap-4"
+                >
+                  <div>
+                    <div className="font-mono text-[11px] text-[#79543B]">ATÖLYE · PLANLAMA</div>
+                    <div className="font-editorial text-lg text-[#222321] mt-0.5">
+                      m³ Maliyet & 2D Levha Paftası
+                    </div>
+                    <div className="text-xs text-[#595B55] mt-1">
+                      Gerçek kereste bütçesi, firesiz levha kesimi ve Ustalık Defteri
+                    </div>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-[#79543B] shrink-0" />
+                </button>
+              </div>
+            </section>
+
+            {/* ============================================================= */}
+            {/* MULTI-CRITERIA WORKSHOP SEARCH & DIRECT PRODUCT LAUNCHER      */}
+            {/* ============================================================= */}
+            <section
+              id="arama"
+              className="border-y border-[#222321]/12 bg-[#EBE5D8]/55 py-10"
+              aria-label="Atölye cihaz arama"
+            >
+              <div className="max-w-[1200px] mx-auto px-6 space-y-5">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="relative flex-1 max-w-2xl">
+                    <Search
+                      className="w-4 h-4 text-[#595B55] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                      aria-hidden="true"
+                    />
+                    <input
+                      type="search"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Marka, model, cihaz türü veya işlem ara (ör. Bosch GTS 254, boyuna kesim, zımpara...)"
+                      aria-label="Marka, model, cihaz türü veya işlem ara"
+                      className="w-full pl-10 pr-10 py-3 rounded-md bg-[#FAF8F3] border border-[#222321]/18 text-sm text-[#222321] placeholder:text-[#6B6D67] focus:border-[#D69A4A] focus:outline-none"
+                    />
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery('')}
+                        aria-label="Aramayı temizle"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#595B55] hover:text-[#222321]"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setShowFilters((v) => !v)}
+                      className={`inline-flex items-center gap-2 px-4 py-3 rounded-md border text-xs font-medium transition-colors cursor-pointer ${
+                        showFilters
+                          ? 'bg-[#222321] text-[#F4F0E8] border-[#222321]'
+                          : 'bg-[#FAF8F3] text-[#222321] border-[#222321]/18 hover:border-[#D69A4A]'
+                      }`}
+                    >
+                      <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Detaylı Filtreler</span>
+                    </button>
+
+                    {hasActiveSearch && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearchQuery('');
+                          setSelectedCategory('all');
+                          setSelectedBrand('all');
+                          setSelectedLevel('all');
+                          setSelectedOperation('all');
+                        }}
+                        className="text-xs font-medium text-[#79543B] hover:text-[#222321] underline underline-offset-4 cursor-pointer"
+                      >
+                        Sıfırla
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {showFilters && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+                    <label className="block space-y-1 text-xs text-[#4E504B]">
+                      <span>Kategori</span>
+                      <select
+                        value={selectedCategory}
+                        onChange={(e) => setSelectedCategory(e.target.value)}
+                        className="w-full px-3 py-2.5 rounded-md bg-[#FAF8F3] border border-[#222321]/18 text-sm text-[#222321]"
+                      >
+                        <option value="all">Tüm Kategoriler (9)</option>
+                        {CATALOG_CATEGORIES.map((c) => (
+                          <option key={c.slug} value={c.slug}>
+                            {c.number}. {c.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="block space-y-1 text-xs text-[#4E504B]">
+                      <span>Marka</span>
+                      <select
+                        value={selectedBrand}
+                        onChange={(e) => setSelectedBrand(e.target.value)}
+                        className="w-full px-3 py-2.5 rounded-md bg-[#FAF8F3] border border-[#222321]/18 text-sm text-[#222321]"
+                      >
+                        <option value="all">Tüm Markalar ({ALL_BRANDS.length})</option>
+                        {ALL_BRANDS.map((brand) => (
+                          <option key={brand} value={brand}>
+                            {brand}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="block space-y-1 text-xs text-[#4E504B]">
+                      <span>İşlem Türü</span>
+                      <select
+                        value={selectedOperation}
+                        onChange={(e) => setSelectedOperation(e.target.value)}
+                        className="w-full px-3 py-2.5 rounded-md bg-[#FAF8F3] border border-[#222321]/18 text-sm text-[#222321]"
+                      >
+                        <option value="all">Tüm İşlemler</option>
+                        {ALL_OPERATIONS.map((op) => (
+                          <option key={op} value={op}>
+                            {op}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="block space-y-1 text-xs text-[#4E504B]">
+                      <span>Öğrenme Seviyesi</span>
+                      <select
+                        value={selectedLevel}
+                        onChange={(e) => setSelectedLevel(e.target.value)}
+                        className="w-full px-3 py-2.5 rounded-md bg-[#FAF8F3] border border-[#222321]/18 text-sm text-[#222321]"
+                      >
+                        <option value="all">Tüm Seviyeler</option>
+                        <option value="Başlangıç">Başlangıç</option>
+                        <option value="Orta">Orta</option>
+                        <option value="İleri">İleri</option>
+                      </select>
+                    </label>
+                  </div>
+                )}
+
+                {hasActiveSearch && (
+                  <div className="pt-2 space-y-4">
+                    <div className="text-xs font-mono text-[#595B55]">
+                      {filteredProducts.length} / {ALL_PRODUCTS.length} cihaz eşleşti
+                    </div>
+
+                    {filteredProducts.length === 0 ? (
+                      <div className="p-8 rounded-lg bg-[#FAF8F3] border border-[#222321]/12 text-center text-sm text-[#555752]">
+                        Arama ölçütlerine uygun cihaz bulunamadı. Filtreleri gevşeterek tekrar deneyebilirsin.
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {filteredProducts.slice(0, 18).map((product) => (
+                          <ProductCard
+                            key={product.slug}
+                            product={product}
+                            onOpen={() => navigate({view: 'product', productSlug: product.slug})}
+                          />
+                        ))}
+                      </div>
+                    )}
+                    {filteredProducts.length > 18 && (
+                      <p className="text-xs text-[#595B55]">
+                        İlk 18 sonuç gösteriliyor. Aramanı daraltarak aradığın modele doğrudan ulaşabilirsin.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            </section>
+
+            {/* ============================================================= */}
+            {/* 9 THEMATIC WORKSHOP CATEGORIES (01 - 09)                      */}
+            {/* ============================================================= */}
+            <section id="kategoriler" className="max-w-[1200px] mx-auto px-6 py-16 space-y-10">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div className="space-y-2">
+                  <div className="text-xs font-mono text-[#79543B]">ATÖLYE BÖLÜMLERİ · 01 — 09</div>
+                  <h2 className="font-editorial text-3xl sm:text-4xl text-[#222321]">
+                    Tematik Makine ve Alet Kütüphanesi
+                  </h2>
+                </div>
+                <div className="text-xs font-mono tabular-nums text-[#595B55]">
+                  {ALL_TYPES.length} cihaz türü · {ALL_PRODUCTS.length} bağımsız ürün sayfası
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {CATALOG_CATEGORIES.map((cat) => {
+                  const productCount = cat.types.reduce((s, t) => s + t.products.length, 0);
+                  const readyCount = cat.types.reduce(
+                    (s, t) => s + t.products.filter((p) => p.hasInteractive3D).length,
+                    0
+                  );
+
+                  return (
+                    <article
+                      key={cat.id}
+                      className="hc-surface group bg-[#FAF8F3] border border-[#222321]/12 rounded-lg overflow-hidden flex flex-col justify-between transition-transform duration-200 hover:-translate-y-0.5 hover:border-[#D69A4A]"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => navigate({view: 'category', categorySlug: cat.slug})}
+                        className="text-left flex-1 flex flex-col cursor-pointer"
+                      >
+                        <div className="aspect-[4/3] w-full overflow-hidden bg-[#2B2C29] relative">
+                          {cat.coverImage ? (
+                            <img
+                              src={toRelativeAsset(cat.coverImage)}
+                              alt={cat.name}
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                            />
+                          ) : (
+                            <CategoryBlueprintVisual
+                              variant={cat.blueprintVariant || 'dust'}
+                              categoryNumber={cat.number}
+                            />
+                          )}
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#222321]/55 via-transparent to-transparent" />
+                          <span className="absolute top-3.5 left-4 font-mono text-xs font-medium text-[#F4F0E8] bg-[#222321]/75 px-2 py-0.5 rounded">
+                            {cat.number}
+                          </span>
+                        </div>
+
+                        <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
+                          <div className="space-y-2">
+                            <h3 className="font-editorial text-xl text-[#222321] group-hover:text-[#79543B] transition-colors">
+                              {cat.name}
+                            </h3>
+                            <p className="text-sm text-[#4E504B] leading-relaxed">{cat.description}</p>
+                          </div>
+
+                          <div className="pt-3 border-t border-[#222321]/10 flex items-center justify-between text-xs text-[#595B55] font-mono tabular-nums">
+                            <span>
+                              {cat.types.length} tür · {productCount} model
+                            </span>
+                            <span className={readyCount > 0 ? 'text-[#79543B] font-semibold' : ''}>
+                              {readyCount}/{productCount} 3B Hazır
+                            </span>
+                          </div>
+                        </div>
+                      </button>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* ============================================================= */}
+            {/* ARCHITECTURE & STANDALONE HTML BAND                           */}
+            {/* ============================================================= */}
+            <section className="border-t border-[#222321]/12 bg-[#222321] text-[#F4F0E8] py-14">
+              <div className="max-w-[1200px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div className="lg:col-span-7 space-y-3">
+                  <div className="text-xs font-mono text-[#D69A4A]">
+                    TALAŞ v2 · EMREUNLENEN.COM/TALAS İÇİN HAZIR MİMARİ
+                  </div>
+                  <h2 className="font-editorial text-2xl sm:text-3xl text-[#F4F0E8]">
+                    172 Bağımsız HTML Sayfası ve Modüler 3B Motor
+                  </h2>
+                  <p className="text-sm text-[#F4F0E8]/75 leading-relaxed max-w-2xl">
+                    Tüm kütüphane göreli bağlantılarla çalışan <span className="font-mono">kilavuzlar/</span>{' '}
+                    klasöründe 1 ana katalog, 9 kategori, 54 cihaz türü ve 108 ürün sayfası olarak
+                    üretilmiştir. 54 cihaz türünün tamamı özgün 3B PBR model, canlı çalışma animasyonu
+                    ve 20 oyunlaştırılmış görevle hazırdır.
+                  </p>
+                </div>
+                <div className="lg:col-span-5 flex flex-wrap gap-3 lg:justify-end">
+                  <a
+                    href="./kilavuzlar/index.html"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-[#F4F0E8] text-[#222321] text-xs font-semibold hover:bg-[#D8BE98]"
+                  >
+                    <span>kilavuzlar/index.html</span>
+                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
+                  <a
+                    href="./kilavuzlar/progress.json"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md border border-[#F4F0E8]/22 text-xs text-[#F4F0E8] hover:border-[#D69A4A]"
+                  >
+                    <span>progress.json</span>
+                  </a>
+                  <a
+                    href="./kilavuzlar/catalog.json"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md border border-[#F4F0E8]/22 text-xs text-[#F4F0E8] hover:border-[#D69A4A]"
+                  >
+                    <span>catalog.json</span>
+                  </a>
+                </div>
+              </div>
+            </section>
+          </>
+        )}
+      </main>
+
+      <footer className="bg-[#F4F0E8] border-t border-[#222321]/12 py-8">
+        <div className="max-w-[1200px] mx-auto px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#595B55]">
+          <div>
+            TALAŞ v2 · Ustalık Defteri & İnteraktif 3B Atölye Akademisi · İlerleme bu tarayıcıda tutulur.
+          </div>
+          <div>
+            Eğitim amaçlı ölçü ve 3B atölye alıştırmalarıdır; gerçek makine güvenliği sertifikası yerine geçmez.
+          </div>
+        </div>
+      </footer>
+
+      <TalasExportModal open={exportOpen} onClose={() => setExportOpen(false)} />
+
+      {/* Help & Safety Dialog (preserving TALAŞ v1 guidance) */}
+      {helpOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-[#222321]/65 flex items-center justify-center p-4"
+          onClick={() => setHelpOpen(false)}
+        >
+          <div
+            className="bg-[#FAF8F3] border border-[#222321]/16 rounded-xl max-w-lg w-full p-6 space-y-4 text-[#222321]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="font-editorial text-xl">Yardım, Kısayollar ve Güvenlik</h3>
+              <button
+                type="button"
+                onClick={() => setHelpOpen(false)}
+                className="p-1 text-[#595B55] hover:text-[#222321] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <ul className="space-y-2 text-xs text-[#30312E] list-disc pl-5 leading-relaxed">
+              <li>
+                <strong>3B Sahne Kontrolü:</strong> Sol tuşla sürükleyip 360° döndür, tekerlekle
+                yakınlaştır, parçaların üzerine tıklayarak işlevini ve güvenlik kurallarını incele.
+              </li>
+              <li>
+                <strong>Öğren Parkurları:</strong> 5 temel ahşap işleme parkurunda kerf, kavela,
+                gönye, ray boşluğu ve masa kayıt hesaplarını çözerek Ustalık Puanı (TP) kazan.
+              </li>
+              <li>
+                <strong>Mobilya & Atölye:</strong> 13 mimari mobilya modelini 3B incele, kesim
+                listesini tek tıkla m³ kereste bütçesi ve 2D levha paftasına aktar.
+              </li>
+              <li>
+                <strong>Orijinal Fotoğraf & .GLB:</strong> Her cihaz kartında "Fotoğraf Eşleştir"
+                düğmesiyle orijinal ürün görselini, 3B Stüdyo içinde kendi .GLB modelini yükleyebilirsin.
+              </li>
+            </ul>
+            <p className="text-xs text-[#79543B] bg-[#F4F0E8] p-3 rounded-lg border border-[#222321]/10">
+              TALAŞ eğitim amaçlı bir simülasyon ve planlama platformudur; gerçek elektrikli makine
+              kullanımı için resmi yeterlilik belgesi yerine geçmez.
+            </p>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setHelpOpen(false)}
+                className="px-4 py-2 rounded-md bg-[#222321] text-[#F4F0E8] text-xs font-semibold cursor-pointer"
+              >
+                Kapat
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      <DigitalTutorWidget
+        experienceMode={experienceMode}
+        activeContextLabel={
+          route.view === 'home'
+            ? '3B Kılavuzlar (108 Cihaz)'
+            : route.view === 'ogren'
+              ? 'Öğren (Temel Beceriler)'
+              : route.view === 'mobilya'
+                ? 'Mobilya Kütüphanesi'
+                : 'Atölye'
+        }
+      />
+    </div>
+  );
+}
+
+function ProductCard({product, onOpen}: {product: ProductEntry; onOpen: () => void}) {
+  return (
+    <div className="hc-surface bg-[#FAF8F3] border border-[#222321]/12 rounded-lg overflow-hidden flex flex-col justify-between hover:border-[#D69A4A] transition-colors">
+      <div className="p-3 pb-0">
+        <ProductThumbnail product={product} />
+      </div>
+      <div className="p-5 pt-3.5 flex-1 flex flex-col justify-between gap-4">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2 text-xs text-[#595B55]">
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#222321]">
+              <span
+                className="w-2.5 h-2.5 rounded-xs shrink-0"
+                style={{backgroundColor: product.palette.primary}}
+              />
+              {product.brand}
+            </span>
+            <span className="font-mono text-[11px]">{product.learningLevel}</span>
+          </div>
+          <h3 className="font-editorial text-lg text-[#222321] leading-snug">{product.fullName}</h3>
+          <p className="text-xs text-[#4E504B] leading-relaxed">{product.summary}</p>
+        </div>
+
+        <div className="pt-3 border-t border-[#222321]/10 flex items-center justify-between gap-3 text-xs">
+          <span
+            className={`font-mono text-[11px] ${
+              product.hasInteractive3D ? 'text-[#79543B] font-semibold' : 'text-[#595B55]'
+            }`}
+          >
+            {STATUS_LABELS_TR[product.status]}
+          </span>
+          <div className="flex items-center gap-3">
+            <a
+              href={`./${product.relativeHtmlPath}`}
+              className="text-[#595B55] hover:text-[#222321] underline underline-offset-2"
+              title="Bağımsız HTML sayfası"
+            >
+              HTML
+            </a>
+            <button
+              type="button"
+              onClick={onOpen}
+              className="font-semibold text-[#222321] hover:text-[#79543B] inline-flex items-center gap-1 cursor-pointer"
+            >
+              <span>{product.hasInteractive3D ? '3B Aç' : 'İncele'}</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CategoryDetailView({
+  category,
+  onBack,
+  onOpenProduct,
+}: {
+  category: CategoryEntry;
+  onBack: () => void;
+  onOpenProduct: (slug: string) => void;
+}) {
+  return (
+    <div className="min-h-screen bg-[#F4F0E8] text-[#222321]">
+      <header className="sticky top-0 z-20 bg-[#F4F0E8]/95 border-b border-[#222321]/12">
+        <div className="max-w-[1200px] mx-auto px-6 h-16 flex items-center justify-between gap-6">
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#30312E] hover:text-[#222321] whitespace-nowrap cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            <span>Tüm Kategoriler</span>
+          </button>
+
+          <span className="font-editorial text-base font-medium text-[#222321] truncate">
+            {category.number}. {category.name}
+          </span>
+
+          <a
+            href={`./kilavuzlar/${category.slug}/index.html`}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#595B55] hover:text-[#222321] whitespace-nowrap"
+          >
+            <span>Kategori HTML</span>
+            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+          </a>
+        </div>
+      </header>
+
+      <main className="max-w-[1200px] mx-auto px-6 py-12 space-y-12">
+        <section className="space-y-3 pb-8 border-b border-[#222321]/12">
+          <div className="text-xs font-mono text-[#79543B]">
+            KATEGORİ {category.number} · {category.types.length} CİHAZ TÜRÜ ·{' '}
+            {category.types.reduce((s, t) => s + t.products.length, 0)} MODEL
+          </div>
+          <h1 className="font-editorial text-4xl sm:text-5xl text-[#222321]">{category.name}</h1>
+          <p className="text-base text-[#4A4C47] max-w-2xl leading-relaxed">{category.description}</p>
+        </section>
+
+        <div className="space-y-10">
+          {category.types.map((type) => (
+            <section key={type.slug} className="space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+                <div>
+                  <h2 className="font-editorial text-2xl text-[#222321]">
+                    <span className="font-mono text-sm text-[#79543B] mr-2.5">{type.number}</span>
+                    {type.name}
+                  </h2>
+                  <p className="text-sm text-[#555752] mt-1">{type.description}</p>
+                </div>
+                <div className="text-xs text-[#595B55] whitespace-nowrap">
+                  <span>{type.learningLevel}</span>
+                  <span aria-hidden="true" className="mx-1.5">
+                    ·
+                  </span>
+                  <a
+                    href={`./kilavuzlar/${category.slug}/${type.slug}/index.html`}
+                    className="underline underline-offset-2 hover:text-[#222321]"
+                  >
+                    Tür HTML Sayfası
+                  </a>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {type.products.map((product) => (
+                  <ProductCard
+                    key={product.slug}
+                    product={product}
+                    onOpen={() => onOpenProduct(product.slug)}
+                  />
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      </main>
+    </div>
+  );
+}

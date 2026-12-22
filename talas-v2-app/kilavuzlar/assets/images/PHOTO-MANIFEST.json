@@ -1,0 +1,1088 @@
+{
+  "totalProducts": 108,
+  "matchedJpgCount": 4,
+  "categoryPhotosCount": 9,
+  "howToMatch": "Her ürünün orijinal üretici fotoğrafını kilavuzlar/assets/images/{slug}.jpg yoluna kaydedip `npx tsx scripts/generate-kilavuzlar.mjs` çalıştırdığınızda 172 HTML sayfasının tamamı otomatik eşleşir.",
+  "items": [
+    {
+      "slug": "bosch-gts-254",
+      "fullName": "Bosch GTS 254",
+      "brand": "Bosch",
+      "typeName": "Tezgâh Testeresi",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-gts-254.jpg",
+      "matchedPhoto": true,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-gts-254.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20GTS%20254%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-te-ts-10-t",
+      "fullName": "Einhell TE-TS 10 T",
+      "brand": "Einhell",
+      "typeName": "Tezgâh Testeresi",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-te-ts-10-t.jpg",
+      "matchedPhoto": true,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-te-ts-10-t.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TE-TS%2010%20T%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-gcm-8-sjl",
+      "fullName": "Bosch GCM 8 SJL",
+      "brand": "Bosch",
+      "typeName": "Kızaklı Gönye Testeresi",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-gcm-8-sjl.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-gcm-8-sjl.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20GCM%208%20SJL%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-tc-sm-2534-1-dual",
+      "fullName": "Einhell TC-SM 2534/1 Dual",
+      "brand": "Einhell",
+      "typeName": "Kızaklı Gönye Testeresi",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-tc-sm-2534-1-dual.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-tc-sm-2534-1-dual.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TC-SM%202534%2F1%20Dual%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "scheppach-hbs261",
+      "fullName": "Scheppach HBS261",
+      "brand": "Scheppach",
+      "typeName": "Şerit Testere",
+      "targetPhotoPath": "kilavuzlar/assets/images/scheppach-hbs261.jpg",
+      "matchedPhoto": true,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/scheppach-hbs261.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Scheppach%20HBS261%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-tc-sb-200-1",
+      "fullName": "Einhell TC-SB 200/1",
+      "brand": "Einhell",
+      "typeName": "Şerit Testere",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-tc-sb-200-1.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-tc-sb-200-1.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TC-SB%20200%2F1%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "scheppach-sd1600v",
+      "fullName": "Scheppach SD1600V",
+      "brand": "Scheppach",
+      "typeName": "Tezgâh Tipi Kıl Testere",
+      "targetPhotoPath": "kilavuzlar/assets/images/scheppach-sd1600v.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/scheppach-sd1600v.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Scheppach%20SD1600V%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-tc-ss-405-e",
+      "fullName": "Einhell TC-SS 405 E",
+      "brand": "Einhell",
+      "typeName": "Tezgâh Tipi Kıl Testere",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-tc-ss-405-e.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-tc-ss-405-e.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TC-SS%20405%20E%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-tc-sp-204-2",
+      "fullName": "Einhell TC-SP 204/2",
+      "brand": "Einhell",
+      "typeName": "Kombine Planya ve Kalınlık Makinesi",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-tc-sp-204-2.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-tc-sp-204-2.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TC-SP%20204%2F2%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "scheppach-hms850",
+      "fullName": "Scheppach HMS850",
+      "brand": "Scheppach",
+      "typeName": "Kombine Planya ve Kalınlık Makinesi",
+      "targetPhotoPath": "kilavuzlar/assets/images/scheppach-hms850.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/scheppach-hms850.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Scheppach%20HMS850%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "makita-2012nb",
+      "fullName": "Makita 2012NB",
+      "brand": "Makita",
+      "typeName": "Bağımsız Kalınlık Makinesi",
+      "targetPhotoPath": "kilavuzlar/assets/images/makita-2012nb.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/makita-2012nb.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Makita%202012NB%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "scheppach-plm1800",
+      "fullName": "Scheppach PLM1800",
+      "brand": "Scheppach",
+      "typeName": "Bağımsız Kalınlık Makinesi",
+      "targetPhotoPath": "kilavuzlar/assets/images/scheppach-plm1800.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/scheppach-plm1800.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Scheppach%20PLM1800%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-pbd-40",
+      "fullName": "Bosch PBD 40",
+      "brand": "Bosch",
+      "typeName": "Sütunlu Matkap",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-pbd-40.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-pbd-40.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20PBD%2040%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-tc-bd-450",
+      "fullName": "Einhell TC-BD 450",
+      "brand": "Einhell",
+      "typeName": "Sütunlu Matkap",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-tc-bd-450.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-tc-bd-450.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TC-BD%20450%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "scheppach-hf50",
+      "fullName": "Scheppach HF50",
+      "brand": "Scheppach",
+      "typeName": "Tezgâh Tipi Freze",
+      "targetPhotoPath": "kilavuzlar/assets/images/scheppach-hf50.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/scheppach-hf50.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Scheppach%20HF50%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "scheppach-hf60",
+      "fullName": "Scheppach HF60",
+      "brand": "Scheppach",
+      "typeName": "Tezgâh Tipi Freze",
+      "targetPhotoPath": "kilavuzlar/assets/images/scheppach-hf60.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/scheppach-hf60.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Scheppach%20HF60%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-tc-ww-1000-1",
+      "fullName": "Einhell TC-WW 1000/1",
+      "brand": "Einhell",
+      "typeName": "Ahşap Tornası",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-tc-ww-1000-1.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-tc-ww-1000-1.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TC-WW%201000%2F1%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "scheppach-dm600-vario",
+      "fullName": "Scheppach DM600 Vario",
+      "brand": "Scheppach",
+      "typeName": "Ahşap Tornası",
+      "targetPhotoPath": "kilavuzlar/assets/images/scheppach-dm600-vario.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/scheppach-dm600-vario.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Scheppach%20DM600%20Vario%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "scheppach-bts800",
+      "fullName": "Scheppach BTS800",
+      "brand": "Scheppach",
+      "typeName": "Bant ve Disk Zımpara",
+      "targetPhotoPath": "kilavuzlar/assets/images/scheppach-bts800.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/scheppach-bts800.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Scheppach%20BTS800%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-tc-us-380",
+      "fullName": "Einhell TC-US 380",
+      "brand": "Einhell",
+      "typeName": "Bant ve Disk Zımpara",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-tc-us-380.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-tc-us-380.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TC-US%20380%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "scheppach-osm100",
+      "fullName": "Scheppach OSM100",
+      "brand": "Scheppach",
+      "typeName": "Salınımlı Silindir Zımpara",
+      "targetPhotoPath": "kilavuzlar/assets/images/scheppach-osm100.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/scheppach-osm100.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Scheppach%20OSM100%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "scheppach-osm600",
+      "fullName": "Scheppach OSM600",
+      "brand": "Scheppach",
+      "typeName": "Salınımlı Silindir Zımpara",
+      "targetPhotoPath": "kilavuzlar/assets/images/scheppach-osm600.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/scheppach-osm600.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Scheppach%20OSM600%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "scheppach-tiger-2000s",
+      "fullName": "Scheppach TIGER 2000S",
+      "brand": "Scheppach",
+      "typeName": "Sulu Bileme Makinesi",
+      "targetPhotoPath": "kilavuzlar/assets/images/scheppach-tiger-2000s.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/scheppach-tiger-2000s.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Scheppach%20TIGER%202000S%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-tc-wd-200-150",
+      "fullName": "Einhell TC-WD 200/150",
+      "brand": "Einhell",
+      "typeName": "Sulu Bileme Makinesi",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-tc-wd-200-150.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-tc-wd-200-150.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TC-WD%20200%2F150%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-gks-190",
+      "fullName": "Bosch GKS 190",
+      "brand": "Bosch",
+      "typeName": "El Tipi Daire Testere",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-gks-190.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-gks-190.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20GKS%20190%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "makita-hs7601",
+      "fullName": "Makita HS7601",
+      "brand": "Makita",
+      "typeName": "El Tipi Daire Testere",
+      "targetPhotoPath": "kilavuzlar/assets/images/makita-hs7601.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/makita-hs7601.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Makita%20HS7601%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "scheppach-pl55",
+      "fullName": "Scheppach PL55",
+      "brand": "Scheppach",
+      "typeName": "Raylı Dalma Testere",
+      "targetPhotoPath": "kilavuzlar/assets/images/scheppach-pl55.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/scheppach-pl55.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Scheppach%20PL55%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-gkt-55-gce",
+      "fullName": "Bosch GKT 55 GCE",
+      "brand": "Bosch",
+      "typeName": "Raylı Dalma Testere",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-gkt-55-gce.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-gkt-55-gce.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20GKT%2055%20GCE%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-gst-8000-e",
+      "fullName": "Bosch GST 8000 E",
+      "brand": "Bosch",
+      "typeName": "Dekupaj Testere",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-gst-8000-e.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-gst-8000-e.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20GST%208000%20E%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-tc-js-80-1",
+      "fullName": "Einhell TC-JS 80/1",
+      "brand": "Einhell",
+      "typeName": "Dekupaj Testere",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-tc-js-80-1.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-tc-js-80-1.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TC-JS%2080%2F1%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-gsa-1100-e",
+      "fullName": "Bosch GSA 1100 E",
+      "brand": "Bosch",
+      "typeName": "Tilki Kuyruğu Testere",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-gsa-1100-e.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-gsa-1100-e.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20GSA%201100%20E%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-te-ap-18-22-li",
+      "fullName": "Einhell TE-AP 18/22 Li",
+      "brand": "Einhell",
+      "typeName": "Tilki Kuyruğu Testere",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-te-ap-18-22-li.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-te-ap-18-22-li.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TE-AP%2018%2F22%20Li%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-gop-30-28",
+      "fullName": "Bosch GOP 30-28",
+      "brand": "Bosch",
+      "typeName": "Salınımlı Çok Amaçlı Kesici",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-gop-30-28.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-gop-30-28.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20GOP%2030-28%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-tc-mg-250-ce",
+      "fullName": "Einhell TC-MG 250 CE",
+      "brand": "Einhell",
+      "typeName": "Salınımlı Çok Amaçlı Kesici",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-tc-mg-250-ce.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-tc-mg-250-ce.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TC-MG%20250%20CE%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-pof-1200-ae",
+      "fullName": "Bosch POF 1200 AE",
+      "brand": "Bosch",
+      "typeName": "Dik Freze",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-pof-1200-ae.jpg",
+      "matchedPhoto": true,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-pof-1200-ae.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20POF%201200%20AE%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-tc-ro-1155-e",
+      "fullName": "Einhell TC-RO 1155 E",
+      "brand": "Einhell",
+      "typeName": "Dik Freze",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-tc-ro-1155-e.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-tc-ro-1155-e.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TC-RO%201155%20E%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-gkf-550",
+      "fullName": "Bosch GKF 550",
+      "brand": "Bosch",
+      "typeName": "Kenar Frezesi",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-gkf-550.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-gkf-550.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20GKF%20550%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "makita-rt0702c",
+      "fullName": "Makita RT0702C",
+      "brand": "Makita",
+      "typeName": "Kenar Frezesi",
+      "targetPhotoPath": "kilavuzlar/assets/images/makita-rt0702c.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/makita-rt0702c.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Makita%20RT0702C%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-te-bj-900",
+      "fullName": "Einhell TE-BJ 900",
+      "brand": "Einhell",
+      "typeName": "Bisküvi Frezesi",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-te-bj-900.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-te-bj-900.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TE-BJ%20900%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-te-bj-18-li",
+      "fullName": "Einhell TE-BJ 18 Li",
+      "brand": "Einhell",
+      "typeName": "Bisküvi Frezesi",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-te-bj-18-li.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-te-bj-18-li.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TE-BJ%2018%20Li%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-pho-2000",
+      "fullName": "Bosch PHO 2000",
+      "brand": "Bosch",
+      "typeName": "Elektrikli El Planyası",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-pho-2000.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-pho-2000.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20PHO%202000%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-te-pl-18-82-li",
+      "fullName": "Einhell TE-PL 18/82 Li",
+      "brand": "Einhell",
+      "typeName": "Elektrikli El Planyası",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-te-pl-18-82-li.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-te-pl-18-82-li.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TE-PL%2018%2F82%20Li%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-gsb-183-li",
+      "fullName": "Bosch GSB 183-LI",
+      "brand": "Bosch",
+      "typeName": "Akülü Matkap ve Vidalama",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-gsb-183-li.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-gsb-183-li.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20GSB%20183-LI%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-tc-cd-18-35-li",
+      "fullName": "Einhell TC-CD 18/35 Li",
+      "brand": "Einhell",
+      "typeName": "Akülü Matkap ve Vidalama",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-tc-cd-18-35-li.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-tc-cd-18-35-li.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TC-CD%2018%2F35%20Li%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-gdr-18v-160",
+      "fullName": "Bosch GDR 18V-160",
+      "brand": "Bosch",
+      "typeName": "Darbeli Vidalama",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-gdr-18v-160.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-gdr-18v-160.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20GDR%2018V-160%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-te-ci-18-1-li",
+      "fullName": "Einhell TE-CI 18/1 Li",
+      "brand": "Einhell",
+      "typeName": "Darbeli Vidalama",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-te-ci-18-1-li.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-te-ci-18-1-li.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TE-CI%2018%2F1%20Li%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-gsb-13-re",
+      "fullName": "Bosch GSB 13 RE",
+      "brand": "Bosch",
+      "typeName": "Kablolu Darbeli Matkap",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-gsb-13-re.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-gsb-13-re.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20GSB%2013%20RE%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-tc-id-650-e",
+      "fullName": "Einhell TC-ID 650 E",
+      "brand": "Einhell",
+      "typeName": "Kablolu Darbeli Matkap",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-tc-id-650-e.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-tc-id-650-e.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TC-ID%20650%20E%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "dremel-3000",
+      "fullName": "Dremel 3000",
+      "brand": "Dremel",
+      "typeName": "Hassas Gravür ve Oyma Motoru",
+      "targetPhotoPath": "kilavuzlar/assets/images/dremel-3000.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/dremel-3000.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Dremel%203000%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "dremel-4250",
+      "fullName": "Dremel 4250",
+      "brand": "Dremel",
+      "typeName": "Hassas Gravür ve Oyma Motoru",
+      "targetPhotoPath": "kilavuzlar/assets/images/dremel-4250.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/dremel-4250.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Dremel%204250%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "kreg-kphj320",
+      "fullName": "Kreg KPHJ320",
+      "brand": "Kreg",
+      "typeName": "Gizli Vida Deliği Açma Aparatı",
+      "targetPhotoPath": "kilavuzlar/assets/images/kreg-kphj320.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/kreg-kphj320.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Kreg%20KPHJ320%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "wolfcraft-undercover-jig-4642000",
+      "fullName": "Wolfcraft Undercover Jig 4642000",
+      "brand": "Wolfcraft",
+      "typeName": "Gizli Vida Deliği Açma Aparatı",
+      "targetPhotoPath": "kilavuzlar/assets/images/wolfcraft-undercover-jig-4642000.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/wolfcraft-undercover-jig-4642000.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Wolfcraft%20Undercover%20Jig%204642000%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "milescraft-jointmate-1319",
+      "fullName": "Milescraft JointMate 1319",
+      "brand": "Milescraft",
+      "typeName": "Ahşap Dübel Bağlantı Aparatı",
+      "targetPhotoPath": "kilavuzlar/assets/images/milescraft-jointmate-1319.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/milescraft-jointmate-1319.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Milescraft%20JointMate%201319%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "wolfcraft-3750000",
+      "fullName": "Wolfcraft 3750000",
+      "brand": "Wolfcraft",
+      "typeName": "Ahşap Dübel Bağlantı Aparatı",
+      "targetPhotoPath": "kilavuzlar/assets/images/wolfcraft-3750000.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/wolfcraft-3750000.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Wolfcraft%203750000%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-gex-125-1-ae",
+      "fullName": "Bosch GEX 125-1 AE",
+      "brand": "Bosch",
+      "typeName": "Eksantrik Zımpara",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-gex-125-1-ae.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-gex-125-1-ae.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20GEX%20125-1%20AE%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-te-rs-40-e",
+      "fullName": "Einhell TE-RS 40 E",
+      "brand": "Einhell",
+      "typeName": "Eksantrik Zımpara",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-te-rs-40-e.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-te-rs-40-e.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TE-RS%2040%20E%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-gss-23-ae",
+      "fullName": "Bosch GSS 23 AE",
+      "brand": "Bosch",
+      "typeName": "Titreşimli Zımpara",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-gss-23-ae.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-gss-23-ae.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20GSS%2023%20AE%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-te-os-2520-e",
+      "fullName": "Einhell TE-OS 2520 E",
+      "brand": "Einhell",
+      "typeName": "Titreşimli Zımpara",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-te-os-2520-e.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-te-os-2520-e.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TE-OS%202520%20E%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-pbs-75-a",
+      "fullName": "Bosch PBS 75 A",
+      "brand": "Bosch",
+      "typeName": "Bant Zımpara",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-pbs-75-a.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-pbs-75-a.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20PBS%2075%20A%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-te-bs-8540-e",
+      "fullName": "Einhell TE-BS 8540 E",
+      "brand": "Einhell",
+      "typeName": "Bant Zımpara",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-te-bs-8540-e.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-te-bs-8540-e.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TE-BS%208540%20E%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-psm-200-aes",
+      "fullName": "Bosch PSM 200 AES",
+      "brand": "Bosch",
+      "typeName": "Delta Zımpara",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-psm-200-aes.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-psm-200-aes.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20PSM%20200%20AES%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-te-os-1320",
+      "fullName": "Einhell TE-OS 1320",
+      "brand": "Einhell",
+      "typeName": "Delta Zımpara",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-te-os-1320.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-te-os-1320.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TE-OS%201320%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-gws-750",
+      "fullName": "Bosch GWS 750",
+      "brand": "Bosch",
+      "typeName": "Avuç Taşlama",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-gws-750.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-gws-750.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20GWS%20750%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-tc-ag-125",
+      "fullName": "Einhell TC-AG 125",
+      "brand": "Einhell",
+      "typeName": "Avuç Taşlama",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-tc-ag-125.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-tc-ag-125.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TC-AG%20125%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "scheppach-dc500",
+      "fullName": "Scheppach DC500",
+      "brand": "Scheppach",
+      "typeName": "Merkezi Talaş Emiş Sistemi",
+      "targetPhotoPath": "kilavuzlar/assets/images/scheppach-dc500.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/scheppach-dc500.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Scheppach%20DC500%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-te-ve-550-2-a",
+      "fullName": "Einhell TE-VE 550/2 A",
+      "brand": "Einhell",
+      "typeName": "Merkezi Talaş Emiş Sistemi",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-te-ve-550-2-a.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-te-ve-550-2-a.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TE-VE%20550%2F2%20A%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-gas-12-25-pl",
+      "fullName": "Bosch GAS 12-25 PL",
+      "brand": "Bosch",
+      "typeName": "Islak Kuru Atölye Süpürgesi",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-gas-12-25-pl.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-gas-12-25-pl.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20GAS%2012-25%20PL%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-tc-vc-1930-s",
+      "fullName": "Einhell TC-VC 1930 S",
+      "brand": "Einhell",
+      "typeName": "Islak Kuru Atölye Süpürgesi",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-tc-vc-1930-s.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-tc-vc-1930-s.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TC-VC%201930%20S%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "scheppach-hda-14",
+      "fullName": "Scheppach HDA-14",
+      "brand": "Scheppach",
+      "typeName": "Ortam Hava Filtreleme Sistemi",
+      "targetPhotoPath": "kilavuzlar/assets/images/scheppach-hda-14.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/scheppach-hda-14.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Scheppach%20HDA-14%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "record-power-ac400",
+      "fullName": "Record Power AC400",
+      "brand": "Record Power",
+      "typeName": "Ortam Hava Filtreleme Sistemi",
+      "targetPhotoPath": "kilavuzlar/assets/images/record-power-ac400.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/record-power-ac400.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Record%20Power%20AC400%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-tc-ac-190-24-8",
+      "fullName": "Einhell TC-AC 190/24/8",
+      "brand": "Einhell",
+      "typeName": "Hava Kompresörü",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-tc-ac-190-24-8.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-tc-ac-190-24-8.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TC-AC%20190%2F24%2F8%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-tc-ac-270-50-10",
+      "fullName": "Einhell TC-AC 270/50/10",
+      "brand": "Einhell",
+      "typeName": "Hava Kompresörü",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-tc-ac-270-50-10.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-tc-ac-270-50-10.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TC-AC%20270%2F50%2F10%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "makita-af506",
+      "fullName": "Makita AF506",
+      "brand": "Makita",
+      "typeName": "Havalı Çivi Tabancası",
+      "targetPhotoPath": "kilavuzlar/assets/images/makita-af506.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/makita-af506.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Makita%20AF506%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-tc-pn-50",
+      "fullName": "Einhell TC-PN 50",
+      "brand": "Einhell",
+      "typeName": "Havalı Çivi Tabancası",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-tc-pn-50.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-tc-pn-50.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TC-PN%2050%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-fixetto-18-50-n",
+      "fullName": "Einhell FIXETTO 18/50 N",
+      "brand": "Einhell",
+      "typeName": "Akülü Çivi Tabancası",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-fixetto-18-50-n.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-fixetto-18-50-n.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20FIXETTO%2018%2F50%20N%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "ryobi-r18n18g-0",
+      "fullName": "Ryobi R18N18G-0",
+      "brand": "Ryobi",
+      "typeName": "Akülü Çivi Tabancası",
+      "targetPhotoPath": "kilavuzlar/assets/images/ryobi-r18n18g-0.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/ryobi-r18n18g-0.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Ryobi%20R18N18G-0%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-ptk-14-edt",
+      "fullName": "Bosch PTK 14 EDT",
+      "brand": "Bosch",
+      "typeName": "Elektrikli Zımba Tabancası",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-ptk-14-edt.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-ptk-14-edt.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20PTK%2014%20EDT%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-tc-en-20-e",
+      "fullName": "Einhell TC-EN 20 E",
+      "brand": "Einhell",
+      "typeName": "Elektrikli Zımba Tabancası",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-tc-en-20-e.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-tc-en-20-e.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TC-EN%2020%20E%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-pfs-3000-2",
+      "fullName": "Bosch PFS 3000-2",
+      "brand": "Bosch",
+      "typeName": "Boya ve Vernik Püskürtme",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-pfs-3000-2.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-pfs-3000-2.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20PFS%203000-2%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-tc-sy-500-p",
+      "fullName": "Einhell TC-SY 500 P",
+      "brand": "Einhell",
+      "typeName": "Boya ve Vernik Püskürtme",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-tc-sy-500-p.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-tc-sy-500-p.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TC-SY%20500%20P%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-ghg-180",
+      "fullName": "Bosch GHG 180",
+      "brand": "Bosch",
+      "typeName": "Sıcak Hava Tabancası",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-ghg-180.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-ghg-180.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20GHG%20180%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-tc-ha-2000-1",
+      "fullName": "Einhell TC-HA 2000/1",
+      "brand": "Einhell",
+      "typeName": "Sıcak Hava Tabancası",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-tc-ha-2000-1.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-tc-ha-2000-1.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TC-HA%202000%2F1%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-gluepen",
+      "fullName": "Bosch GluePen",
+      "brand": "Bosch",
+      "typeName": "Sıcak Tutkal Tabancası",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-gluepen.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-gluepen.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20GluePen%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-te-cg-18-li",
+      "fullName": "Einhell TE-CG 18 Li",
+      "brand": "Einhell",
+      "typeName": "Sıcak Tutkal Tabancası",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-te-cg-18-li.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-te-cg-18-li.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TE-CG%2018%20Li%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "dasqua-2000-2005",
+      "fullName": "Dasqua 2000-2005",
+      "brand": "Dasqua",
+      "typeName": "Dijital Kumpas",
+      "targetPhotoPath": "kilavuzlar/assets/images/dasqua-2000-2005.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/dasqua-2000-2005.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Dasqua%202000-2005%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "mitutoyo-500-196-30",
+      "fullName": "Mitutoyo 500-196-30",
+      "brand": "Mitutoyo",
+      "typeName": "Dijital Kumpas",
+      "targetPhotoPath": "kilavuzlar/assets/images/mitutoyo-500-196-30.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/mitutoyo-500-196-30.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Mitutoyo%20500-196-30%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-universalhumid",
+      "fullName": "Bosch UniversalHumid",
+      "brand": "Bosch",
+      "typeName": "Ahşap Nem Ölçer",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-universalhumid.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-universalhumid.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20UniversalHumid%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "brennenstuhl-md",
+      "fullName": "Brennenstuhl MD",
+      "brand": "Brennenstuhl",
+      "typeName": "Ahşap Nem Ölçer",
+      "targetPhotoPath": "kilavuzlar/assets/images/brennenstuhl-md.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/brennenstuhl-md.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Brennenstuhl%20MD%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-zamo",
+      "fullName": "Bosch Zamo",
+      "brand": "Bosch",
+      "typeName": "Lazer Metre",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-zamo.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-zamo.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20Zamo%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-glm-40",
+      "fullName": "Bosch GLM 40",
+      "brand": "Bosch",
+      "typeName": "Lazer Metre",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-glm-40.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-glm-40.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20GLM%2040%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-gll-2-15-g",
+      "fullName": "Bosch GLL 2-15 G",
+      "brand": "Bosch",
+      "typeName": "Çapraz Çizgi Lazer",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-gll-2-15-g.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-gll-2-15-g.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20GLL%202-15%20G%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-tc-ll-2-g",
+      "fullName": "Einhell TC-LL 2 G",
+      "brand": "Einhell",
+      "typeName": "Çapraz Çizgi Lazer",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-tc-ll-2-g.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-tc-ll-2-g.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TC-LL%202%20G%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-truvo",
+      "fullName": "Bosch Truvo",
+      "brand": "Bosch",
+      "typeName": "Duvar ve Profil Dedektörü",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-truvo.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-truvo.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20Truvo%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-gms-120-27",
+      "fullName": "Bosch GMS 120-27",
+      "brand": "Bosch",
+      "typeName": "Duvar ve Profil Dedektörü",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-gms-120-27.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-gms-120-27.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20GMS%20120-27%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "gyokucho-610",
+      "fullName": "Gyokucho 610",
+      "brand": "Gyokucho",
+      "typeName": "Japon Ryoba Testeresi",
+      "targetPhotoPath": "kilavuzlar/assets/images/gyokucho-610.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/gyokucho-610.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Gyokucho%20610%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "suizan-sr-001-ryoba",
+      "fullName": "Suizan SR-001 Ryoba",
+      "brand": "Suizan",
+      "typeName": "Japon Ryoba Testeresi",
+      "targetPhotoPath": "kilavuzlar/assets/images/suizan-sr-001-ryoba.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/suizan-sr-001-ryoba.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Suizan%20SR-001%20Ryoba%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "stanley-bailey-no-4-1-12-004",
+      "fullName": "Stanley Bailey No. 4 1-12-004",
+      "brand": "Stanley",
+      "typeName": "Manuel Rende",
+      "targetPhotoPath": "kilavuzlar/assets/images/stanley-bailey-no-4-1-12-004.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/stanley-bailey-no-4-1-12-004.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Stanley%20Bailey%20No.%204%201-12-004%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "stanley-220-1-12-220",
+      "fullName": "Stanley 220 1-12-220",
+      "brand": "Stanley",
+      "typeName": "Manuel Rende",
+      "targetPhotoPath": "kilavuzlar/assets/images/stanley-220-1-12-220.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/stanley-220-1-12-220.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Stanley%20220%201-12-220%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "narex-863010",
+      "fullName": "Narex 863010",
+      "brand": "Narex",
+      "typeName": "İskarpela Seti",
+      "targetPhotoPath": "kilavuzlar/assets/images/narex-863010.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/narex-863010.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Narex%20863010%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "stanley-0-16-130",
+      "fullName": "Stanley 0-16-130",
+      "brand": "Stanley",
+      "typeName": "İskarpela Seti",
+      "targetPhotoPath": "kilavuzlar/assets/images/stanley-0-16-130.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/stanley-0-16-130.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Stanley%200-16-130%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bessey-k-body-revo",
+      "fullName": "Bessey K Body REVO",
+      "brand": "Bessey",
+      "typeName": "İşkence ve Sıkıştırma",
+      "targetPhotoPath": "kilavuzlar/assets/images/bessey-k-body-revo.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bessey-k-body-revo.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bessey%20K%20Body%20REVO%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "irwin-quick-grip",
+      "fullName": "Irwin Quick-Grip",
+      "brand": "Irwin",
+      "typeName": "İşkence ve Sıkıştırma",
+      "targetPhotoPath": "kilavuzlar/assets/images/irwin-quick-grip.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/irwin-quick-grip.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Irwin%20Quick-Grip%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-universalchain-35",
+      "fullName": "Bosch UniversalChain 35",
+      "brand": "Bosch",
+      "typeName": "Elektrikli Zincir Testere",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-universalchain-35.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-universalchain-35.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20UniversalChain%2035%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-gc-ec-2040",
+      "fullName": "Einhell GC-EC 2040",
+      "brand": "Einhell",
+      "typeName": "Elektrikli Zincir Testere",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-gc-ec-2040.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-gc-ec-2040.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20GC-EC%202040%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "bosch-universalaquatak-135",
+      "fullName": "Bosch UniversalAquatak 135",
+      "brand": "Bosch",
+      "typeName": "Basınçlı Yıkama Makinesi",
+      "targetPhotoPath": "kilavuzlar/assets/images/bosch-universalaquatak-135.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/bosch-universalaquatak-135.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Bosch%20UniversalAquatak%20135%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-tc-hp-130",
+      "fullName": "Einhell TC-HP 130",
+      "brand": "Einhell",
+      "typeName": "Basınçlı Yıkama Makinesi",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-tc-hp-130.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-tc-hp-130.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TC-HP%20130%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "karcher-ad-4-premium",
+      "fullName": "Kärcher AD 4 Premium",
+      "brand": "Kärcher",
+      "typeName": "Kül Süpürgesi",
+      "targetPhotoPath": "kilavuzlar/assets/images/karcher-ad-4-premium.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/karcher-ad-4-premium.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22K%C3%A4rcher%20AD%204%20Premium%22%20official%20specifications%20manual"
+    },
+    {
+      "slug": "einhell-tc-av-1718-d",
+      "fullName": "Einhell TC-AV 1718 D",
+      "brand": "Einhell",
+      "typeName": "Kül Süpürgesi",
+      "targetPhotoPath": "kilavuzlar/assets/images/einhell-tc-av-1718-d.jpg",
+      "matchedPhoto": false,
+      "fallbackCardPath": "kilavuzlar/assets/images/cards/einhell-tc-av-1718-d.svg",
+      "manufacturerSearchUrl": "https://www.google.com/search?q=%22Einhell%20TC-AV%201718%20D%22%20official%20specifications%20manual"
+    }
+  ]
+}
