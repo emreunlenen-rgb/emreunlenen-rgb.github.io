@@ -75,7 +75,7 @@ window.TALAS.uygulama = (function(){
  }
 
  function stepperHtml(activeIdx){
-  const items = ['1 · Kılavuz & Malzeme', '2 · 3D Uygulama', '3 · Tamamlandı'];
+  const items = ['1 · Kılavuz ve Malzeme', '2 · 3D Uygulama', '3 · Tamamlandı'];
   return '<div class="stepper" aria-label="Bölüm aşamaları">' +
    items.map((lbl, i) => '<span class="st-item' + (i < activeIdx ? ' is-done' : (i === activeIdx ? ' is-now' : '')) + '">' + (i < activeIdx ? '✓ ' : '') + lbl + '</span>').join('') +
   '</div>';
@@ -177,11 +177,11 @@ window.TALAS.uygulama = (function(){
 
   const tabs = [
    ['defter', '🛠 Ustanın Defteri'],
-   ['oda', '🏭 Oda Planı & Tezgâhlar'],
-   ['maliyet', '💰 m³ Fiyat & Maliyet'],
-   ['pafta', '📐 Levha Pafta & Kesim'],
+   ['oda', '🏭 Oda Planı ve Tezgâhlar'],
+   ['maliyet', '💰 m³ Fiyat ve Maliyet'],
+   ['pafta', '📐 Levha Pafta ve Kesim'],
    ['egitim', '⚡ Alet Eğitimi'],
-   ['aletler', '🧰 Aletler & Güvenlik'],
+   ['aletler', '🧰 Aletler ve Güvenlik'],
    ['ekipman', '⚙ Ekipmanım'],
    ['pdf', '📷 Fotoğraf / PDF’ten Model Üret']
   ];
@@ -740,7 +740,7 @@ window.TALAS.uygulama = (function(){
       step: 'Ön Kontrol',
       title: 'Şimdi bunu yap: Hatalı örneği teşhis et',
       hint: 'Testere çizgi ortasından geçtiği için parça yarım iz kısa kaldı — başka iş için ayır.',
-      action: '⚡ Teşhis & Kararı Uygula',
+      action: '⚡ Teşhis ve Kararı Uygula',
       target: '#raf-resolve-sample',
       run: () => {
        const r = adapter.resolveFaultySample(state, 'orta', 'ayir');
@@ -784,7 +784,7 @@ window.TALAS.uygulama = (function(){
        step: 'Adım 2 / 4',
        title: 'Şimdi bunu yap: Açıyı 90° dik ve testere izini Sağ (Fire) tarafına al',
        hint: 'İnce açı veya kerf ayarıyla uğraşmadan tek tıkla hizala.',
-       action: '⚡ 90° Dik & Fire Tarafı Yap',
+       action: '⚡ 90° Dik ve Fire Tarafı Yap',
        target: '#raf-side',
        run: () => { state.angle = 90; state.kerfSide = 'sag'; setMsg('90° dik kesim ve Sağ (fire) izi ayarlandı.', 'ok'); refresh(); }
       };
@@ -813,7 +813,7 @@ window.TALAS.uygulama = (function(){
       step: 'Son Kontrol',
       title: 'Şimdi bunu yap: Kuru prova ve sipariş föyünü onayla',
       hint: '5 rafın boy eşleşmesini ve stok dengesini tek tıkla onayla.',
-      action: '⚡ Kuru Prova & Raporu Onayla',
+      action: '⚡ Kuru Prova ve Raporu Onayla',
       target: '#raf-pro-dry',
       run: () => { state.proDryFit = true; state.proReportConfirmed = true; setMsg('Profesyonel rapor onaylandı.', 'ok'); refresh(); }
      };
@@ -835,7 +835,7 @@ window.TALAS.uygulama = (function(){
       step: 'Ön Kontrol',
       title: 'Şimdi bunu yap: Dipte kalan kavela hatasını teşhis et',
       hint: 'İki delik toplamı kavela boyundan kısa; ikinci delik derinleştirilmeli.',
-      action: '⚡ Teşhis & Kararı Onayla',
+      action: '⚡ Teşhis ve Kararı Onayla',
       target: '#kutu-resolve',
       run: () => { const r = adapter.resolveFaultySample(state, 'dipte', 'derinlestir'); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
      };
@@ -926,7 +926,7 @@ window.TALAS.uygulama = (function(){
       step: 'Ön Kontrol',
       title: 'Şimdi bunu yap: Eşit çapraz yanılgısını teşhis et',
       hint: 'Çapraz eşit olsa bile burkulma ve gönye açıklığı varsa çerçeve hatalıdır.',
-      action: '⚡ Teşhis & Kararı Onayla',
+      action: '⚡ Teşhis ve Kararı Onayla',
       target: '#cer-resolve',
       run: () => { const r = adapter.resolveFaultySample(state, 'duzlem_kose', 'gonye_duzlem'); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
      };
@@ -946,7 +946,7 @@ window.TALAS.uygulama = (function(){
       step: 'Adım 2 / 4',
       title: 'Şimdi bunu yap: Çaprazları (AC=BD), 45° köşeyi ve düzlemi tek tıkla sıfırla',
       hint: 'İnce açı sürgüleriyle uğraşmana gerek yok — hepsini milimetrik sıfırla.',
-      action: '⚡ Gönye, Çapraz & Düzlemi Sıfırla',
+      action: '⚡ Gönye, Çapraz ve Düzlemi Sıfırla',
       target: '#cer-miter',
       run: () => {
        state.skew = 0; state.miterErrorDeg = 0; state.twistMm = 0;
@@ -961,7 +961,7 @@ window.TALAS.uygulama = (function(){
       step: 'Adım 3 / 4',
       title: 'Şimdi bunu yap: 90° köşe, iç açıklık, düzlem ve mengene onaylarını işaretle',
       hint: 'Tüm 4 kontrol kutusunu tek tıkla onaylayabilirsin.',
-      action: '⚡ Tüm Ölçü & Güvenlik Onaylarını İşaretle',
+      action: '⚡ Tüm Ölçü ve Güvenlik Onaylarını İşaretle',
       target: '#cer-check',
       run: () => {
        state.innerMeasured = true; state.cornersChecked = true; state.planeChecked = true; state.clamped = true;
@@ -998,7 +998,7 @@ window.TALAS.uygulama = (function(){
       step: 'Ön Kontrol',
       title: 'Şimdi bunu yap: Ray sıkışma hatasını teşhis et',
       hint: 'Sağ/sol ray boşluğu dengesiz ve raylar paralel değil — eşitleme gerekir.',
-      action: '⚡ Teşhis & Kararı Onayla',
+      action: '⚡ Teşhis ve Kararı Onayla',
       target: '#cek-resolve',
       run: () => { const r = adapter.resolveFaultySample(state, 'paralel_bosluk', 'esitle'); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
      };
@@ -1009,7 +1009,7 @@ window.TALAS.uygulama = (function(){
       step: 'Adım 1 / 3',
       title: 'Şimdi bunu yap: Ray boşluklarını (' + state.r + ' mm), ön parçayı (' + state.targetFrontW + ' mm) ve paralelliği ayarla',
       hint: 'Tek tek sayı girmene gerek yok — tek tıkla paralel hizala.',
-      action: '⚡ Ray & Ön Parçayı Hizala',
+      action: '⚡ Ray ve Ön Parçayı Hizala',
       target: '#cek-fw',
       run: () => {
        state.leftGap = state.r; state.rightGap = state.r; state.frontWidth = state.targetFrontW; state.parallelSkew = 0;
@@ -1075,7 +1075,7 @@ window.TALAS.uygulama = (function(){
       step: 'Ön Kontrol',
       title: 'Şimdi bunu yap: Eski 80/50 sabit ölçü hatasını ayıkla',
       hint: 'Ölçüler bu satırın gerçek ayak ve taşma değerinden türetilmeli.',
-      action: '⚡ Teşhis & Kararı Onayla',
+      action: '⚡ Teşhis ve Kararı Onayla',
       target: '#masa-resolve',
       run: () => { const r = adapter.resolveFaultySample(state, 'sabit_deger', 'satirdan_hesapla'); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
      };
@@ -1096,7 +1096,7 @@ window.TALAS.uygulama = (function(){
       step: 'Faz 2 / 7 · Kesim (' + (state.cutIdx + 1) + '/9)',
       title: 'Şimdi bunu yap: ' + curItem[0] + ' (' + curItem[1] + ' mm) parçasını 90° kes',
       hint: 'Ölçü, 90° dik açı ve fire tarafı izini tek tıkla hizalayıp kes.',
-      action: '🪚 Hizala & Kes (' + curItem[1] + ' mm)',
+      action: '🪚 Hizala ve Kes (' + curItem[1] + ' mm)',
       target: '#m-step',
       run: () => {
        state.pos = curItem[1]; state.side = 'sag'; state.square = 90; state.secure = true;
@@ -1126,7 +1126,7 @@ window.TALAS.uygulama = (function(){
       step: 'Faz 3 / 7 · Delik (' + (state.holeIdx + 1) + '/32)',
       title: 'Şimdi bunu yap: Ø8 delik merkezini (' + exX + '×' + exY + ' mm) ve ' + exD + ' mm stoperi del',
       hint: 'Numlock ile sayı girmene gerek yok — tek tıkla hizalayıp del.',
-      action: '🔩 Hizala & Del (' + (state.holeIdx + 1) + '/32)',
+      action: '🔩 Hizala ve Del (' + (state.holeIdx + 1) + '/32)',
       target: '#m-step',
       run: () => {
        state.hx = exX; state.hy = exY; state.hbit = 8; state.hdepth = exD; state.hclamp = true;
@@ -1148,10 +1148,10 @@ window.TALAS.uygulama = (function(){
     }
     if(state.phase === 4){
      return {
-      step: 'Faz 5 / 7 · Gönye & Düzlem',
+      step: 'Faz 5 / 7 · Gönye ve Düzlem',
       title: 'Şimdi bunu yap: Çerçeve kaçıklığını 0 mm yap ve düzlemi onayla',
       hint: 'Tek tıkla çaprazları eşitleyip gönyeyi sıfırla.',
-      action: '⚡ Gönye & Düzlemi Sıfırla',
+      action: '⚡ Gönye ve Düzlemi Sıfırla',
       target: '#m-step',
       run: () => { state.skew = 0; state.plane = true; const r = adapter.stepAction(state); setMsg(r.ok ? r.message : r.error, r.ok ? 'ok' : 'err'); refresh(); }
      };

@@ -36,7 +36,7 @@ const SKILL_LESSONS: SkillLesson[] = [
   {
     id: 'ahsap_lif',
     number: '01',
-    title: 'Ahşap & Lif Yönü',
+    title: 'Ahşap ve Lif Yönü',
     question: 'Lif yönü ve nem',
     summary:
       'Masif ahşap canlı bir malzemedir; neme göre enine genişler ve daralır. Lif yönünü okumak kıymıksız kesim, çatlamayan montaj ve pürüzsüz yüzeyin ilk kuralıdır.',
@@ -52,7 +52,7 @@ const SKILL_LESSONS: SkillLesson[] = [
   {
     id: 'olcum',
     number: '02',
-    title: 'Ölçme & İşaretleme',
+    title: 'Ölçme ve İşaretleme',
     question: 'Milimetrik ölçü ve kerf',
     summary:
       'Her testere bıçağı kendi kalınlığı kadar (genellikle 3 mm) ahşabı talaşa çevirir. Ölçüyü referans yüzünden almak ve kerfi artık tarafa bırakmak hatasız montaj sağlar.',
@@ -84,7 +84,7 @@ const SKILL_LESSONS: SkillLesson[] = [
   {
     id: 'delme',
     number: '04',
-    title: 'Delme & Birleştirme',
+    title: 'Delme ve Birleştirme',
     question: 'Kavela ve ray payı',
     summary:
       'Sağlam mobilya gizli birleşimlerde saklıdır. Kavela deliğinde 2 mm tutkal boşluğu bırakmak, çekmecede ray payını doğru düşmek montajı sorunsuz kılar.',
@@ -100,7 +100,7 @@ const SKILL_LESSONS: SkillLesson[] = [
   {
     id: 'yuzey',
     number: '05',
-    title: 'Yüzey & Montaj',
+    title: 'Yüzey ve Montaj',
     question: 'Zımpara ve gönye',
     summary:
       'İyi bir yüzey hazırlığı mobilyaya karakterini verir. Kademeli zımpara, çapraz köşe gönye kontrolü ve ince katmanlı doğal yağ/vernik ile profesyonel sonuç elde edilir.',
@@ -116,7 +116,7 @@ const SKILL_LESSONS: SkillLesson[] = [
   {
     id: 'boyama',
     number: '06',
-    title: 'Boyama & Son Kat',
+    title: 'Boyama ve Son Kat',
     question: 'Kat sayısı, yağ ve vernik',
     summary:
       'İnce ve eşit katmanlar ahşabı korurken doğal damarı ortaya çıkarır. Yüzey alanına göre sarfiyat (ml) ve katlar arası kuruma süresini doğru planla.',
@@ -412,7 +412,7 @@ export function OgrenMasteryView({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#222321]/10">
           <div>
             <div className="text-xs font-semibold tracking-wide text-[#79543B]">
-              Etkileşimli Ölçü & İmalat Pratiği · {track.name}
+              Etkileşimli Ölçü ve İmalat Pratiği · {track.name}
             </div>
             <h3 className="font-editorial text-xl text-[#222321] mt-1">
               {task.rowTitle}

@@ -534,7 +534,7 @@ export default function App() {
         <div className="bg-[#F8F7F4] border-b border-[#222321]/10">
           <div className="max-w-[1520px] mx-auto px-4 sm:px-8 lg:px-12 py-3 flex items-center justify-center gap-2.5 overflow-x-auto">
             {[
-              {id: 'guides', label: 'Makine & Alet Rehberi', active: route.view === 'home', onClick: () => navigate({view: 'home'})},
+              {id: 'guides', label: 'Makine ve Alet Rehberi', active: route.view === 'home', onClick: () => navigate({view: 'home'})},
               {id: 'maliyet', label: 'm³ Maliyet Hesabı', active: route.view === 'atolye' && (route.tab ?? 'maliyet') === 'maliyet', onClick: () => navigate({view: 'atolye', tab: 'maliyet'})},
               {id: 'pafta', label: 'Levha Pafta (3 mm Kerf)', active: route.view === 'atolye' && route.tab === 'pafta', onClick: () => navigate({view: 'atolye', tab: 'pafta'})},
               {id: 'defter', label: 'Ustanın Defteri', active: route.view === 'atolye' && route.tab === 'defter', onClick: () => navigate({view: 'atolye', tab: 'defter'})},
@@ -821,7 +821,7 @@ export default function App() {
                   <div>
                     <div className="font-mono text-[11px] text-[#79543B]">ATÖLYE · PLANLAMA</div>
                     <div className="font-editorial text-lg text-[#222321] mt-0.5">
-                      m³ Maliyet & 2D Levha Paftası
+                      m³ Maliyet ve 2D Levha Paftası
                     </div>
                     <div className="text-xs text-[#595B55] mt-1">
                       Gerçek kereste bütçesi, firesiz levha kesimi ve Ustalık Defteri

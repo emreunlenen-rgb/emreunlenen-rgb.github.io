@@ -423,7 +423,7 @@ export function AiRoomDesignerView({
                 </div>
 
                 <div className="rounded-xl bg-[#F8F7F4] p-4 text-sm text-[#353733]">
-                  <strong>Mekân & Tolerans Notu:</strong> {plan.fitNotes}
+                  <strong>Mekân ve Tolerans Notu:</strong> {plan.fitNotes}
                 </div>
 
                 {/* Cut List Table */}
@@ -437,7 +437,7 @@ export function AiRoomDesignerView({
                       onClick={() => onSendCustomPartsToWorkbench(plan.parts, plan.woodId)}
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1C2A24] text-white text-xs font-semibold hover:bg-[#263830] cursor-pointer"
                     >
-                      <span>2D Pafta & Maliyete Aktar</span>
+                      <span>2D Pafta ve Maliyete Aktar</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>

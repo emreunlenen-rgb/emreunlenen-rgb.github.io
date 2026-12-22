@@ -275,7 +275,7 @@ export const MASTERY_TRACKS: MasteryTrack[] = [
   {
     id: 'lif',
     number: '06',
-    name: 'Ahşap & Lif Yönü',
+    name: 'Ahşap ve Lif Yönü',
     skill: 'Nem Dengesi ve Enine Genleşme Payı',
     summary: 'Masif ahşap neme göre lif yönüne dik genişler. Panel enine göre genleşme payını ve toplam kasa açıklığını hesapla.',
     svgPath: 'M24 52h152v68H24z M32 68h136 M32 86h136 M32 104h136',
@@ -307,7 +307,7 @@ export const MASTERY_TRACKS: MasteryTrack[] = [
   {
     id: 'boyama',
     number: '07',
-    name: 'Boyama & Son Kat',
+    name: 'Boyama ve Son Kat',
     skill: 'Alan, Kat Sayısı ve Vernik Sarfiyatı',
     summary: 'Boyanacak yüzey alanından kat sayısına göre gereken boya/yağ miktarını (ml) ve katlar arası toplam kuruma süresini hesapla.',
     svgPath: 'M30 40h110v86H30z M154 44h24v78h-24z',

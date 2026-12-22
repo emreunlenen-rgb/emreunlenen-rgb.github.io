@@ -28,7 +28,7 @@ window.TALAS.tezgahlar.modeller = (function(){
   {
    id: 'tz01_gonye_istasyonu',
    category: 'tezgah',
-   categoryLabel: 'Tezgâh & İstasyon',
+   categoryLabel: 'Tezgâh ve İstasyon',
    code: 'TZ-01',
    name: 'Gönye Kesim İstasyonu',
    subtitle: 'Düşük orta makine tablası, sağ-sol destek kanatları ve sürekli arka dayamalı gönye istasyonu',
@@ -89,7 +89,7 @@ window.TALAS.tezgahlar.modeller = (function(){
   {
    id: 'tz02_moduler_raf',
    category: 'tezgah',
-   categoryLabel: 'Tezgâh & İstasyon',
+   categoryLabel: 'Tezgâh ve İstasyon',
    code: 'TZ-02',
    name: 'Modüler Arka Raf',
    subtitle: 'Kutu ölçülerine göre ayarlanabilir açıklıklı, duvar ankrajlı yüksek atölye depolama rafı',
@@ -147,7 +147,7 @@ window.TALAS.tezgahlar.modeller = (function(){
   {
    id: 'tz03_elektronik_tezgahi',
    category: 'tezgah',
-   categoryLabel: 'Tezgâh & İstasyon',
+   categoryLabel: 'Tezgâh ve İstasyon',
    code: 'TZ-03',
    name: 'İ03 Elektronik Tezgâhı',
    subtitle: '18 mm çam + 18 mm huş lamine üst tabla, 80×80 ayak, 50×100 kayıt, 18 mm çam alt tabla ve kablo geçişi',
@@ -190,7 +190,7 @@ window.TALAS.tezgahlar.modeller = (function(){
     { kod: 'K01', ad: 'Üst uzun kayıt (50×100)', adet: 2, boy: 1170, en: 100, kalinlik: 50, aciSol: '90°', aciSag: '90°', egim: '0° üst', baglanti: 'Ayaklara 2× Ø10 kavela + çektirme' },
     { kod: 'K02', ad: 'Üst kısa kayıt (50×100)', adet: 2, boy: 470, en: 100, kalinlik: 50, aciSol: '90°', aciSag: '90°', egim: '0° üst yan', baglanti: 'Ayaklara 2× Ø10 kavela' },
     { kod: 'K03', ad: 'Alt raf destek kaydı (50×70)', adet: 4, boy: 1170, en: 70, kalinlik: 50, aciSol: '90°', aciSag: '90°', egim: '0° alt (220 mm)', baglanti: 'Alt tabla P03 taşıyıcısı' },
-    { kod: 'D01', ad: 'Kablo geçiş fırça profili & kanalı', adet: 1, boy: 420, en: 80, kalinlik: 60, aciSol: '90°', aciSag: '90°', egim: 'Üst tabla arkası', baglanti: 'P02 altına vidalı' }
+    { kod: 'D01', ad: 'Kablo geçiş fırça profili ve kanalı', adet: 1, boy: 420, en: 80, kalinlik: 60, aciSol: '90°', aciSag: '90°', egim: 'Üst tabla arkası', baglanti: 'P02 altına vidalı' }
    ],
    hardware: ['16× Ø10×50 kavela', '8× M10×110 köşe cıvatası', '24× 4,5×30 laminasyon vidası (alttan)', '1× 420 mm kablo kanalı + priz şeridi yuvası', '4× ayarlı taban ayağı'],
    steps: [
@@ -207,7 +207,7 @@ window.TALAS.tezgahlar.modeller = (function(){
   {
    id: 'tz04_testere_sehpasi',
    category: 'tezgah',
-   categoryLabel: 'Tezgâh & İstasyon',
+   categoryLabel: 'Tezgâh ve İstasyon',
    code: 'TZ-04',
    name: 'Mobil Tezgâh Testere Sehpası',
    subtitle: 'Bosch GTS 254 için kilitli tekerlekli mobil taban, makine yuvası ve katlanır çıkış destekli sehpa',
@@ -267,7 +267,7 @@ window.TALAS.tezgahlar.modeller = (function(){
   {
    id: 'tz05_planya_sehpasi',
    category: 'tezgah',
-   categoryLabel: 'Tezgâh & İstasyon',
+   categoryLabel: 'Tezgâh ve İstasyon',
    code: 'TZ-05',
    name: 'Planya Sehpası',
    subtitle: 'Einhell TC-SP 204/2 için giriş-çıkış doğrultulu, talaş emiş çıkışlı rijit planya sehpası',
@@ -308,7 +308,7 @@ window.TALAS.tezgahlar.modeller = (function(){
     { kod: 'A01', ad: 'Rijit köşe ayağı (60×60)', adet: 4, boy: 422, en: 60, kalinlik: 60, aciSol: '90°', aciSag: '90°', egim: '0° dik', baglanti: 'Çift kayıt + kavela' },
     { kod: 'K01', ad: 'Uzun yan kayıt (giriş-çıkış ekseni)', adet: 4, boy: 930, en: 80, kalinlik: 40, aciSol: '90°', aciSag: '90°', egim: '0° boylamasına', baglanti: 'Ø10 kavela + vida' },
     { kod: 'K02', ad: 'Kısa enine kayıt', adet: 4, boy: 680, en: 80, kalinlik: 40, aciSol: '90°', aciSag: '90°', egim: '0° enine', baglanti: 'Ø10 kavela + vida' },
-    { kod: 'D01', ad: 'Ø100 mm talaş emiş hortum kelepçesi & desteği', adet: 2, boy: 140, en: 140, kalinlik: 18, aciSol: 'Ø100', aciSag: '90°', egim: 'Yan/arka çıkış', baglanti: 'Hortum sarkmasını önler' },
+    { kod: 'D01', ad: 'Ø100 mm talaş emiş hortum kelepçesi ve desteği', adet: 2, boy: 140, en: 140, kalinlik: 18, aciSol: 'Ø100', aciSag: '90°', egim: 'Yan/arka çıkış', baglanti: 'Hortum sarkmasını önler' },
     { kod: 'G01', ad: 'Makine titreşim sönümleyici cıvata seti', adet: 4, boy: 70, en: 8, kalinlik: 8, aciSol: '90°', aciSag: '90°', egim: 'Makine tabanı', baglanti: 'Kılavuza göre doğrulanır' }
    ],
    hardware: ['4× M8 makine cıvatası + kauçuk titreşim pulu', '4× kilitli ağır teker veya kauçuk seviye ayağı', '2× Ø100 mm hortum destek kelepçesi', '24× 5×60 karkas vidası'],
@@ -325,7 +325,7 @@ window.TALAS.tezgahlar.modeller = (function(){
   {
    id: 'tz06_toz_emis',
    category: 'tezgah',
-   categoryLabel: 'Tezgâh & İstasyon',
+   categoryLabel: 'Tezgâh ve İstasyon',
    code: 'TZ-06',
    name: 'Toz Emiş İstasyonu',
    subtitle: 'Scheppach DC500 için park alanı, hortum askı direği ve dağıtım bağlantı noktası',
@@ -361,7 +361,7 @@ window.TALAS.tezgahlar.modeller = (function(){
    ],
    parts: [
     { kod: 'P01', ad: 'DC500 taban park platformu (kaydırmaz)', adet: 1, boy: 650, en: 650, kalinlik: 18, aciSol: '90°', aciSag: '90°', egim: '0° taban', baglanti: 'Kenar stoper çıtalı' },
-    { kod: 'P02', ad: 'Arka hortum & adaptör dağıtım paneli', adet: 1, boy: 900, en: 614, kalinlik: 18, aciSol: '90°', aciSag: '90°', egim: '90° arka dikey', baglanti: 'Dikmelere vidalı' },
+    { kod: 'P02', ad: 'Arka hortum ve adaptör dağıtım paneli', adet: 1, boy: 900, en: 614, kalinlik: 18, aciSol: '90°', aciSag: '90°', egim: '90° arka dikey', baglanti: 'Dikmelere vidalı' },
     { kod: 'A01', ad: 'Arka taşıyıcı dikme ve hortum direği', adet: 2, boy: 1450, en: 60, kalinlik: 45, aciSol: '90°', aciSag: '90°', egim: '0° dik', baglanti: 'Tabana + duvara sabitleme' },
     { kod: 'K01', ad: 'Taban koruma ve makine stoper çıtası', adet: 4, boy: 614, en: 45, kalinlik: 24, aciSol: '90°', aciSag: '90°', egim: '0° çevre', baglanti: 'Ünitenin kaymasını önler' },
     { kod: 'K02', ad: 'Üst hortum askı kolu', adet: 2, boy: 320, en: 50, kalinlik: 24, aciSol: '90°', aciSag: '45° pah', egim: '0° üst konsol', baglanti: 'Direklere cıvata' },
@@ -381,7 +381,7 @@ window.TALAS.tezgahlar.modeller = (function(){
   {
    id: 'tz07_freze_el_aletleri',
    category: 'tezgah',
-   categoryLabel: 'Tezgâh & İstasyon',
+   categoryLabel: 'Tezgâh ve İstasyon',
    code: 'TZ-07',
    name: 'Freze ve El Aletleri Tezgâhı',
    subtitle: 'Bosch POF 1200 AE üst çalışma yüzeyi ile Einhell akülü yassı freze ve el planyası modülleri',
@@ -419,8 +419,8 @@ window.TALAS.tezgahlar.modeller = (function(){
     { key: 'moduleBayW', label: 'Akülü Alet Modül Gözü Eni (mm)', min: 320, max: 550, step: 10, value: 420, unit: 'mm', source: 'Einhell modülleri' }
    ],
    parts: [
-    { kod: 'P01', ad: 'Ana düz freze & el aletleri tablası (24 mm huş)', adet: 1, boy: 1450, en: 650, kalinlik: 24, aciSol: '90°', aciSag: '90°', egim: '0° üst çalışma', baglanti: 'Üstten standart frezeleme; ters delik AÇILMAZ' },
-    { kod: 'P02', ad: 'Einhell yassı freze & el planyası modül tepsisi', adet: 2, boy: 420, en: 520, kalinlik: 18, aciSol: '90°', aciSag: '90°', egim: '0° kızaklı çekmece', baglanti: 'Teleskopik raylı ayrı modül' },
+    { kod: 'P01', ad: 'Ana düz freze ve el aletleri tablası (24 mm huş)', adet: 1, boy: 1450, en: 650, kalinlik: 24, aciSol: '90°', aciSag: '90°', egim: '0° üst çalışma', baglanti: 'Üstten standart frezeleme; ters delik AÇILMAZ' },
+    { kod: 'P02', ad: 'Einhell yassı freze ve el planyası modül tepsisi', adet: 2, boy: 420, en: 520, kalinlik: 18, aciSol: '90°', aciSag: '90°', egim: '0° kızaklı çekmece', baglanti: 'Teleskopik raylı ayrı modül' },
     { kod: 'P03', ad: 'Alt malzeme ve el aleti rafı', adet: 1, boy: 1310, en: 510, kalinlik: 18, aciSol: '90°', aciSag: '90°', egim: '0° alt raf', baglanti: 'Alt kayıtlara oturtma' },
     { kod: 'P04', ad: 'Arka el aletleri askı panosu (Ryoba/kumpas/minifix)', adet: 1, boy: 1450, en: 320, kalinlik: 18, aciSol: '90°', aciSag: '90°', egim: '90° arka dikey', baglanti: 'Tezgâh arkasına destekli' },
     { kod: 'A01', ad: 'Köşe ve orta bölme ayağı (60×60)', adet: 6, boy: 876, en: 60, kalinlik: 60, aciSol: '90°', aciSag: '90°', egim: '0° dik', baglanti: 'Kayıtlara kavela + vida' },
@@ -442,7 +442,7 @@ window.TALAS.tezgahlar.modeller = (function(){
   {
    id: 'tz08_merkez_ada',
    category: 'tezgah',
-   categoryLabel: 'Tezgâh & İstasyon',
+   categoryLabel: 'Tezgâh ve İstasyon',
    code: 'TZ-08',
    name: 'Merkez Montaj Adası',
    subtitle: 'Serbest montaj yüzeyi, değişken yükseklik, alt raf, 55 mm işkence payı ve sökülebilir modüller',

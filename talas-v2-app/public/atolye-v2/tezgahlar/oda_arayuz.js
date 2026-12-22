@@ -36,7 +36,7 @@ window.TALAS.tezgahlar.odaUI = (function(){
    'Japon Ryoba Testere (bağımsız kullanılabilir)',
    'Dasqua Dijital Kumpas (bağımsız kullanılabilir)',
    'Hands Minifix Aparatı (bağımsız kullanılabilir)',
-   'Akülü Matkap & İşkenceler (bağımsız kullanılabilir)'
+   'Akülü Matkap ve İşkenceler (bağımsız kullanılabilir)'
   ],
   placements: {
    tz01_gonye_istasyonu:   { x: 0,    y: 0,    rot: 0, locked: false },
@@ -384,7 +384,7 @@ window.TALAS.tezgahlar.odaUI = (function(){
   const topBar =
    '<div class="oda-bar">' +
     '<div>' +
-     '<div style="font-weight:700;font-size:15.5px;color:#f7ecd2">🏭 Oda Planı & Atölye Hafızası · '+esc(state.profileName)+'</div>' +
+     '<div style="font-weight:700;font-size:15.5px;color:#f7ecd2">🏭 Oda Planı ve Atölye Hafızası · '+esc(state.profileName)+'</div>' +
      '<div style="font-size:12px;color:#9eb5ac;margin-top:2px">Oda: <b>'+audit.roomW+' × '+audit.roomD+' mm</b> · Yerleşimli istasyon: <b>'+audit.stationCount+'/8</b> · Fiziksel hazır kaynak: <b>'+readyCount+'/8</b></div>' +
     '</div>' +
     '<div style="display:flex;flex-wrap:wrap;gap:7px">' +
@@ -411,7 +411,7 @@ window.TALAS.tezgahlar.odaUI = (function(){
      ? renderRoomSvg(state, audit) +
        '<div class="oda-legend">' +
         '<span>■ Katı kutu: Fiziksel taban alanı</span>' +
-        '<span>▨ Kesikli tarama: Çalışma & yaklaşım alanı</span>' +
+        '<span>▨ Kesikli tarama: Çalışma ve yaklaşım alanı</span>' +
         '<span>🖱️ Tıkla seç · Sürükle taşı (50 mm ızgara)</span>' +
        '</div>'
      : '<div style="padding:28px 16px;text-align:center;background:#141e22;border:1px dashed rgba(180,210,200,0.3);border-radius:8px">' +
@@ -518,7 +518,7 @@ window.TALAS.tezgahlar.odaUI = (function(){
   // TZ-08 → TT-02 Otomatik Eşleştirme & Sığma Testi Kartı
   const tz08Card =
    '<div class="oda-card" style="margin-top:14px">' +
-    '<h3>🔗 TZ-08 → TT-02 Otomatik Eşleştirme & Sığma Testi</h3>' +
+    '<h3>🔗 TZ-08 → TT-02 Otomatik Eşleştirme ve Sığma Testi</h3>' +
     (fit.isReady
      ? '<div class="oda-audit-ok"><b>✓ TZ-08 Atölyemde Hazır:</b> Sonraki mobilya projelerinde (TT-02) ana montaj kaynağı olarak otomatik önerilir. Hazır tezgâhın imalat maliyeti yeni mobilyaya yeniden eklenmez.</div>'
      : '<div class="oda-audit-warn"><b>⏳ TZ-08 Henüz Hazır Kaynak Değil ('+esc(fit.status)+'):</b> Dijital prova fiziksel kurulum sayılmaz. TZ-08\'i seçip <b>"✓ Gerçekte Kurdum"</b> dediğinde TT-02 için otomatik montaj kaynağı olarak açılır.</div>'

@@ -107,7 +107,7 @@ export function LandingPageView({
             },
             {
               step: '02',
-              title: '3B Tasarla & Prova Et',
+              title: '3B Tasarla ve Prova Et',
               desc: 'Hazır mobilya modellerini incele ya da fotoğraf yükleyip kendi ölçüne göre plan çıkar.',
               cta: 'Mobilyalara Git',
               target: 'mobilya' as const,

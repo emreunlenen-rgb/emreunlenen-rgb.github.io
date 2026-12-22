@@ -21,7 +21,7 @@ export function getNeutralDeviceInfo(product: ProductEntry): {
     product.brand === 'Kreg' ||
     product.brand === 'Dremel';
 
-  const seriesLabel = isProTier ? 'Atölye Serisi' : 'Hobi & Kompakt Seri';
+  const seriesLabel = isProTier ? 'Atölye Serisi' : 'Hobi ve Kompakt Seri';
   const badge = isProTier ? 'Atölye Sınıfı' : 'Hobi Sınıfı';
 
   return {

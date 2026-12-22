@@ -210,7 +210,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'motor-body',
-        name: 'Motor Gövdesi & Havalandırma',
+        name: 'Motor Gövdesi ve Havalandırma',
         function: 'Kesici mile yüksek tork aktarır ve ısınmayı önler.',
         description:
           'Marka standardına uygun darbeye dayanıklı gövde ve soğutma kanalları sürekli atölye performansını korur.',
@@ -221,7 +221,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'dust-port',
-        name: 'Toz & Talaş Emiş Çıkışı',
+        name: 'Toz ve Talaş Emiş Çıkışı',
         function: 'Kesim sırasında oluşan talaşı atölye süpürgesine iletir.',
         description:
           'Arka taraftaki emiş bağlantısı görüş hattını temiz tutar ve ince ahşap tozunun havaya yayılmasını azaltır.',
@@ -505,7 +505,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'safety-guard',
-        name: 'Kasnak & Şerit Koruma Kapağı',
+        name: 'Kasnak ve Şerit Koruma Kapağı',
         function: 'Dönen kasnakları ve şerit hattını operatörden izole eder.',
         description:
           'Üst ve alt kasnak kapakları kapalı kilitli konumda olmadan çalışma başlatılmamalıdır.',
@@ -516,7 +516,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'primary-adjust',
-        name: 'Üst Kılavuz & Gerdirme Kolu',
+        name: 'Üst Kılavuz ve Gerdirme Kolu',
         function: 'Şerit sapmasını önler ve iş parçası yüksekliğine göre indirilir.',
         description:
           'Üst bıçak kılavuzu iş parçasının yalnızca 5–10 mm üzerinde konumlandırılarak açık şerit boyunu minimumda tutar.',
@@ -560,7 +560,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'motor-body',
-        name: 'Tahrik Motoru & Gövde Sütunu',
+        name: 'Tahrik Motoru ve Gövde Sütunu',
         function: 'Alt kasnağa tork iletir ve şerit gerginliğini taşır.',
         description:
           'Rijit C-tipi çelik gövde, yüksek şerit gerginliği altında esnemeyi önleyerek kesim doğruluğunu korur.',
@@ -855,7 +855,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'safety-guard',
-        name: 'Şeffaf Talaş & Parmak Siperi',
+        name: 'Şeffaf Talaş ve Parmak Siperi',
         function: 'Bıçak önünü korur ve kesim çizgisini görünür kılar.',
         description:
           'İndirilmiş şeffaf ön siper talaş sıçramasını ve bıçağa istemsiz teması engeller.',
@@ -888,7 +888,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'guide-assembly',
-        name: 'Pandül (Salınım) & Kılavuz',
+        name: 'Pandül (Salınım) ve Kılavuz',
         function: 'Bıçağa ileri salınım ekleyerek kesim hızını veya hassasiyetini belirler.',
         description:
           'Pandül 0 konumunda en temiz ve kıymıksız kesim, yüksek pandülde ise hızlı kaba ahşap kesimi elde edilir.',
@@ -899,7 +899,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'power-control',
-        name: 'Emniyetli Tetik & Kilit',
+        name: 'Emniyetli Tetik ve Kilit',
         function: 'Kontrollü başlatma ve anında durdurma sağlar.',
         description:
           'Ergonomik tutma kolu üzerindeki tetik bırakıldığında bıçak hareketini hızla sonlandırır.',
@@ -910,7 +910,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'motor-body',
-        name: 'Ergonomik Gövde & Tutma Kolu',
+        name: 'Ergonomik Gövde ve Tutma Kolu',
         function: 'Düşük titreşimle tek veya çift el yönlendirme sunar.',
         description:
           'Yumuşak kavrama yüzeyli gövde, kavisli kesimlerde kesim çizgisini rahatça takip etmeni sağlar.',
@@ -1194,7 +1194,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
     parts: [
       {
         id: 'active-head',
-        name: 'Pens / Mandren & Kesici Uç',
+        name: 'Pens / Mandren ve Kesici Uç',
         function: 'Yüksek devirde kanal açma, pah kırma, delme veya vidalama yapar.',
         description:
           'Hassas merkezlenen pens/mandren sistemi, freze bıçağını veya matkap ucunu salgısız döndürür.',
@@ -1249,7 +1249,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'power-control',
-        name: 'İki El Kavrama & Emniyet Tetiği',
+        name: 'İki El Kavrama ve Emniyet Tetiği',
         function: 'Yüksek torklu dönüşte dengeli kontrol ve emniyetli başlatma sunar.',
         description:
           'Sağ ve sol ergonomik tutma kolları ani tork tepkisine karşı bileği dengede tutar.',
@@ -1260,7 +1260,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'motor-body',
-        name: 'Sütunlu Gövde & Motor Ünitesi',
+        name: 'Sütunlu Gövde ve Motor Ünitesi',
         function: 'Yüksek devirli mili dikey eksende pürüzsüz taşır.',
         description:
           'İki krom dalma sütunu ve yaylı mekanizma hassas dikey hareket ve tekrarlanabilirlik sunar.',
@@ -1599,7 +1599,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'power-control',
-        name: 'Acil Durdurma & Güç Şalteri',
+        name: 'Acil Durdurma ve Güç Şalteri',
         function: 'Güçlü indüksiyon motorunu güvenli başlatır ve durdurur.',
         description:
           'Geniş kırmızı acil stop kapağı diz veya avuç içi ile anında basılabilir konumdadır.',
@@ -1610,7 +1610,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'motor-body',
-        name: 'Döküm Tablalar & Ana Şasi',
+        name: 'Döküm Tablalar ve Ana Şasi',
         function: 'Giriş ve çıkış tablalarını hassas düzlemde taşır.',
         description:
           'Titreşim sönümleyen ağır gövde ve paralel besleme merdaneleri pürüzsüz yüzey kalitesi sağlar.',
@@ -1905,7 +1905,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'safety-guard',
-        name: 'Taban Freni & Kenar Koruyucu',
+        name: 'Taban Freni ve Kenar Koruyucu',
         function: 'Boşta aşırı hızlanmayı önler ve komşu yüzeyleri korur.',
         description:
           'Entegre taban freni zımpara yüzeyden kalktığında diskin savrulmasını önleyerek derin çizikleri engeller.',
@@ -1938,7 +1938,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'guide-assembly',
-        name: 'Yüzey Baskı & Hizalama',
+        name: 'Yüzey Baskı ve Hizalama',
         function: 'Cihazın kendi ağırlığıyla dengeli ilerlemesini sağlar.',
         description:
           'Fazla bastırmak yörüngesel hareketi frenler; yalnızca cihazı yönlendirmek en iyi sonucu verir.',
@@ -2255,7 +2255,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'safety-guard',
-        name: 'Filtre & Emniyet Kilidi',
+        name: 'Filtre ve Emniyet Kilidi',
         function: 'İnce partikülleri tutar ve hazne kapağını basınç altında kilitler.',
         description:
           'HEPA/kartuş filtre veya basınç tahliye emniyeti sistemin güvenli sınırlar içinde çalışmasını sağlar.',
@@ -2288,7 +2288,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'guide-assembly',
-        name: 'Basınç Göstergesi & Kilit',
+        name: 'Basınç Göstergesi ve Kilit',
         function: 'Anlık çalışma basıncını veya vakum dengesini izlemeni sağlar.',
         description:
           'Kilitlemeli regülatör topuzu çalışma sırasında basıncın istemsiz değişmesini önler.',
@@ -2299,7 +2299,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'power-control',
-        name: 'Ana Güç & Senkron Şalteri',
+        name: 'Ana Güç ve Senkron Şalteri',
         function: 'Türbin veya kompresör ünitesini başlatır / otomatik moda alır.',
         description:
           'Süpürge ve talaş emiş cihazlarında senkron priz modu bağlı makine açıldığında otomatik devreye girer.',
@@ -2310,7 +2310,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'motor-body',
-        name: 'Ana Tank & Türbin Gövdesi',
+        name: 'Ana Tank ve Türbin Gövdesi',
         function: 'Hava akışı veya basınçlı hava deposunu barındırır.',
         description:
           'Tekerlekli dengeli şasi atölye içinde kolay hareket ve devrilmeye karşı kararlılık sunar.',
@@ -2321,7 +2321,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'dust-port',
-        name: 'Hortum & Kolektör Bağlantısı',
+        name: 'Hortum ve Kolektör Bağlantısı',
         function: 'Esnek hortumu gövdeye hava kaçağı olmadan kilitler.',
         description:
           'Bayonet veya hızlı kaplin bağlantısı yüksek vakum/basınç altında hortumun çıkmasını önler.',
@@ -2594,7 +2594,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
     parts: [
       {
         id: 'active-head',
-        name: 'Çakma Namlusu & Piston',
+        name: 'Çakma Namlusu ve Piston',
         function: 'Çivi, zımba veya sıcak tutkalı kontrollü darbeyle ahşaba uygular.',
         description:
           'Hassas hizalanan namlu ucu, bağlantı elemanını ahşap yüzeyine iz bırakmadan yerleştirir.',
@@ -2627,7 +2627,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'secondary-adjust',
-        name: 'Uygulama Açısı & Sıkışma Mandalı',
+        name: 'Uygulama Açısı ve Sıkışma Mandalı',
         function: 'Hızlı sıkışma açma erişimi ve açılı çakım dengesi sunar.',
         description:
           'Aletsiz açılan burun mandalı, nadir sıkışmalarda enerji kesildikten sonra hızlı temizlik sağlar.',
@@ -2638,7 +2638,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'guide-assembly',
-        name: 'Şarjör & Besleme Rayı',
+        name: 'Şarjör ve Besleme Rayı',
         function: 'Çivi veya zımba şeritlerini yaylı kızakla namluya besler.',
         description:
           'Doluluk penceresi sayesinde kalan çivi/zımba sayısını boş atış yapmadan takip edebilirsin.',
@@ -2660,7 +2660,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'motor-body',
-        name: 'Ergonomik Kabza & Güç Ünitesi',
+        name: 'Ergonomik Kabza ve Güç Ünitesi',
         function: 'Geri tepmeyi dengeler ve darbe enerjisini üretir.',
         description:
           'Kauçuk kaplı tutma kolu uzun seri montajlarda bileği destekler.',
@@ -2988,7 +2988,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'guide-assembly',
-        name: 'Referans Dayama & Sabitleme',
+        name: 'Referans Dayama ve Sabitleme',
         function: 'Aleti iş parçası kenarına sıfır boşlukla yaslar.',
         description:
           'İşlenmiş referans yüzeyi ve kilitleme vidası ölçünün başka bir parçaya hatasız taşınmasını sağlar.',
@@ -3010,7 +3010,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'motor-body',
-        name: 'Ana Gövde & Ergonomik Sap',
+        name: 'Ana Gövde ve Ergonomik Sap',
         function: 'Dengeli tutuş ve uzun ömürlü mekanik doğruluk sağlar.',
         description:
           'Paslanmaz çelik, alüminyum veya sert ahşap ergonomik gövde bükülmeden referans doğruluğunu korur.',
@@ -3021,7 +3021,7 @@ const ARCHETYPE_TEMPLATES: Record<SimulationArchetype, ArchetypeTemplate> = {
       },
       {
         id: 'dust-port',
-        name: 'Kalibrasyon & Bakım Noktası',
+        name: 'Kalibrasyon ve Bakım Noktası',
         function: 'Düzenli sıfır noktası kontrolü ve ince yağlama bakımı sağlar.',
         description:
           'Temiz kızak yüzeyleri ve hafif koruyucu yağ tabakası paslanmayı önleyip hassasiyeti yıllarca korur.',

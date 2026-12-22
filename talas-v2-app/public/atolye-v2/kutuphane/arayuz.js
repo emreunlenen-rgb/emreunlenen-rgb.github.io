@@ -75,7 +75,7 @@ window.TALAS.kutuphaneUI = (function(){
    },
    {
     id: 2, short: '2·Cetvel', icon: '📏',
-    title: 'Tezgâh Cetvelinde Parçaları Yatır & Ölç',
+    title: 'Tezgâh Cetvelinde Parçaları Yatır ve Ölç',
     instruction: 'İki düzlemli cm / mm cetvelinde görmek istediğin parçaya tıkla (veya 3D sahnede seç); her parçanın boyunu ve enini santimetre/milimetre olarak doğrula.',
     actionLabel: '✓ Tüm Ölçüleri Doğruladım · Deliklere Geç →',
     doneLabel: '✓ Ölçüler Doğrulandı · 3 · Deliklere Geç →',
@@ -96,7 +96,7 @@ window.TALAS.kutuphaneUI = (function(){
    },
    {
     id: 4, short: '4·Açı', icon: '📐',
-    title: 'Uçları Düzgün Açıla & Verev Kes',
+    title: 'Uçları Düzgün Açıla ve Verev Kes',
     instruction: angledParts.length
      ? 'Kavelaları takmadan önce eğimli ayak ve kayıt uçlarını paralel verev açısında (' + item.keyAngle + ') kes; kavela takılıyken makineye sokulmaz.'
      : 'Kavelaları takmadan önce tüm birleşim uçlarını ve köşe takozlarını tam 90° / 45° gönyesinde tek tek doğrula ve kes.',
@@ -130,14 +130,14 @@ window.TALAS.kutuphaneUI = (function(){
     id: 7, short: '7·Gergi', icon: '🔗',
     title: 'Alt Gergi, Kiriş ve Köşeleri Kilitle',
     instruction: 'İki yan çerçeveyi alt yatay kirişler, gergiler ve köşe destekleriyle bağlayıp iskeleti sağlamlaştır.',
-    actionLabel: '🔗 Gergi & Kirişleri Kilitle',
+    actionLabel: '🔗 Gergi ve Kirişleri Kilitle',
     doneLabel: '✓ İskelet Kilitlendi · Son Adım →',
     sound: 'snap',
     chips: (braceParts.length ? braceParts : item.parts.slice(-2)).map(p => ({ qty: p.adet + '×', name: p.ad, size: fmtCmMm(p.boy) }))
    },
    {
     id: 8, short: '8·Tabla', icon: '✨',
-    title: 'Tabla / Basamakları Oturt & Bitir',
+    title: 'Tabla / Basamakları Oturt ve Bitir',
     instruction: 'Üst tabla, oturak veya basamakları iskeletin üstüne hizalayıp alttan sabitle; düz zeminde dengeyi kontrol et.',
     actionLabel: '✨ Tablayı / Basamakları Yerleştir',
     doneLabel: '🎉 Ürün Tamamlandı · 360° İncele',
@@ -1768,17 +1768,17 @@ window.TALAS.kutuphaneUI = (function(){
           const modeTools = {
            ev: [
             { slug: 'gyokucho-610', name: 'Gyokucho 610 Japon Testeresi', role: 'Hassas Kesim', img: '../varliklar/cihazlar/japon-ryoba.jpg' },
-            { slug: 'bosch-gsb-183-li', name: 'Bosch GSB 183-LI Akülü Matkap', role: 'Kavela & Montaj', img: '../varliklar/cihazlar/akulu-matkap.jpg' },
+            { slug: 'bosch-gsb-183-li', name: 'Bosch GSB 183-LI Akülü Matkap', role: 'Kavela ve Montaj', img: '../varliklar/cihazlar/akulu-matkap.jpg' },
             { slug: 'bosch-gex-125-1-ae', name: 'Bosch GEX 125-1 AE Zımpara', role: 'Yüzey Hazırlığı', img: '../varliklar/cihazlar/eksantrik-zimpara.jpg' }
            ],
            hobi: [
             { slug: 'bosch-gks-190', name: 'Bosch GKS 190 Daire Testere', role: 'Plaka Kesimi', img: '../varliklar/cihazlar/daire-testere.jpg' },
-            { slug: 'bosch-gcm-8-sjl', name: 'Bosch GCM 8 SJL Gönye Testere', role: 'Açılı & Verev Kesim', img: '../varliklar/cihazlar/gonye-testeresi.jpg' },
-            { slug: 'bosch-pof-1200-ae', name: 'Bosch POF 1200 AE Dik Freze', role: 'Kanal & Kenar', img: '../kilavuzlar/assets/images/bosch-pof-1200-ae.jpg' }
+            { slug: 'bosch-gcm-8-sjl', name: 'Bosch GCM 8 SJL Gönye Testere', role: 'Açılı ve Verev Kesim', img: '../varliklar/cihazlar/gonye-testeresi.jpg' },
+            { slug: 'bosch-pof-1200-ae', name: 'Bosch POF 1200 AE Dik Freze', role: 'Kanal ve Kenar', img: '../kilavuzlar/assets/images/bosch-pof-1200-ae.jpg' }
            ],
            atolye: [
             { slug: 'bosch-gts-254', name: 'Bosch GTS 254 Tezgâh Testeresi', role: '3 mm Kerf Plaka Kesimi', img: '../kilavuzlar/assets/images/bosch-gts-254.jpg' },
-            { slug: 'einhell-tc-sp-204-2', name: 'Einhell TC-SP 204/2 Planya', role: 'Yüzey & Kalınlık', img: '../varliklar/cihazlar/planya-kalinlik.jpg' },
+            { slug: 'einhell-tc-sp-204-2', name: 'Einhell TC-SP 204/2 Planya', role: 'Yüzey ve Kalınlık', img: '../varliklar/cihazlar/planya-kalinlik.jpg' },
             { slug: 'bosch-pbd-40', name: 'Bosch PBD 40 Sütunlu Matkap', role: '90° Kavela Deliği', img: '../varliklar/cihazlar/sutunlu-matkap.jpg' }
            ]
           };
@@ -2015,7 +2015,7 @@ window.TALAS.kutuphaneUI = (function(){
 
   const cats = [
    ['tumu', 'Tümü (' + all.length + ')'],
-   ['tezgah', 'Tezgâhlar & İstasyonlar (' + K.getByCategory('tezgah').length + ')'],
+   ['tezgah', 'Tezgâhlar ve İstasyonlar (' + K.getByCategory('tezgah').length + ')'],
    ['kanepe', 'Kanepeler (' + K.getByCategory('kanepe').length + ')'],
    ['masa', 'Masalar (' + K.getByCategory('masa').length + ')'],
    ['sandalye', 'Sandalyeler (' + K.getByCategory('sandalye').length + ')'],
