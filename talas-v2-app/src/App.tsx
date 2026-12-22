@@ -85,9 +85,10 @@ function readInitialRoute(): ActiveRoute {
   const section = params.get('bolum');
   if (section === 'ogren') return {view: 'ogren'};
   if (section === 'mobilya') return {view: 'mobilya'};
+  if (section === 'cihazlar' || section === 'kilavuzlar') return {view: 'home'};
   if (section === 'atolye') return {view: 'atolye', tab: 'maliyet'};
   if (section === 'defter') return {view: 'atolye', tab: 'defter'};
-  return {view: 'home'};
+  return {view: 'ogren'};
 }
 
 export default function App() {
@@ -268,10 +269,9 @@ export default function App() {
   }
 
   // =========================================================================
-  // UNIFIED TALAŞ v2 SHELL (3B KILAVUZLAR · ÖĞREN · MOBİLYA · ATÖLYE)
+  // UNIFIED TALAŞ v2 SHELL (ÖĞREN · MOBİLYA · ATÖLYE [3B Kılavuzlar altında])
   // =========================================================================
-  const navItems: Array<{id: 'home' | 'ogren' | 'mobilya' | 'atolye'; label: string}> = [
-    {id: 'home', label: '3B Kılavuzlar'},
+  const navItems: Array<{id: 'ogren' | 'mobilya' | 'atolye'; label: string}> = [
     {id: 'ogren', label: 'Öğren'},
     {id: 'mobilya', label: 'Mobilya'},
     {id: 'atolye', label: 'Atölye'},
@@ -285,7 +285,7 @@ export default function App() {
           {/* Zone 1: Official Fixed TALAS_Logo.png */}
           <button
             type="button"
-            onClick={() => navigate({view: 'home'})}
+            onClick={() => navigate({view: 'ogren'})}
             aria-label="TALAŞ Ana Sayfa"
             className="flex items-center gap-2.5 text-left cursor-pointer shrink-0"
           >
@@ -304,14 +304,16 @@ export default function App() {
             className="flex items-center gap-5 sm:gap-7 text-sm font-medium text-[#30312E] overflow-x-auto"
           >
             {navItems.map((item) => {
-              const active = route.view === item.id;
+              const active =
+                route.view === item.id ||
+                (item.id === 'atolye' && route.view === 'home');
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() =>
                     item.id === 'atolye'
-                      ? navigate({view: 'atolye', tab: 'maliyet'})
+                      ? navigate({view: 'home'})
                       : navigate({view: item.id})
                   }
                   className={`py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
@@ -399,22 +401,82 @@ export default function App() {
         </div>
       )}
 
+      {/* ATÖLYE SUB-NAVIGATION (3B Kılavuzlar · m³ Maliyet · Levha Pafta · Ustanın Defteri) */}
+      {(route.view === 'home' || route.view === 'atolye') && (
+        <div className="bg-[#EAE5DA] border-b border-[#222321]/10">
+          <div className="max-w-[1200px] mx-auto px-6 py-2.5 flex items-center gap-2 overflow-x-auto">
+            {[
+              {id: 'guides', label: '3B Cihaz Kılavuzları (108)', active: route.view === 'home', onClick: () => navigate({view: 'home'})},
+              {id: 'maliyet', label: 'm³ Maliyet Hesabı', active: route.view === 'atolye' && (route.tab ?? 'maliyet') === 'maliyet', onClick: () => navigate({view: 'atolye', tab: 'maliyet'})},
+              {id: 'pafta', label: 'Levha Pafta (3 mm Kerf)', active: route.view === 'atolye' && route.tab === 'pafta', onClick: () => navigate({view: 'atolye', tab: 'pafta'})},
+              {id: 'defter', label: 'Ustanın Defteri', active: route.view === 'atolye' && route.tab === 'defter', onClick: () => navigate({view: 'atolye', tab: 'defter'})},
+            ].map((sub) => (
+              <button
+                key={sub.id}
+                type="button"
+                onClick={sub.onClick}
+                className={`px-3.5 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                  sub.active
+                    ? 'bg-[#222321] text-[#F4F0E8]'
+                    : 'text-[#353733] hover:bg-[#DFD9CC]'
+                }`}
+              >
+                {sub.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* ACTIVE SECTION CONTENT */}
       <main id="ust" className="flex-1">
         {route.view === 'ogren' && (
-          <OgrenMasteryView
-            ustalik={ustalik}
-            experienceMode={experienceMode}
-            onChangeExperienceMode={handleSelectExperience}
-            onOpenTool={(slug) => navigate({view: 'product', productSlug: slug})}
-            onGoToGuides={() => navigate({view: 'home'})}
-          />
+          <>
+            <section className="max-w-[1200px] mx-auto px-6 pt-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3" role="group" aria-label="Atölye deneyim modu seçimi">
+                {EXPERIENCE_MODES.map((m) => {
+                  const active = experienceMode === m.id;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => handleSelectExperience(m.id)}
+                      className={`text-left p-4 rounded-xl border transition-all cursor-pointer ${
+                        active
+                          ? 'bg-[#222321] text-[#F4F0E8] border-[#222321] shadow-sm'
+                          : 'bg-[#FAF8F3] text-[#222321] border-[#222321]/12 hover:border-[#D69A4A]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className={`text-[11px] font-semibold ${active ? 'text-[#D69A4A]' : 'text-[#79543B]'}`}>
+                          {m.badge}
+                        </span>
+                        {active && <span className="text-[11px] font-semibold text-[#D69A4A]">✓ Aktif</span>}
+                      </div>
+                      <div className="font-bold text-base mt-1">{m.title}</div>
+                      <div className={`text-xs mt-1 ${active ? 'text-[#D8BE98]' : 'text-[#595B55]'}`}>
+                        {m.subtitle}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+            <OgrenMasteryView
+              ustalik={ustalik}
+              experienceMode={experienceMode}
+              onChangeExperienceMode={handleSelectExperience}
+              onOpenTool={(slug) => navigate({view: 'product', productSlug: slug})}
+              onGoToGuides={() => navigate({view: 'home'})}
+            />
+          </>
         )}
 
         {route.view === 'mobilya' && (
           <FurnitureLibraryView
             ustalik={ustalik}
             experienceMode={experienceMode}
+            onChangeExperienceMode={handleSelectExperience}
             onSendToWorkbench={(modelId) =>
               navigate({view: 'atolye', tab: 'maliyet', modelId})
             }

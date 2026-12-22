@@ -210,10 +210,10 @@ export function OgrenMasteryView({
       {/* Editorial Intro Band */}
       <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#222321]/12">
         <div className="space-y-3 max-w-2xl">
-          <div className="text-xs font-mono text-[#79543B]">
-            AHŞAP EĞİTİM MÜFREDATI · TEMEL BECERİLERDEN USTALIĞA
+          <div className="text-xs font-semibold tracking-wider uppercase text-[#79543B]">
+            Ahşap Eğitim Müfredatı · Temel Becerilerden Ustalığa
           </div>
-          <h1 className="font-editorial text-4xl sm:text-5xl text-[#222321] leading-[1.08]">
+          <h1 className="font-editorial text-3xl sm:text-4xl text-[#222321] leading-tight">
             Kesme, delme ve birleştirmeyi adım adım öğren.
           </h1>
           <p className="text-base text-[#4A4C47] leading-relaxed">
@@ -285,17 +285,17 @@ export function OgrenMasteryView({
         {/* Left: How-to & Safety */}
         <div className="lg:col-span-7 bg-[#FAF8F3] border border-[#222321]/12 rounded-xl p-6 space-y-5">
           <div className="space-y-2">
-            <div className="text-xs font-mono text-[#79543B]">
-              DERS {lesson.number} · {lesson.title.toUpperCase()}
+            <div className="text-xs font-semibold tracking-wide text-[#79543B]">
+              Ders {lesson.number} · {lesson.title}
             </div>
-            <h2 className="font-editorial text-2xl sm:text-3xl text-[#222321]">
+            <h2 className="font-editorial text-2xl text-[#222321] leading-snug">
               {lesson.question}
             </h2>
-            <p className="text-sm text-[#4A4C47] leading-relaxed">{lesson.summary}</p>
+            <p className="text-sm text-[#353733] leading-relaxed">{lesson.summary}</p>
           </div>
 
           <div className="space-y-2.5">
-            <div className="text-xs font-mono uppercase tracking-wider text-[#595B55]">
+            <div className="text-xs font-semibold text-[#595B55]">
               Adım Adım Uygulama Tekniği
             </div>
             <ol className="space-y-2">
@@ -394,14 +394,14 @@ export function OgrenMasteryView({
       <section className="bg-[#FAF8F3] border border-[#222321]/12 rounded-xl p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#222321]/10">
           <div>
-            <div className="text-xs font-mono text-[#79543B]">
-              ETKİLEŞİMLİ ÖLÇÜ & İMALAT PRATİĞİ · {track.name.toUpperCase()}
+            <div className="text-xs font-semibold tracking-wide text-[#79543B]">
+              Etkileşimli Ölçü & İmalat Pratiği · {track.name}
             </div>
-            <h3 className="font-editorial text-2xl text-[#222321] mt-1">
+            <h3 className="font-editorial text-xl text-[#222321] mt-1">
               {task.rowTitle}
             </h3>
-            <p className="text-sm text-[#4A4C47] mt-1">{task.note}</p>
-            <p className="text-xs font-mono text-[#79543B] mt-1">{task.specLine}</p>
+            <p className="text-sm text-[#353733] mt-1 leading-relaxed">{task.note}</p>
+            <p className="text-sm font-medium text-[#79543B] mt-1.5">{task.specLine}</p>
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
             {MASTERY_TIERS.map((t, idx) => {
