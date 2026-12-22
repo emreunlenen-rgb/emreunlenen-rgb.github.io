@@ -9,12 +9,12 @@ window.TALAS.logo = (function(){
 
  function brandImg(opts){
   const o = opts || {};
-  const w = Number(o.width) || 112;
-  const h = Math.round(w * (887 / 1774));
+  const w = Number(o.width) || 108;
+  const h = Math.round(w * 0.34);
   const alt = o.alt || 'TALAŞ';
   const cls = o.className ? ' class="' + o.className + '"' : '';
-  return '<span class="talas-logo-badge" style="display:inline-flex;align-items:center;justify-content:center;background:#161616;border-radius:8px;padding:3px 10px;line-height:0;border:1px solid rgba(213,161,95,.32)">' +
-   '<img' + cls + ' src="' + PNG_PATH + '" alt="' + alt + '" width="' + w + '" height="' + h + '" style="display:block;width:' + w + 'px;height:auto;max-height:' + Math.max(26, h) + 'px;object-fit:contain" />' +
+  return '<span class="talas-logo-badge" style="display:inline-flex;align-items:center;justify-content:center;background:#161616;border-radius:8px;padding:4px 10px;line-height:0;overflow:hidden;height:' + Math.max(34, h) + 'px">' +
+   '<img' + cls + ' src="' + PNG_PATH + '" alt="' + alt + '" style="display:block;width:' + w + 'px;height:' + Math.round(w * 0.5) + 'px;object-fit:cover;object-position:center" />' +
   '</span>';
  }
 

@@ -57,8 +57,8 @@ window.TALAS.uygulama = (function(){
  }
 
  function setNavActive(which){
-  const map = { project: 'nav-hub', home: 'nav-home', library: 'nav-library', hub: 'nav-hub', profile: 'nav-profile', a11y: 'nav-a11y' };
-  ['nav-home', 'nav-library', 'nav-hub', 'nav-profile', 'nav-a11y'].forEach(id => {
+  const map = { project: 'nav-hub', home: 'nav-home', devices: 'nav-devices', library: 'nav-library', hub: 'nav-hub', profile: 'nav-profile', a11y: 'nav-a11y' };
+  ['nav-home', 'nav-devices', 'nav-library', 'nav-hub', 'nav-profile', 'nav-a11y'].forEach(id => {
    const el = document.getElementById(id);
    if(el) el.classList.toggle('is-nav-active', map[which] === id);
   });
@@ -145,7 +145,7 @@ window.TALAS.uygulama = (function(){
   if(window.TALAS.final && window.TALAS.final.entegrasyon) window.TALAS.final.entegrasyon.unmountProjemiYap();
   destroyScene();
   currentScreen = 'devices';
-  setNavActive('library');
+  setNavActive('devices');
   document.body.classList.remove('is-home');
   if(window.TALAS.cihazStudyo){
    window.TALAS.cihazStudyo.mount(appEl, { slug: slug || null });
@@ -346,6 +346,7 @@ window.TALAS.uygulama = (function(){
      '<p class="d2-hero-lead">' + expCopy.lead + '</p>' +
      '<div class="d2-hero-cta-row">' +
       '<button type="button" class="d2-hero-cta" id="home-primary-cta" onclick="' + primaryAction + '">' + primaryLabel + '</button>' +
+      '<button type="button" class="d2-hero-subbtn" id="home-open-devices-hero" onclick="TALAS.uygulama.openDevices()">🔧 108 Cihaz 3B Kılavuzu</button>' +
       '<button type="button" class="d2-hero-subbtn" id="home-go-project" onclick="TALAS.uygulama.openProjectStudio()">Kendi mobilyamı tasarla</button>' +
       (activePreset === 'atolye' ? '<button type="button" class="d2-ghost-btn" onclick="TALAS.uygulama.openHub(\'oda\')">🏭 Oda Planı →</button>' : '') +
      '</div>' +
@@ -353,7 +354,7 @@ window.TALAS.uygulama = (function(){
     '<div class="d2-hero-meta">' +
      '<strong>' + (sc ? (sc.rank.icon + ' ' + sc.rank.name + ' · ' + sc.total.toLocaleString('tr-TR') + ' TP') : '🪵 Başlangıca Hazır') + '</strong>' +
      '<span>Tamamlanan uygulama: <b>' + doneTotal + ' / 25</b></span>' +
-     '<span>21 hazır model · 6000×4000 mm atölye planı açık.</span>' +
+     '<span>108 3B cihaz kılavuzu · 21 hazır model · 6000×4000 mm atölye planı.</span>' +
     '</div>' +
    '</section>';
 
