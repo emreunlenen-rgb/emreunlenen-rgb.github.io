@@ -78,11 +78,20 @@ export function DigitalTutorWidget({
   };
 
   const handlePushToTalk = () => {
-    const SR =
-      (window as unknown as {SpeechRecognition?: new () => SpeechRecognition; webkitSpeechRecognition?: new () => SpeechRecognition})
-        .SpeechRecognition ||
-      (window as unknown as {webkitSpeechRecognition?: new () => SpeechRecognition})
-        .webkitSpeechRecognition;
+    type SpeechRecLike = {
+      lang: string;
+      interimResults: boolean;
+      maxAlternatives: number;
+      onresult: ((ev: {results?: ArrayLike<ArrayLike<{transcript?: string}>>}) => void) | null;
+      onerror: (() => void) | null;
+      onend: (() => void) | null;
+      start: () => void;
+    };
+    const w = window as unknown as {
+      SpeechRecognition?: new () => SpeechRecLike;
+      webkitSpeechRecognition?: new () => SpeechRecLike;
+    };
+    const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
     if (!SR) {
       setMessages((prev) => [
         ...prev,
@@ -100,7 +109,7 @@ export function DigitalTutorWidget({
       rec.interimResults = false;
       rec.maxAlternatives = 1;
       setListening(true);
-      rec.onresult = (ev: SpeechRecognitionEvent) => {
+      rec.onresult = (ev) => {
         const transcript = ev.results?.[0]?.[0]?.transcript ?? '';
         setListening(false);
         if (transcript) void handleAsk(transcript);

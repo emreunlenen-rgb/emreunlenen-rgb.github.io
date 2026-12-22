@@ -344,7 +344,7 @@ export function AiRoomDesignerView({
                     <div className="rounded-xl bg-[#F8F7F4] border border-[#222321]/10 px-4 py-3 text-right shrink-0">
                       <div className="text-xs text-[#555752]">Tahmini Malzeme</div>
                       <div className="font-mono text-xl font-bold text-[#1C2A24]">
-                        {Math.round(estCost.totalCost).toLocaleString('tr-TR')} ₺
+                        {Math.round(estCost.totalCostTl).toLocaleString('tr-TR')} ₺
                       </div>
                       <div className="text-xs font-mono text-[#79543B]">
                         {estCost.grossM3.toFixed(3)} m³ · %15 fire
