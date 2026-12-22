@@ -7,6 +7,7 @@ import {
   getGeminiApiKey,
   saveGeminiApiKey,
   type GeneratedRoomFurniturePlan,
+  type RoomDesignMode,
 } from '../engine/geminiAi';
 
 interface AiRoomDesignerViewProps {
@@ -18,6 +19,8 @@ const FURNITURE_TYPES = [
   'Kitaplık',
   'Çalışma Masası',
   'TV Ünitesi',
+  'Kanepe / Koltuk',
+  'Sehpa',
   'Duvar Rafı',
   'Portmanto',
   'Komodin',
@@ -32,6 +35,7 @@ export function AiRoomDesignerView({
   const [photoBase64, setPhotoBase64] = useState<string | null>(null);
   const [photoMime, setPhotoMime] = useState<string>('image/jpeg');
 
+  const [designMode, setDesignMode] = useState<RoomDesignMode>('redesign');
   const [furnitureType, setFurnitureType] = useState<string>('Kitaplık');
   const [widthMm, setWidthMm] = useState<number>(1200);
   const [depthMm, setDepthMm] = useState<number>(340);
@@ -49,13 +53,41 @@ export function AiRoomDesignerView({
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setPhotoMime(file.type || 'image/jpeg');
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = String(reader.result || '');
       setPhotoPreview(dataUrl);
-      const comma = dataUrl.indexOf(',');
-      setPhotoBase64(comma >= 0 ? dataUrl.slice(comma + 1) : null);
+      // Büyük telefon fotoğraflarını Gemini Vision için 1400px'e optimize et (asla kırpma yapmadan!)
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 1400;
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (w > maxSide || h > maxSide) {
+          const sc = maxSide / Math.max(w, h);
+          w = Math.round(w * sc);
+          h = Math.round(h * sc);
+        }
+        try {
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, w, h);
+            const resized = c.toDataURL('image/jpeg', 0.86);
+            setPhotoMime('image/jpeg');
+            setPhotoBase64(resized.slice(resized.indexOf(',') + 1));
+            return;
+          }
+        } catch {
+          // fallback raw
+        }
+        setPhotoMime(file.type || 'image/jpeg');
+        const comma = dataUrl.indexOf(',');
+        setPhotoBase64(comma >= 0 ? dataUrl.slice(comma + 1) : null);
+      };
+      img.src = dataUrl;
     };
     reader.readAsDataURL(file);
   };
@@ -64,6 +96,7 @@ export function AiRoomDesignerView({
     e.preventDefault();
     setBusy(true);
     const result = await designFurnitureFromRoomPhoto({
+      designMode,
       imageBase64: photoBase64,
       imageMime: photoMime,
       furnitureType,
@@ -106,10 +139,10 @@ export function AiRoomDesignerView({
               <span>Gemini 2.5 Flash Vision · Boşluktan Özel Mobilya</span>
             </div>
             <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-white">
-              Odanın fotoğrafını çek, boşluğa özel mobilyanı tasarla.
+              Fotoğraftan mobilyanı yeniden tasarla veya boşluğa özel üret.
             </h1>
             <p className="text-base text-[#D3DDD7]">
-              Evindeki duvar veya köşenin fotoğrafını yükle, boşluk ölçülerini gir; TALAŞ senin için kesim listesi, kerf planı ve adım adım üretim rehberi oluştursun.
+              Beğendiğin bir mobilyanın fotoğrafını yükleyip kendi ölçülerine uyarla ya da evindeki boşluğun fotoğrafını çek; kesim listesi ve montaj planın anında hazırlansın.
             </p>
           </div>
 
@@ -163,10 +196,38 @@ export function AiRoomDesignerView({
             onSubmit={handleGenerate}
             className="lg:col-span-5 rounded-2xl bg-[#F8F7F4] border border-[#222321]/10 p-6 space-y-5"
           >
-            {/* 1. Room Photo Capture */}
+            {/* 0. Design Mode Selector */}
+            <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-white border border-[#222321]/12">
+              <button
+                type="button"
+                onClick={() => setDesignMode('redesign')}
+                className={`px-3 py-2.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                  designMode === 'redesign'
+                    ? 'bg-[#1C2A24] text-white'
+                    : 'text-[#4A4C47] hover:text-[#1E201D]'
+                }`}
+              >
+                🪑 Mobilyayı Yeniden Ölçekle
+              </button>
+              <button
+                type="button"
+                onClick={() => setDesignMode('space')}
+                className={`px-3 py-2.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                  designMode === 'space'
+                    ? 'bg-[#1C2A24] text-white'
+                    : 'text-[#4A4C47] hover:text-[#1E201D]'
+                }`}
+              >
+                📐 Boşluğa Özel Tasarla
+              </button>
+            </div>
+
+            {/* 1. Photo Capture (100% uncropped object-contain preview!) */}
             <div className="space-y-2">
               <label className="block text-sm font-bold text-[#1E201D]">
-                1. Boşluğun Fotoğrafını Çek veya Yükle
+                {designMode === 'redesign'
+                  ? '1. Beğendiğin Mobilyanın Fotoğrafını Yükle'
+                  : '1. Boşluğun Fotoğrafını Çek veya Yükle'}
               </label>
               <input
                 ref={fileRef}
@@ -179,31 +240,35 @@ export function AiRoomDesignerView({
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="w-full rounded-xl border-2 border-dashed border-[#222321]/20 bg-white hover:border-[#D69A4A] transition-colors p-5 flex flex-col items-center justify-center gap-2 cursor-pointer overflow-hidden"
+                className="w-full rounded-xl border-2 border-dashed border-[#222321]/20 bg-white hover:border-[#D69A4A] transition-colors p-3 flex flex-col items-center justify-center gap-2 cursor-pointer overflow-hidden"
               >
                 {photoPreview ? (
                   <img
                     src={photoPreview}
-                    alt="Oda boşluğu önizlemesi"
-                    className="w-full h-48 object-cover rounded-lg"
+                    alt="Yüklenen fotoğrafın tamamı"
+                    className="w-full max-h-80 object-contain rounded-lg bg-[#F8F7F4]"
                   />
                 ) : (
-                  <>
+                  <div className="py-6 flex flex-col items-center gap-2">
                     <Upload className="w-7 h-7 text-[#79543B]" />
                     <span className="text-sm font-semibold text-[#1E201D]">
-                      Telefon Kamerasıyla Çek veya Fotoğraf Seç
+                      {designMode === 'redesign'
+                        ? 'Mobilya Fotoğrafı Seç veya Kamerayla Çek'
+                        : 'Telefon Kamerasıyla Çek veya Fotoğraf Seç'}
                     </span>
                     <span className="text-xs text-[#6B6E68]">
-                      Duvar, niş veya köşe fotoğrafı (opsiyonel ama AI analizi için önerilir)
+                      Fotoğraf kırpılmadan tam boyutuyla incelenir
                     </span>
-                  </>
+                  </div>
                 )}
               </button>
             </div>
 
             {/* 2. Exact Millimeter Space Dimensions */}
             <div className="space-y-2">
-              <div className="text-sm font-bold text-[#1E201D]">2. Boşluk Ölçüleri (mm)</div>
+              <div className="text-sm font-bold text-[#1E201D]">
+                {designMode === 'redesign' ? '2. İstediğin Yeni Ölçüler (mm)' : '2. Boşluk Ölçüleri (mm)'}
+              </div>
               <div className="grid grid-cols-3 gap-3">
                 <label className="block space-y-1">
                   <span className="text-xs font-semibold text-[#555752]">Genişlik (mm)</span>

@@ -182,7 +182,10 @@ function buildParametricFallbackPlan(input: {
   };
 }
 
+export type RoomDesignMode = 'space' | 'redesign';
+
 export async function designFurnitureFromRoomPhoto(input: {
+  designMode?: RoomDesignMode;
   imageBase64: string | null;
   imageMime: string;
   furnitureType: string;
@@ -198,7 +201,30 @@ export async function designFurnitureFromRoomPhoto(input: {
   if (!apiKey) return fallback;
 
   const exp = getExperienceMeta(input.experienceMode);
-  const prompt = `Sen uzman bir iç mimar ve marangozluk mühendisisin.
+  const isRedesign = input.designMode === 'redesign';
+  const prompt = isRedesign
+    ? `Sen uzman bir mobilya tasarımcısı ve marangozluk mühendisisin.
+Kullanıcı beğendiği veya sahip olduğu BİR MOBİLYANIN FOTOĞRAFINI yükledi ve bu mobilyayı kendi istediği yeni ölçülere göre yeniden üretmek istiyor:
+- Hedef Yeni Ölçüler: Genişlik ${input.widthMm} mm × Derinlik ${input.depthMm} mm × Yükseklik ${input.heightMm} mm
+- Mobilya Türü: ${input.furnitureType}
+- Ahşap Tercihi: ${input.woodId}
+- Ekipman Düzeyi: ${exp.title} (${exp.subtitle})
+- Ek Not: ${input.note || 'Yok'}
+
+Fotoğraftaki mobilyanın formunu, ayak yapısını, bölme/raf/çekmece/minder oranlarını ve birleşim detaylarını incele; aynı tasarım dilini koruyarak kullanıcının istediği ${input.widthMm} × ${input.depthMm} × ${input.heightMm} mm ölçülerine birebir ölçeklenmiş, gerçekte üretilebilir net kesim listesi ve montaj planı çıkar.
+SADECE geçerli bir JSON objesi döndür (markdown yok):
+{
+  "title": "Kısa mimari ürün adı (ör. Özel Ölçekli Ceviz ...)",
+  "summary": "2 cümlelik: fotoğraftaki tasarımın yeni ölçülere nasıl uyarlandığı",
+  "fitNotes": "Fotoğraftan okunan tasarım detayları, oran uyarlaması ve tolerans notu",
+  "parts": [
+    {"kod": "T1", "ad": "Üst tabla", "adet": 1, "boy": 1200, "en": 600, "kalinlik": 24}
+  ],
+  "steps": ["Adım 1...", "Adım 2...", "Adım 3...", "Adım 4...", "Adım 5..."],
+  "hardware": ["Bağlantı elemanı 1", "Bağlantı elemanı 2"],
+  "safety": "Güvenlik ve sabitleme uyarısı"
+}`
+    : `Sen uzman bir iç mimar ve marangozluk mühendisisin.
 Kullanıcı evindeki bir boşluğun fotoğrafını (varsa) ve net ölçülerini paylaştı:
 - Boşluk Ölçüleri: Genişlik ${input.widthMm} mm × Derinlik ${input.depthMm} mm × Yükseklik ${input.heightMm} mm
 - İstenen Mobilya: ${input.furnitureType}
