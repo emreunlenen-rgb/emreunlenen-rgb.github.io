@@ -1,0 +1,502 @@
+{
+  "RG-001": {
+    "archetype": "crosscut_fence",
+    "sourceFile": "RG-001.jpg",
+    "dimensions_mm": "700x110x95"
+  },
+  "RG-002": {
+    "archetype": "crosscut_fence",
+    "sourceFile": "RG-002.jpg",
+    "dimensions_mm": "700x110x95"
+  },
+  "RG-003": {
+    "archetype": "crosscut_fence",
+    "sourceFile": "RG-003.jpg",
+    "dimensions_mm": "700x110x95"
+  },
+  "RG-004": {
+    "archetype": "crosscut_fence",
+    "sourceFile": "RG-004.jpg",
+    "dimensions_mm": "700x110x95"
+  },
+  "RG-005": {
+    "archetype": "crosscut_fence",
+    "sourceFile": "RG-005.jpg",
+    "dimensions_mm": "700x110x95"
+  },
+  "RG-006": {
+    "archetype": "crosscut_fence",
+    "sourceFile": "RG-006.jpg",
+    "dimensions_mm": "700x110x95"
+  },
+  "RG-007": {
+    "archetype": "rip_sled",
+    "sourceFile": "RG-007.jpg",
+    "dimensions_mm": "680x520x110"
+  },
+  "RG-008": {
+    "archetype": "rip_sled",
+    "sourceFile": "RG-008.jpg",
+    "dimensions_mm": "680x520x110"
+  },
+  "RG-009": {
+    "archetype": "rip_sled",
+    "sourceFile": "RG-009.jpg",
+    "dimensions_mm": "680x520x110"
+  },
+  "RG-010": {
+    "archetype": "rip_sled",
+    "sourceFile": "RG-010.jpg",
+    "dimensions_mm": "680x520x110"
+  },
+  "RG-011": {
+    "archetype": "rip_sled",
+    "sourceFile": "RG-011.jpg",
+    "dimensions_mm": "680x520x110"
+  },
+  "RG-012": {
+    "archetype": "rip_sled",
+    "sourceFile": "RG-012.jpg",
+    "dimensions_mm": "680x520x110"
+  },
+  "RG-013": {
+    "archetype": "rip_sled",
+    "sourceFile": "RG-013.jpg",
+    "dimensions_mm": "680x520x110"
+  },
+  "RG-014": {
+    "archetype": "miter_jig",
+    "sourceFile": "RG-014.jpg",
+    "dimensions_mm": "460x240x90"
+  },
+  "RG-015": {
+    "archetype": "miter_jig",
+    "sourceFile": "RG-015.jpg",
+    "dimensions_mm": "460x240x90"
+  },
+  "RG-016": {
+    "archetype": "miter_jig",
+    "sourceFile": "RG-016.jpg",
+    "dimensions_mm": "460x240x90"
+  },
+  "RG-017": {
+    "archetype": "miter_jig",
+    "sourceFile": "RG-017.jpg",
+    "dimensions_mm": "460x240x90"
+  },
+  "RG-018": {
+    "archetype": "miter_jig",
+    "sourceFile": "RG-018.jpg",
+    "dimensions_mm": "460x240x90"
+  },
+  "RG-019": {
+    "archetype": "miter_jig",
+    "sourceFile": "RG-019.jpg",
+    "dimensions_mm": "460x240x90"
+  },
+  "RG-020": {
+    "archetype": "dowel_jig",
+    "sourceFile": "RG-020.jpg",
+    "dimensions_mm": "180x65x75"
+  },
+  "RG-021": {
+    "archetype": "dowel_jig",
+    "sourceFile": "RG-021.jpg",
+    "dimensions_mm": "180x65x75"
+  },
+  "RG-022": {
+    "archetype": "dowel_jig",
+    "sourceFile": "RG-022.jpg",
+    "dimensions_mm": "180x65x75"
+  },
+  "RG-023": {
+    "archetype": "dowel_jig",
+    "sourceFile": "RG-023.jpg",
+    "dimensions_mm": "180x65x75"
+  },
+  "RG-024": {
+    "archetype": "dowel_jig",
+    "sourceFile": "RG-024.jpg",
+    "dimensions_mm": "180x65x75"
+  },
+  "RG-025": {
+    "archetype": "dowel_jig",
+    "sourceFile": "RG-025.jpg",
+    "dimensions_mm": "180x65x75"
+  },
+  "RG-026": {
+    "archetype": "dowel_jig",
+    "sourceFile": "RG-026.jpg",
+    "dimensions_mm": "180x65x75"
+  },
+  "RG-027": {
+    "archetype": "assembly_square",
+    "sourceFile": "RG-027.jpg",
+    "dimensions_mm": "300x300x36"
+  },
+  "RG-028": {
+    "archetype": "assembly_square",
+    "sourceFile": "RG-028.jpg",
+    "dimensions_mm": "300x300x36"
+  },
+  "RG-029": {
+    "archetype": "assembly_square",
+    "sourceFile": "RG-029.jpg",
+    "dimensions_mm": "300x300x36"
+  },
+  "RG-030": {
+    "archetype": "assembly_square",
+    "sourceFile": "RG-030.jpg",
+    "dimensions_mm": "300x300x36"
+  },
+  "RG-031": {
+    "archetype": "assembly_square",
+    "sourceFile": "RG-031.jpg",
+    "dimensions_mm": "300x300x36"
+  },
+  "RG-032": {
+    "archetype": "assembly_square",
+    "sourceFile": "RG-032.jpg",
+    "dimensions_mm": "300x300x36"
+  },
+  "RG-033": {
+    "archetype": "assembly_square",
+    "sourceFile": "RG-033.jpg",
+    "dimensions_mm": "300x300x36"
+  },
+  "RG-034": {
+    "archetype": "push_block",
+    "sourceFile": "RG-034.jpg",
+    "dimensions_mm": "340x45x135"
+  },
+  "RG-035": {
+    "archetype": "push_block",
+    "sourceFile": "RG-035.jpg",
+    "dimensions_mm": "340x45x135"
+  },
+  "RG-036": {
+    "archetype": "push_block",
+    "sourceFile": "RG-036.jpg",
+    "dimensions_mm": "340x45x135"
+  },
+  "RG-037": {
+    "archetype": "push_block",
+    "sourceFile": "RG-037.jpg",
+    "dimensions_mm": "340x45x135"
+  },
+  "RG-038": {
+    "archetype": "push_block",
+    "sourceFile": "RG-038.jpg",
+    "dimensions_mm": "340x45x135"
+  },
+  "RG-039": {
+    "archetype": "push_block",
+    "sourceFile": "RG-039.jpg",
+    "dimensions_mm": "340x45x135"
+  },
+  "RG-040": {
+    "archetype": "taper_jig",
+    "sourceFile": "RG-040.jpg",
+    "dimensions_mm": "780x220x85"
+  },
+  "RG-041": {
+    "archetype": "taper_jig",
+    "sourceFile": "RG-041.jpg",
+    "dimensions_mm": "780x220x85"
+  },
+  "RG-042": {
+    "archetype": "taper_jig",
+    "sourceFile": "RG-042.jpg",
+    "dimensions_mm": "780x220x85"
+  },
+  "RG-043": {
+    "archetype": "taper_jig",
+    "sourceFile": "RG-043.jpg",
+    "dimensions_mm": "780x220x85"
+  },
+  "RG-044": {
+    "archetype": "taper_jig",
+    "sourceFile": "RG-044.jpg",
+    "dimensions_mm": "780x220x85"
+  },
+  "RG-045": {
+    "archetype": "tenon_jig",
+    "sourceFile": "RG-045.jpg",
+    "dimensions_mm": "320x280x310"
+  },
+  "RG-046": {
+    "archetype": "tenon_jig",
+    "sourceFile": "RG-046.jpg",
+    "dimensions_mm": "320x280x310"
+  },
+  "RG-047": {
+    "archetype": "tenon_jig",
+    "sourceFile": "RG-047.jpg",
+    "dimensions_mm": "320x280x310"
+  },
+  "RG-048": {
+    "archetype": "tenon_jig",
+    "sourceFile": "RG-048.jpg",
+    "dimensions_mm": "320x280x310"
+  },
+  "RG-049": {
+    "archetype": "tenon_jig",
+    "sourceFile": "RG-049.jpg",
+    "dimensions_mm": "320x280x310"
+  },
+  "RG-050": {
+    "archetype": "router_circle_jig",
+    "sourceFile": "RG-050.jpg",
+    "dimensions_mm": "560x180x18"
+  },
+  "RG-051": {
+    "archetype": "router_circle_jig",
+    "sourceFile": "RG-051.jpg",
+    "dimensions_mm": "560x180x18"
+  },
+  "RG-052": {
+    "archetype": "router_circle_jig",
+    "sourceFile": "RG-052.jpg",
+    "dimensions_mm": "560x180x18"
+  },
+  "RG-053": {
+    "archetype": "router_circle_jig",
+    "sourceFile": "RG-053.jpg",
+    "dimensions_mm": "560x180x18"
+  },
+  "RG-054": {
+    "archetype": "router_circle_jig",
+    "sourceFile": "RG-054.jpg",
+    "dimensions_mm": "560x180x18"
+  },
+  "RG-055": {
+    "archetype": "dado_jig",
+    "sourceFile": "RG-055.jpg",
+    "dimensions_mm": "820x240x36"
+  },
+  "RG-056": {
+    "archetype": "dado_jig",
+    "sourceFile": "RG-056.jpg",
+    "dimensions_mm": "820x240x36"
+  },
+  "RG-057": {
+    "archetype": "dado_jig",
+    "sourceFile": "RG-057.jpg",
+    "dimensions_mm": "820x240x36"
+  },
+  "RG-058": {
+    "archetype": "dado_jig",
+    "sourceFile": "RG-058.jpg",
+    "dimensions_mm": "820x240x36"
+  },
+  "RG-059": {
+    "archetype": "dado_jig",
+    "sourceFile": "RG-059.jpg",
+    "dimensions_mm": "820x240x36"
+  },
+  "RG-060": {
+    "archetype": "featherboard",
+    "sourceFile": "RG-060.jpg",
+    "dimensions_mm": "260x140x24"
+  },
+  "RG-061": {
+    "archetype": "featherboard",
+    "sourceFile": "RG-061.jpg",
+    "dimensions_mm": "260x140x24"
+  },
+  "RG-062": {
+    "archetype": "featherboard",
+    "sourceFile": "RG-062.jpg",
+    "dimensions_mm": "260x140x24"
+  },
+  "RG-063": {
+    "archetype": "featherboard",
+    "sourceFile": "RG-063.jpg",
+    "dimensions_mm": "260x140x24"
+  },
+  "RG-064": {
+    "archetype": "featherboard",
+    "sourceFile": "RG-064.jpg",
+    "dimensions_mm": "260x140x24"
+  },
+  "RG-065": {
+    "archetype": "clamping_caul",
+    "sourceFile": "RG-065.jpg",
+    "dimensions_mm": "920x65x55"
+  },
+  "RG-066": {
+    "archetype": "clamping_caul",
+    "sourceFile": "RG-066.jpg",
+    "dimensions_mm": "920x65x55"
+  },
+  "RG-067": {
+    "archetype": "clamping_caul",
+    "sourceFile": "RG-067.jpg",
+    "dimensions_mm": "920x65x55"
+  },
+  "RG-068": {
+    "archetype": "clamping_caul",
+    "sourceFile": "RG-068.jpg",
+    "dimensions_mm": "920x65x55"
+  },
+  "RG-069": {
+    "archetype": "clamping_caul",
+    "sourceFile": "RG-069.jpg",
+    "dimensions_mm": "920x65x55"
+  },
+  "RG-070": {
+    "archetype": "bench_hook",
+    "sourceFile": "RG-070.jpg",
+    "dimensions_mm": "320x240x48"
+  },
+  "RG-071": {
+    "archetype": "bench_hook",
+    "sourceFile": "RG-071.jpg",
+    "dimensions_mm": "320x240x48"
+  },
+  "RG-072": {
+    "archetype": "bench_hook",
+    "sourceFile": "RG-072.jpg",
+    "dimensions_mm": "320x240x48"
+  },
+  "RG-073": {
+    "archetype": "bench_hook",
+    "sourceFile": "RG-073.jpg",
+    "dimensions_mm": "320x240x48"
+  },
+  "RG-074": {
+    "archetype": "bench_hook",
+    "sourceFile": "RG-074.jpg",
+    "dimensions_mm": "320x240x48"
+  },
+  "RG-075": {
+    "archetype": "shooting_board",
+    "sourceFile": "RG-075.jpg",
+    "dimensions_mm": "540x310x54"
+  },
+  "RG-076": {
+    "archetype": "shooting_board",
+    "sourceFile": "RG-076.jpg",
+    "dimensions_mm": "540x310x54"
+  },
+  "RG-077": {
+    "archetype": "shooting_board",
+    "sourceFile": "RG-077.jpg",
+    "dimensions_mm": "540x310x54"
+  },
+  "RG-078": {
+    "archetype": "shooting_board",
+    "sourceFile": "RG-078.jpg",
+    "dimensions_mm": "540x310x54"
+  },
+  "RG-079": {
+    "archetype": "shooting_board",
+    "sourceFile": "RG-079.jpg",
+    "dimensions_mm": "540x310x54"
+  },
+  "RG-080": {
+    "archetype": "spline_jig",
+    "sourceFile": "RG-080.jpg",
+    "dimensions_mm": "420x280x240"
+  },
+  "RG-081": {
+    "archetype": "spline_jig",
+    "sourceFile": "RG-081.jpg",
+    "dimensions_mm": "420x280x240"
+  },
+  "RG-082": {
+    "archetype": "spline_jig",
+    "sourceFile": "RG-082.jpg",
+    "dimensions_mm": "420x280x240"
+  },
+  "RG-083": {
+    "archetype": "spline_jig",
+    "sourceFile": "RG-083.jpg",
+    "dimensions_mm": "420x280x240"
+  },
+  "RG-084": {
+    "archetype": "drill_press_table",
+    "sourceFile": "RG-084.jpg",
+    "dimensions_mm": "520x340x72"
+  },
+  "RG-085": {
+    "archetype": "drill_press_table",
+    "sourceFile": "RG-085.jpg",
+    "dimensions_mm": "520x340x72"
+  },
+  "RG-086": {
+    "archetype": "drill_press_table",
+    "sourceFile": "RG-086.jpg",
+    "dimensions_mm": "520x340x72"
+  },
+  "RG-087": {
+    "archetype": "drill_press_table",
+    "sourceFile": "RG-087.jpg",
+    "dimensions_mm": "520x340x72"
+  },
+  "RG-088": {
+    "archetype": "box_joint_jig",
+    "sourceFile": "RG-088.jpg",
+    "dimensions_mm": "480x260x145"
+  },
+  "RG-089": {
+    "archetype": "box_joint_jig",
+    "sourceFile": "RG-089.jpg",
+    "dimensions_mm": "480x260x145"
+  },
+  "RG-090": {
+    "archetype": "box_joint_jig",
+    "sourceFile": "RG-090.jpg",
+    "dimensions_mm": "480x260x145"
+  },
+  "RG-091": {
+    "archetype": "box_joint_jig",
+    "sourceFile": "RG-091.jpg",
+    "dimensions_mm": "480x260x145"
+  },
+  "RG-092": {
+    "archetype": "mortise_guide",
+    "sourceFile": "RG-092.jpg",
+    "dimensions_mm": "360x140x85"
+  },
+  "RG-093": {
+    "archetype": "mortise_guide",
+    "sourceFile": "RG-093.jpg",
+    "dimensions_mm": "360x140x85"
+  },
+  "RG-094": {
+    "archetype": "mortise_guide",
+    "sourceFile": "RG-094.jpg",
+    "dimensions_mm": "360x140x85"
+  },
+  "RG-095": {
+    "archetype": "mortise_guide",
+    "sourceFile": "RG-095.jpg",
+    "dimensions_mm": "360x140x85"
+  },
+  "RG-096": {
+    "archetype": "outfeed_roller",
+    "sourceFile": "RG-096.jpg",
+    "dimensions_mm": "540x420x860"
+  },
+  "RG-097": {
+    "archetype": "outfeed_roller",
+    "sourceFile": "RG-097.jpg",
+    "dimensions_mm": "540x420x860"
+  },
+  "RG-098": {
+    "archetype": "outfeed_roller",
+    "sourceFile": "RG-098.jpg",
+    "dimensions_mm": "540x420x860"
+  },
+  "RG-099": {
+    "archetype": "outfeed_roller",
+    "sourceFile": "RG-099.jpg",
+    "dimensions_mm": "540x420x860"
+  },
+  "RG-100": {
+    "archetype": "outfeed_roller",
+    "sourceFile": "RG-100.jpg",
+    "dimensions_mm": "540x420x860"
+  }
+}

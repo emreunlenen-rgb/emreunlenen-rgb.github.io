@@ -8,6 +8,7 @@ window.TALAS.catalogMedia = (function(){
  const BASE = 'kutuphane/fotograflar/';
  const EXT_ORDER = ['.jpg', '.jpeg', '.webp', '.png'];
  const MANIFEST_URL = BASE + 'manifest.json';
+ const RIG_PHOTO_MAP_URL = BASE + 'rigRegistry_photo_map.json';
 
  function resolveMediaUrl(rel){
   if(!rel) return rel;
@@ -21,6 +22,8 @@ window.TALAS.catalogMedia = (function(){
 
  /** @type {{ byCode: Record<string,string>, byId: Record<string,string> }|null} */
  let manifestMaps = null;
+ /** @type {Record<string,{ sourceFile?: string }>|null} */
+ let rigPhotoMap = null;
  let manifestPromise = null;
 
  /** Rig katalog kodu RG-001 iken foto paketi RG-K01 formatında */
@@ -59,13 +62,23 @@ window.TALAS.catalogMedia = (function(){
   return 'RG-' + prefix + String(slot).padStart(2, '0');
  }
 
+ function pathsFromRigRegistryMap(item){
+  if(!item || !item.code || !rigPhotoMap) return [];
+  const entry = rigPhotoMap[item.code];
+  if(!entry || !entry.sourceFile) return [];
+  return [BASE + entry.sourceFile];
+ }
+
  function pathsFromMaps(item){
-  if(!manifestMaps || !item) return [];
+  if(!item) return [];
   const out = [];
-  if(item.code && manifestMaps.byCode[item.code]) out.push(manifestMaps.byCode[item.code]);
-  if(item.id && manifestMaps.byId[item.id]) out.push(manifestMaps.byId[item.id]);
-  const alias = rigPhotoAliasCode(item);
-  if(alias && manifestMaps.byCode[alias]) out.push(manifestMaps.byCode[alias]);
+  out.push(...pathsFromRigRegistryMap(item));
+  if(manifestMaps){
+   if(item.code && manifestMaps.byCode[item.code]) out.push(manifestMaps.byCode[item.code]);
+   if(item.id && manifestMaps.byId[item.id]) out.push(manifestMaps.byId[item.id]);
+   const alias = rigPhotoAliasCode(item);
+   if(alias && manifestMaps.byCode[alias]) out.push(manifestMaps.byCode[alias]);
+  }
   return out;
  }
 
@@ -75,11 +88,14 @@ window.TALAS.catalogMedia = (function(){
   out.push(...pathsFromMaps(item));
   if(item.photoUrl) out.push(item.photoUrl);
   if(item.catalogPhoto) out.push(BASE + item.catalogPhoto);
+  if(item.code && item.category === 'rig'){
+   EXT_ORDER.forEach(ext => out.push(BASE + item.code + ext));
+  }
   const alias = rigPhotoAliasCode(item);
   if(alias){
    EXT_ORDER.forEach(ext => out.push(BASE + alias + ext));
   }
-  if(item.code){
+  if(item.code && item.category !== 'rig'){
    EXT_ORDER.forEach(ext => out.push(BASE + item.code + ext));
   }
   if(item.id){
@@ -89,11 +105,16 @@ window.TALAS.catalogMedia = (function(){
  }
 
  function loadManifest(){
-  if(manifestMaps) return Promise.resolve(manifestMaps);
+  if(manifestMaps && rigPhotoMap) return Promise.resolve(manifestMaps);
   if(manifestPromise) return manifestPromise;
-  manifestPromise = fetch(resolveMediaUrl(MANIFEST_URL), { cache: 'no-cache' })
-   .then(r => (r.ok ? r.json() : null))
-   .then(data => {
+  const fetchJson = url =>
+   fetch(resolveMediaUrl(url), { cache: 'no-cache' })
+    .then(r => (r.ok ? r.json() : null))
+    .catch(() => null);
+  manifestPromise = Promise.all([
+   fetchJson(MANIFEST_URL),
+   fetchJson(RIG_PHOTO_MAP_URL)
+  ]).then(([data, rigMap]) => {
     const byCode = {};
     const byId = {};
     if(data && Array.isArray(data.items)){
@@ -104,11 +125,12 @@ window.TALAS.catalogMedia = (function(){
       if(it.id) byId[it.id] = rel;
      });
     }
+    rigPhotoMap = (rigMap && typeof rigMap === 'object') ? rigMap : {};
+    Object.keys(rigPhotoMap).forEach(code => {
+     const sf = rigPhotoMap[code] && rigPhotoMap[code].sourceFile;
+     if(sf) byCode[code] = BASE + sf;
+    });
     manifestMaps = { byCode, byId };
-    return manifestMaps;
-   })
-   .catch(() => {
-    manifestMaps = { byCode: {}, byId: {} };
     return manifestMaps;
    });
   return manifestPromise;

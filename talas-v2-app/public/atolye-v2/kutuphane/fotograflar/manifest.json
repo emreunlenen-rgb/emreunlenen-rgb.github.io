@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T21:06:43.740Z",
+  "generatedAt": "2026-12-23T21:27:41.889Z",
   "resolution": "2048x1536",
   "items": [
     {
@@ -30,7 +30,7 @@
       "material": "Masif huş / dişbudak",
       "file": "public/atolye-v2/kutuphane/fotograflar/TM-02.jpg",
       "resolution": "2048x1536",
-      "source": "parametric_render"
+      "source": "studio_photo"
     },
     {
       "code": "TM-03",
@@ -45,7 +45,7 @@
       "material": "Masif meşe",
       "file": "public/atolye-v2/kutuphane/fotograflar/TM-03.jpg",
       "resolution": "2048x1536",
-      "source": "parametric_render"
+      "source": "studio_photo"
     },
     {
       "code": "TM-04",
@@ -90,7 +90,7 @@
       "material": "Masif çam",
       "file": "public/atolye-v2/kutuphane/fotograflar/TS-02.jpg",
       "resolution": "2048x1536",
-      "source": "parametric_render"
+      "source": "studio_photo"
     },
     {
       "code": "TS-03",
@@ -105,7 +105,7 @@
       "material": "Masif çam",
       "file": "public/atolye-v2/kutuphane/fotograflar/TS-03.jpg",
       "resolution": "2048x1536",
-      "source": "parametric_render"
+      "source": "studio_photo"
     },
     {
       "code": "TS-04",
@@ -120,7 +120,7 @@
       "material": "Masif meşe",
       "file": "public/atolye-v2/kutuphane/fotograflar/TS-04.jpg",
       "resolution": "2048x1536",
-      "source": "parametric_render"
+      "source": "studio_photo"
     },
     {
       "code": "TT-01",
@@ -135,7 +135,7 @@
       "material": "Masif kayın",
       "file": "public/atolye-v2/kutuphane/fotograflar/TT-01.jpg",
       "resolution": "2048x1536",
-      "source": "parametric_render"
+      "source": "studio_photo"
     },
     {
       "code": "TT-02",
