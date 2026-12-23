@@ -1,6 +1,7 @@
 import {useEffect, useMemo, useState} from 'react';
 import {BookOpen, Search} from 'lucide-react';
 import {GLOSSARY_TERMS} from '../data/glossaryTerms';
+import {GlossaryTermVisual} from './GlossaryTermVisual';
 
 const CATEGORIES = ['Tümü', 'Kesim', 'Ölçü', 'Birleştirme', 'Ahşap', 'Yüzey', 'Güvenlik'] as const;
 
@@ -47,7 +48,7 @@ export function GlossaryView({initialQuery = ''}: {initialQuery?: string}) {
               Kerf, kavela, gönye ve atölye dili tek yerde.
             </h1>
             <p className="text-base text-[#D3DDD7]">
-              Ahşap işçiliğinde karşılaştığın tüm teknik terimleri sade açıklamalar ve gerçek ölçü örnekleriyle keşfet.
+              Her terimin animasyonlu görsel karşılığı, sade açıklaması ve gerçek ölçü örneği bir arada — kerf’ten kür süresine.
             </p>
           </div>
 
@@ -110,8 +111,9 @@ export function GlossaryView({initialQuery = ''}: {initialQuery?: string}) {
             {filtered.map((item) => (
               <article
                 key={item.id}
-                className="rounded-2xl bg-white border border-[#222321]/12 p-6 space-y-3 hover:border-[#D69A4A] hover:shadow-md transition-all flex flex-col justify-between"
+                className="rounded-2xl bg-white border border-[#222321]/12 p-6 space-y-3 hover:border-[#D69A4A] hover:shadow-md transition-all flex flex-col justify-between overflow-hidden"
               >
+                <GlossaryTermVisual id={item.id} label={item.visualCaption} />
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="px-2.5 py-0.5 rounded-full bg-[#F4F0E8] text-[#79543B] text-xs font-semibold">
