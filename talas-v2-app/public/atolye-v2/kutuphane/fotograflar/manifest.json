@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T21:27:41.889Z",
+  "generatedAt": "2026-12-23T21:31:07.665Z",
   "resolution": "2048x1536",
   "items": [
     {
@@ -165,7 +165,7 @@
       "material": "Masif çam",
       "file": "public/atolye-v2/kutuphane/fotograflar/TT-03.jpg",
       "resolution": "2048x1536",
-      "source": "parametric_render"
+      "source": "studio_photo"
     },
     {
       "code": "TT-04",
@@ -180,7 +180,7 @@
       "material": "Masif meşe",
       "file": "public/atolye-v2/kutuphane/fotograflar/TT-04.jpg",
       "resolution": "2048x1536",
-      "source": "parametric_render"
+      "source": "studio_photo"
     },
     {
       "code": "TK-01",
@@ -225,7 +225,7 @@
       "material": "18 mm huş kontrplak + 45×70 çam dikme",
       "file": "public/atolye-v2/kutuphane/fotograflar/TZ-02.jpg",
       "resolution": "2048x1536",
-      "source": "parametric_render"
+      "source": "studio_photo"
     },
     {
       "code": "TZ-03",
@@ -240,7 +240,7 @@
       "material": "18 mm çam + 18 mm huş üst tabla · 80×80 ayak · 50×100 kayıt · 18 mm çam alt tabla",
       "file": "public/atolye-v2/kutuphane/fotograflar/TZ-03.jpg",
       "resolution": "2048x1536",
-      "source": "parametric_render"
+      "source": "studio_photo"
     },
     {
       "code": "TZ-04",
@@ -255,7 +255,7 @@
       "material": "18 mm huş kontrplak + 60×60 çam iskelet",
       "file": "public/atolye-v2/kutuphane/fotograflar/TZ-04.jpg",
       "resolution": "2048x1536",
-      "source": "parametric_render"
+      "source": "studio_photo"
     },
     {
       "code": "TZ-05",
@@ -270,7 +270,7 @@
       "material": "18 mm huş kontrplak + 60×60 masif çam iskelet",
       "file": "public/atolye-v2/kutuphane/fotograflar/TZ-05.jpg",
       "resolution": "2048x1536",
-      "source": "parametric_render"
+      "source": "studio_photo"
     },
     {
       "code": "TZ-06",
