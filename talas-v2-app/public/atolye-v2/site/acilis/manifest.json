@@ -2,7 +2,7 @@
   "title": "Site açılış görselleri",
   "aspectRatio": "16:9",
   "resolution": "2560x1440",
-  "rotation": "8h_local_time_slots",
+  "rotation": "random_per_full_page_load",
   "items": [
     {
       "id": "01",
