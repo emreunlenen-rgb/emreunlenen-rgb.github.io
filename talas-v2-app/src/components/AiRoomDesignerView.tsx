@@ -1,7 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
 import {
   ArrowRight,
-  Award,
   Camera,
   Check,
   CheckCircle2,
@@ -13,15 +12,12 @@ import {
   ShoppingCart,
   Sparkles,
   Upload,
+  Wrench,
 } from 'lucide-react';
 import {
-  BRAND_PROFILES,
-  BRAND_UPDATED_EVENT,
-  getBrandProfile,
-  loadBrandProfileId,
-  saveBrandProfileId,
-  type BrandProfileId,
-} from '../data/brandProfiles';
+  USER_EQUIPMENT_UPDATED_EVENT,
+  getUserEquipmentNames,
+} from '../data/userEquipment';
 import {WOOD_SPECIES, calculateLumberCost, type LumberPartInput, type WoodSpeciesId} from '../data/furnitureCatalog';
 import type {ExperienceMode} from '../engine/experienceStore';
 import {
@@ -35,6 +31,7 @@ import {
 interface AiRoomDesignerViewProps {
   experienceMode: ExperienceMode;
   onSendCustomPartsToWorkbench: (parts: LumberPartInput[], woodId: WoodSpeciesId) => void;
+  onOpenEquipment?: () => void;
 }
 
 const FURNITURE_TYPES = [
@@ -51,6 +48,7 @@ const FURNITURE_TYPES = [
 export function AiRoomDesignerView({
   experienceMode,
   onSendCustomPartsToWorkbench,
+  onOpenEquipment,
 }: AiRoomDesignerViewProps) {
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
@@ -58,7 +56,7 @@ export function AiRoomDesignerView({
   const [photoMime, setPhotoMime] = useState<string>('image/jpeg');
 
   const [designMode, setDesignMode] = useState<RoomDesignMode>('redesign');
-  const [brandProfileId, setBrandProfileId] = useState<BrandProfileId>(() => loadBrandProfileId());
+  const [ownedTools, setOwnedTools] = useState<string[]>(() => getUserEquipmentNames());
   const [furnitureType, setFurnitureType] = useState<string>('Kitaplık');
   const [widthMm, setWidthMm] = useState<number>(1200);
   const [depthMm, setDepthMm] = useState<number>(340);
@@ -68,15 +66,10 @@ export function AiRoomDesignerView({
   const [copiedList, setCopiedList] = useState(false);
 
   useEffect(() => {
-    const syncBrand = () => setBrandProfileId(loadBrandProfileId());
-    window.addEventListener(BRAND_UPDATED_EVENT, syncBrand);
-    return () => window.removeEventListener(BRAND_UPDATED_EVENT, syncBrand);
+    const syncTools = () => setOwnedTools(getUserEquipmentNames());
+    window.addEventListener(USER_EQUIPMENT_UPDATED_EVENT, syncTools);
+    return () => window.removeEventListener(USER_EQUIPMENT_UPDATED_EVENT, syncTools);
   }, []);
-
-  const handleSelectBrand = (id: BrandProfileId) => {
-    setBrandProfileId(id);
-    saveBrandProfileId(id);
-  };
 
   const [apiKeyDraft, setApiKeyDraft] = useState<string>(() => getGeminiApiKey());
   const [hasKey, setHasKey] = useState<boolean>(() => Boolean(getGeminiApiKey()));
@@ -132,7 +125,6 @@ export function AiRoomDesignerView({
     setBusy(true);
     const result = await designFurnitureFromRoomPhoto({
       designMode,
-      brandProfileId,
       imageBase64: photoBase64,
       imageMime: photoMime,
       furnitureType,
@@ -148,11 +140,9 @@ export function AiRoomDesignerView({
   };
 
   const buildPlainShoppingText = (p: GeneratedRoomFurniturePlan) => {
-    const b = getBrandProfile(p.brandProfileId);
     const lines = [
       `TALAŞ — MALZEME VE ALIŞVERİŞ LİSTESİ`,
       `Proje: ${p.title}`,
-      `Marka ve Standart: ${b.name} (%${p.brandCompatibilityScore} uyum)`,
       `Ölçüler: ${p.dims.w} × ${p.dims.d} × ${p.dims.h} mm`,
       ``,
       `--- MALZEME VE HIRDAVAT SEPETİ ---`,
@@ -161,7 +151,7 @@ export function AiRoomDesignerView({
           `[${it.category}] ${it.item} — ${it.qty}${it.estPriceTl ? ` (~${it.estPriceTl.toLocaleString('tr-TR')} TL)` : ''}`
       ),
       ``,
-      `--- NET KESİM LİSTESİ (${b.kerfMm} mm kerf) ---`,
+      `--- NET KESİM LİSTESİ (3 mm kerf) ---`,
       ...p.parts.map((pt) => `${pt.kod} · ${pt.ad}: ${pt.adet} adet · ${pt.boy}×${pt.en}×${pt.kalinlik} mm`),
     ];
     return lines.join('\n');
@@ -435,49 +425,25 @@ export function AiRoomDesignerView({
               </label>
             </div>
 
-            {/* 4. Brand & Standard Profile Selector (3 Pillars) */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-bold text-[#1E201D]">4. Marka ve Standart Profili</span>
-                <span className="text-[11px] font-semibold text-[#79543B]">
-                  {getBrandProfile(brandProfileId).pillarLabel}
+            {/* Owned Equipment Context Strip */}
+            <div className="rounded-xl bg-white border border-[#222321]/12 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 min-w-0 text-[#353733]">
+                <Wrench className="w-4 h-4 text-[#79543B] shrink-0" />
+                <span className="truncate">
+                  {ownedTools.length > 0
+                    ? `Plan ${ownedTools.length} ekipmanına göre hazırlanacak`
+                    : 'Ekipmanlarını seçerek planı aletlerine göre uyarla'}
                 </span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {BRAND_PROFILES.map((bp) => {
-                  const active = brandProfileId === bp.id;
-                  return (
-                    <button
-                      key={bp.id}
-                      type="button"
-                      onClick={() => handleSelectBrand(bp.id)}
-                      className={`text-left px-3 py-2.5 rounded-xl border transition-all cursor-pointer ${
-                        active
-                          ? 'bg-[#1C2A24] text-white border-[#1C2A24] shadow-xs'
-                          : 'bg-white text-[#1E201D] border-[#222321]/14 hover:border-[#D69A4A]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-1.5">
-                        <span className="text-xs font-bold">{bp.shortName}</span>
-                        <span
-                          className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${
-                            active ? 'bg-white/15 text-[#E5B869]' : 'bg-[#F4F0E8] text-[#79543B]'
-                          }`}
-                        >
-                          {bp.pillarLabel}
-                        </span>
-                      </div>
-                      <div
-                        className={`text-[11px] mt-0.5 line-clamp-1 ${
-                          active ? 'text-[#D3DDD7]' : 'text-[#6B6E68]'
-                        }`}
-                      >
-                        {bp.subtitle}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
+              {onOpenEquipment && (
+                <button
+                  type="button"
+                  onClick={onOpenEquipment}
+                  className="font-semibold text-[#1C2A24] hover:text-[#79543B] underline underline-offset-2 shrink-0 cursor-pointer"
+                >
+                  {ownedTools.length > 0 ? 'Düzenle' : 'Ekipman Seç'}
+                </button>
+              )}
             </div>
 
             <button
@@ -543,21 +509,6 @@ export function AiRoomDesignerView({
                       </div>
                     </div>
                   )}
-                </div>
-
-                <div className="rounded-xl bg-[#F4F0E8] border border-[#D69A4A]/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-start gap-2.5 text-sm text-[#1E201D]">
-                    <Award className="w-5 h-5 text-[#79543B] shrink-0 mt-0.5" />
-                    <div>
-                      <div className="font-bold">
-                        {getBrandProfile(plan.brandProfileId).name} · %{plan.brandCompatibilityScore} Uyum
-                      </div>
-                      <p className="text-xs text-[#4A4C47] mt-0.5">{plan.brandComplianceNote}</p>
-                    </div>
-                  </div>
-                  <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-[#1C2A24] text-[#F3D89E] shrink-0 self-start sm:self-center">
-                    {getBrandProfile(plan.brandProfileId).compatibilityTag}
-                  </span>
                 </div>
 
                 <div className="rounded-xl bg-[#F8F7F4] p-4 text-sm text-[#353733]">

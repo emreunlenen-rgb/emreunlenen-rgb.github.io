@@ -8,6 +8,7 @@ import {
   HelpCircle,
   Search,
   SlidersHorizontal,
+  Wrench,
   X,
 } from 'lucide-react';
 import {
@@ -50,6 +51,12 @@ import {ProductThumbnail} from './components/ProductThumbnail';
 import {TalasExportModal} from './components/TalasExportModal';
 import {UniversalDeviceStudio} from './components/UniversalDeviceStudio';
 import {DigitalTutorWidget} from './components/DigitalTutorWidget';
+import {EquipmentOnboardingModal} from './components/EquipmentOnboardingModal';
+import {
+  USER_EQUIPMENT_UPDATED_EVENT,
+  isEquipmentOnboarded,
+  loadUserEquipmentIds,
+} from './data/userEquipment';
 import {
   EXPERIENCE_MODES,
   getExperienceMeta,
@@ -106,6 +113,9 @@ export default function App() {
   const [highContrast, setHighContrast] = useState(false);
   const [fontScale, setFontScale] = useState<'normal' | 'large' | 'xlarge'>('normal');
   const [helpOpen, setHelpOpen] = useState(false);
+  const [equipmentModalOpen, setEquipmentModalOpen] = useState(() => !isEquipmentOnboarded());
+  const [equipmentFirstTime, setEquipmentFirstTime] = useState(() => !isEquipmentOnboarded());
+  const [ownedEquipmentCount, setOwnedEquipmentCount] = useState(() => loadUserEquipmentIds().length);
   const [exportOpen, setExportOpen] = useState(false);
   const [ustalik, setUstalik] = useState<UstalikState>(() => loadUstalikState());
   const [experienceMode, setExperienceMode] = useState<ExperienceMode>(() => loadExperienceMode());
@@ -133,12 +143,24 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [helpOpen]);
 
+  useEffect(() => {
+    const syncEq = () => setOwnedEquipmentCount(loadUserEquipmentIds().length);
+    window.addEventListener(USER_EQUIPMENT_UPDATED_EVENT, syncEq);
+    return () => window.removeEventListener(USER_EQUIPMENT_UPDATED_EVENT, syncEq);
+  }, []);
+
   const handleGoogleAuth = async () => {
     setAuthBusy(true);
     setAuthNotice(null);
     const res = await signInGoogleAndSync();
     setAuthBusy(false);
     setAuthNotice(res.message);
+    const syncedCount = loadUserEquipmentIds().length;
+    setOwnedEquipmentCount(syncedCount);
+    if (res.ok && syncedCount === 0) {
+      setEquipmentFirstTime(true);
+      setEquipmentModalOpen(true);
+    }
   };
 
   // Search & filter state for 3B Kılavuzlar
@@ -393,6 +415,24 @@ export default function App() {
             >
               <HelpCircle className="w-4 h-4" />
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setEquipmentFirstTime(false);
+                setEquipmentModalOpen(true);
+              }}
+              title="Sahip olduğum ekipmanları düzenle"
+              aria-label="Ekipmanlarım"
+              className="inline-flex items-center gap-1.5 px-2.5 h-9 rounded-lg border border-[#222321]/14 bg-[#FAF8F3] text-xs font-semibold text-[#1C2A24] hover:border-[#D69A4A] cursor-pointer"
+            >
+              <Wrench className="w-3.5 h-3.5 text-[#79543B]" />
+              <span className="hidden sm:inline">Ekipmanlarım</span>
+              {ownedEquipmentCount > 0 && (
+                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-full bg-[#1C2A24] text-[#F3D89E]">
+                  {ownedEquipmentCount}
+                </span>
+              )}
+            </button>
           </div>
 
           {/* Center: Prominent Centered TALAŞ Logo */}
@@ -610,6 +650,10 @@ export default function App() {
         {route.view === 'tasarla' && (
           <AiRoomDesignerView
             experienceMode={experienceMode}
+            onOpenEquipment={() => {
+              setEquipmentFirstTime(false);
+              setEquipmentModalOpen(true);
+            }}
             onSendCustomPartsToWorkbench={(parts, woodId) => {
               setCustomPlan({parts, woodId});
               navigate({view: 'atolye', tab: 'pafta'});
@@ -1157,9 +1201,18 @@ export default function App() {
           </div>
         </div>
       )}
+      <EquipmentOnboardingModal
+        open={equipmentModalOpen}
+        isFirstTime={equipmentFirstTime}
+        onClose={() => setEquipmentModalOpen(false)}
+      />
       <DigitalTutorWidget
         experienceMode={experienceMode}
         placement={route.view === 'mobilya' ? 'left' : 'right'}
+        onOpenEquipment={() => {
+          setEquipmentFirstTime(false);
+          setEquipmentModalOpen(true);
+        }}
         activeContextLabel={
           route.view === 'home'
             ? 'Makine ve Alet Rehberi'

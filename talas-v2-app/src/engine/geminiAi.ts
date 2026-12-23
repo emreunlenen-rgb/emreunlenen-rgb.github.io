@@ -1,11 +1,6 @@
 import type {LumberPartInput, WoodSpeciesId} from '../data/furnitureCatalog';
 import {WOOD_SPECIES} from '../data/furnitureCatalog';
-import {
-  getBrandProfile,
-  loadBrandProfileId,
-  type BrandProfile,
-  type BrandProfileId,
-} from '../data/brandProfiles';
+import {getUserEquipmentNames} from '../data/userEquipment';
 import {getExperienceMeta, type ExperienceMode} from './experienceStore';
 
 const GEMINI_KEY_STORAGE = 'talas.gemini_api_key.v1';
@@ -101,37 +96,35 @@ export async function askGeminiMasterCarpenter(params: {
   history: TutorMessage[];
   experienceMode: ExperienceMode;
   activeContextLabel: string;
-  brandProfileId?: BrandProfileId;
 }): Promise<{answer: string; source: string; usedApi: boolean}> {
   const apiKey = getGeminiApiKey();
   const exp = getExperienceMeta(params.experienceMode);
-  const brand = getBrandProfile(params.brandProfileId ?? loadBrandProfileId());
+  const ownedTools = getUserEquipmentNames();
+  const toolsSummary =
+    ownedTools.length > 0
+      ? ownedTools.join(', ')
+      : `Henüz özel ekipman seçilmedi (genel düzey: ${exp.title} — ${exp.subtitle})`;
 
   if (!apiKey) {
     return {
-      answer: `Yerel önizleme modundasın (${exp.title} · ${brand.shortName}). Canlı Dijital Usta için yukarıdaki anahtar simgesinden Gemini API anahtarını ekle.`,
-      source: `TALAŞ Yerel Rehber · ${brand.shortName}`,
+      answer: `Yerel önizleme modundasın. Canlı Dijital Usta ile elindeki ekipmanlara göre yönlendirme almak için yukarıdaki anahtar simgesinden Gemini API anahtarını ekleyebilirsin.`,
+      source: 'TALAŞ Dijital Usta',
       usedApi: false,
     };
   }
 
-  const verifiedFactsBlock = brand.verifiedManualFacts.map((f) => `- ${f}`).join('\n');
-  const systemInstruction = `Sen TALAŞ atölyesinin hızlı ve profesyonel marangoz ustası "Dijital Usta"sın.
+  const systemInstruction = `Sen TALAŞ atölyesinin deneyimli, sabırlı ve nazik baş mobilya ustası "Dijital Usta"sın.
 Kullanıcı şu an "${params.activeContextLabel}" ekranında.
-Ekipman düzeyi: ${exp.title}.
-Aktif Marka ve Standart Profili: ${brand.name} (${brand.pillarLabel}).
-Onaylı Ekipmanlar: ${brand.approvedToolNames.join(', ')}.
-Birleşim Standardı: ${brand.joineryStandard}.
-Doğrulanmış Teknik Bilgi Tabanı (öncelikle bunlara dayan):
-${verifiedFactsBlock}
+Kullanıcının sahip olduğu ekipmanlar (Ekipmanlarım): ${toolsSummary}.
 
-KESİN KURALLAR:
-- En fazla 2 veya 3 kısa ve TAM Türkçe cümle yaz. Kullanıcı özellikle "detaylı anlat" demedikçe uzatma.
+KARAKTER VE İLETİŞİM KURALLARI:
+- Daima nazik, sabırlı, teşvik edici ve sakin bir usta üslubuyla konuş; yapılan hataları asla küçümseme veya yargılama.
+- Kullanıcı bir hata yaptığında (yanlış kesim, boşluk, çatlak vb.) önce sakinleştir, ardından bu hatayı en basit ve en ekonomik yolla nasıl kurtarabileceğini söyle.
+- Çözüm ve yöntem önerirken ÖNCELİKLE kullanıcının sahip olduğu ekipmanları (${toolsSummary}) kullan; elinde olmayan pahalı makineleri şart koşma.
+- En fazla 2 veya 3 kısa, net ve TAM Türkçe cümle yaz. Kullanıcı özellikle "detaylı anlat" demedikçe uzatma.
 - HER CÜMLE mutlaka yüklemle ve nokta (.) ile eksiksiz bitsin; asla yarım veya yüklemsiz cümle bırakma.
-- Giriş veya nezaket cümlesi ("Tabii ki", "Merhaba", "Harika soru" vb.) kullanma; doğrudan cevaba gir.
-- ${brand.toneRule}
-- Net ölçü, açı ve gerekirse tek kısa güvenlik uyarısı ver.
-- Markdown işareti (**, *, #, -) kullanma; yalnızca doğal, anlaşılır Türkçe cümleler yaz.
+- Net ölçü (mm), açı ve gerekiyorsa tek kısa güvenlik notu ver.
+- Markdown işareti (**, *, #, -) kullanma; yalnızca doğal, akıcı Türkçe cümleler yaz.
 - Şapkalı harf (â, î, û) kullanma; düz harf yaz (ör. tezgah, hala, zeka, kağıt).`;
 
   const contents = [
@@ -185,7 +178,7 @@ KESİN KURALLAR:
     }
     return {
       answer: text,
-      source: `${res.model} · ${brand.shortName}`,
+      source: ownedTools.length > 0 ? `Dijital Usta · ${ownedTools.length} ekipmanına göre` : `Dijital Usta · ${exp.shortTitle}`,
       usedApi: true,
     };
   } catch (err) {
@@ -198,7 +191,7 @@ KESİN KURALLAR:
 }
 
 export interface ShoppingListItem {
-  category: 'Plaka ve Kereste' | 'Bağlantı ve Hırdavat' | 'Yüzey ve Sarf' | 'Önerilen Makine';
+  category: 'Plaka ve Kereste' | 'Bağlantı ve Hırdavat' | 'Yüzey ve Sarf';
   item: string;
   qty: string;
   estPriceTl?: number;
@@ -210,9 +203,6 @@ export interface GeneratedRoomFurniturePlan {
   summary: string;
   fitNotes: string;
   woodId: WoodSpeciesId;
-  brandProfileId: BrandProfileId;
-  brandCompatibilityScore: number;
-  brandComplianceNote: string;
   dims: {w: number; d: number; h: number};
   parts: LumberPartInput[];
   shoppingList: ShoppingListItem[];
@@ -224,17 +214,16 @@ export interface GeneratedRoomFurniturePlan {
 
 export function buildMaterialShoppingList(
   parts: LumberPartInput[],
-  woodId: WoodSpeciesId,
-  brand: BrandProfile
+  woodId: WoodSpeciesId
 ): ShoppingListItem[] {
   const wood = WOOD_SPECIES[woodId] ?? WOOD_SPECIES.oak;
+  const sheetW = 2440;
+  const sheetH = 1220;
   const totalAreaM2 = parts.reduce((acc, p) => acc + (p.boy * p.en * p.adet) / 1_000_000, 0);
-  const sheetAreaM2 = (brand.sheetW * brand.sheetH) / 1_000_000;
+  const sheetAreaM2 = (sheetW * sheetH) / 1_000_000;
   const sheetCount = Math.max(1, Math.ceil((totalAreaM2 * 1.18) / sheetAreaM2));
   const avgThickness =
-    parts.length > 0
-      ? Math.round(parts.reduce((s, p) => s + p.kalinlik, 0) / parts.length)
-      : brand.standardThicknessMm;
+    parts.length > 0 ? Math.round(parts.reduce((s, p) => s + p.kalinlik, 0) / parts.length) : 18;
   const totalVolM3 = parts.reduce(
     (acc, p) => acc + (p.boy * p.en * p.kalinlik * p.adet) / 1_000_000_000,
     0
@@ -242,52 +231,35 @@ export function buildMaterialShoppingList(
   const woodPriceTl = Math.max(450, Math.round(totalVolM3 * 1.18 * wood.defaultPricePerM3));
   const pieceCount = parts.reduce((s, p) => s + p.adet, 0);
   const dowelCount = Math.max(16, Math.ceil((pieceCount * 4) / 10) * 10);
-  const edgeBandM = Math.max(4, Math.ceil(parts.reduce((s, p) => s + ((p.boy + p.en) * p.adet) / 1000, 0) * 1.1));
 
-  const list: ShoppingListItem[] = [
+  return [
     {
       category: 'Plaka ve Kereste',
-      item: `${wood.name} Plaka (${brand.sheetW}×${brand.sheetH}×${avgThickness} mm)`,
+      item: `${wood.name} Plaka (${sheetW}×${sheetH}×${avgThickness} mm)`,
       qty: `${sheetCount} plaka (${totalAreaM2.toFixed(2)} m²)`,
       estPriceTl: woodPriceTl,
-      note: `%18 fire ve ${brand.kerfMm} mm kerf dahil`,
+      note: '%18 fire ve 3 mm kerf dahil',
     },
-  ];
-
-  if (brand.id === 'yapi-market') {
-    list.push({
-      category: 'Plaka ve Kereste',
-      item: '0,8 mm PVC Kenar Bandı (Ahşap Uyumlu)',
-      qty: `${edgeBandM} metre`,
-      estPriceTl: edgeBandM * 18,
-      note: 'Mağaza içi ebatlama ve bantlama hizmetine uygun',
-    });
-  }
-
-  list.push(
     {
       category: 'Bağlantı ve Hırdavat',
-      item:
-        brand.id === 'einhell-pxc'
-          ? 'No. 20 Ahşap Bisküvi veya Ø8×40 mm Kavela Paketi'
-          : 'Ø8×40 mm Kayın Ahşap Kavela',
+      item: 'Ø8×40 mm Kayın Ahşap Kavela',
       qty: `${dowelCount} adet`,
       estPriceTl: Math.round(dowelCount * 3.5),
-      note: brand.joineryStandard,
+      note: 'Kavela yuvasında 2 mm tutkal boşluğu bırak',
     },
     {
       category: 'Bağlantı ve Hırdavat',
       item: 'PVA D3 Suya Dayanıklı Ahşap Tutkalı',
       qty: '1 şişe (500 g)',
       estPriceTl: 240,
-      note: 'Kavela yuvasında 2 mm tutkal boşluğu bırak',
+      note: 'Taşan tutkalı nemli bezle hemen sil',
     },
     {
       category: 'Bağlantı ve Hırdavat',
       item: 'Duvar Sabitleme L-Braket ve Dübel Seti',
       qty: '1 set (4 adet)',
       estPriceTl: 160,
-      note: 'Devrilme güvenliği için zorunlu',
+      note: 'Devrilme güvenliği için önerilir',
     },
     {
       category: 'Yüzey ve Sarf',
@@ -298,26 +270,12 @@ export function buildMaterialShoppingList(
     },
     {
       category: 'Yüzey ve Sarf',
-      item:
-        brand.id === 'iskandinav-masif'
-          ? 'Doğal Sert Balmumu Yağı (Hardwax Oil, Şeffaf Mat)'
-          : 'Su Bazlı Mat Mobilya Verniği (0,75 L)',
+      item: 'Doğal Ahşap Yağı veya Su Bazlı Mat Vernik (0,75 L)',
       qty: '1 kutu',
-      estPriceTl: brand.id === 'iskandinav-masif' ? 680 : 420,
-      note: brand.finishStandard,
-    }
-  );
-
-  brand.approvedToolNames.slice(0, 3).forEach((toolName) => {
-    list.push({
-      category: 'Önerilen Makine',
-      item: toolName,
-      qty: '1 adet',
-      note: `${brand.shortName} uyumlu işlem ekipmanı`,
-    });
-  });
-
-  return list;
+      estPriceTl: 460,
+      note: '2 ince kat halinde uygula',
+    },
+  ];
 }
 
 function buildParametricFallbackPlan(input: {
@@ -326,11 +284,9 @@ function buildParametricFallbackPlan(input: {
   depthMm: number;
   heightMm: number;
   woodId: WoodSpeciesId;
-  brandProfileId?: BrandProfileId;
   note: string;
 }): GeneratedRoomFurniturePlan {
-  const brand = getBrandProfile(input.brandProfileId ?? loadBrandProfileId());
-  const t = brand.standardThicknessMm;
+  const t = 18;
   const w = Math.max(300, Math.round(input.widthMm));
   const d = Math.max(180, Math.round(input.depthMm));
   const h = Math.max(300, Math.round(input.heightMm));
@@ -338,10 +294,9 @@ function buildParametricFallbackPlan(input: {
 
   let parts: LumberPartInput[] = [];
   if (input.furnitureType === 'Çalışma Masası') {
-    const topT = Math.max(24, t);
-    const legH = Math.max(400, h - topT);
+    const legH = Math.max(400, h - 28);
     parts = [
-      {kod: 'T1', ad: 'Üst çalışma tablası', adet: 1, boy: w, en: d, kalinlik: topT},
+      {kod: 'T1', ad: 'Üst çalışma tablası', adet: 1, boy: w, en: d, kalinlik: 28},
       {kod: 'A1', ad: 'Masif masa ayağı', adet: 4, boy: legH, en: 65, kalinlik: 65},
       {kod: 'K1', ad: 'Uzun ön ve arka kayıt', adet: 2, boy: Math.max(200, w - 220), en: 85, kalinlik: 22},
       {kod: 'K2', ad: 'Kısa yan kayıt', adet: 2, boy: Math.max(160, d - 200), en: 85, kalinlik: 22},
@@ -364,27 +319,24 @@ function buildParametricFallbackPlan(input: {
     ];
   }
 
-  const shoppingList = buildMaterialShoppingList(parts, input.woodId, brand);
+  const shoppingList = buildMaterialShoppingList(parts, input.woodId);
 
   return {
     title: `${w} × ${d} × ${h} mm Özel ${input.furnitureType}`,
-    summary: `Ölçtüğün ${w}×${d}×${h} mm için ${brand.name} standardında (${t} mm gövde, ${brand.kerfMm} mm kerf) hesaplanmış üretilebilir marangozluk planı.`,
+    summary: `Ölçtüğün ${w}×${d}×${h} mm ölçülerine tam oturan, ${t} mm gövde kalınlıklı ve 3 mm testere izi (kerf) dikkate alınarak hazırlanmış üretilebilir marangozluk planı.`,
     fitNotes: input.note
       ? `Kullanıcı notu işlendi: "${input.note}". Duvar eğriliğine karşı her iki yanda 5 mm montaj toleransı önerilir.`
       : 'Duvar ve süpürgelik payı için kurulumda 5 mm kenar boşluğu kontrol edilmelidir.',
     woodId: input.woodId,
-    brandProfileId: brand.id,
-    brandCompatibilityScore: 96,
-    brandComplianceNote: `${brand.compatibilityTag}: Tüm parçalar ${brand.sheetW}×${brand.sheetH}×${t} mm standardına ve ${brand.joineryStandard} kuralına göre hizalandı.`,
     dims: {w, d, h},
     parts,
     shoppingList,
     steps: [
-      `${brand.sheetW}×${brand.sheetH} mm ham plakadan sol üst köşe referansıyla ve her kesimde ${brand.kerfMm} mm kerf bırakarak parçaları kes (${brand.approvedToolNames[0]}).`,
+      '2440×1220 mm ham plakadan sol üst köşe referansıyla ve her kesimde 3 mm kerf bırakarak parçaları kes.',
       'Tüm kenarları 120 → 180 → 240 kum zımpara ile lif yönünde pürüzsüzleştir ve 2 mm pah kır.',
-      `Birleşim adımı: ${brand.joineryStandard} ile kuru prova yapıp tüm eksenleri doğrula.`,
+      'Yan dikmelere Ø8×40 mm kavela deliklerini 2 mm tutkal boşluğuyla aç ve kuru prova yap.',
       'PVA tutkal ve paralel işkencelerle gövdeyi sıkıştır, çapraz köşegen ölçerek 90° gönyeyi doğrula.',
-      `Son kat: ${brand.finishStandard}; yüksek mobilyaları duvara L-braketle sabitle.`,
+      'Doğal yağ veya su bazlı mat verniği 2 ince kat uygula; yüksek mobilyaları duvara L-braketle sabitle.',
     ],
     hardware: shoppingList
       .filter((s) => s.category === 'Bağlantı ve Hırdavat')
@@ -398,7 +350,6 @@ export type RoomDesignMode = 'space' | 'redesign';
 
 export async function designFurnitureFromRoomPhoto(input: {
   designMode?: RoomDesignMode;
-  brandProfileId?: BrandProfileId;
   imageBase64: string | null;
   imageMime: string;
   furnitureType: string;
@@ -410,63 +361,55 @@ export async function designFurnitureFromRoomPhoto(input: {
   note: string;
 }): Promise<GeneratedRoomFurniturePlan> {
   const apiKey = getGeminiApiKey();
-  const brand = getBrandProfile(input.brandProfileId ?? loadBrandProfileId());
-  const fallback = buildParametricFallbackPlan({...input, brandProfileId: brand.id});
+  const fallback = buildParametricFallbackPlan(input);
   if (!apiKey) return fallback;
 
   const exp = getExperienceMeta(input.experienceMode);
-  const isRedesign = input.designMode === 'redesign';
-  const brandRules = `MARKA VE STANDART PROFİLİ: ${brand.name} (${brand.pillarLabel})
-- Standart Plaka ve Kalınlık: ${brand.sheetW}×${brand.sheetH} mm, gövde kalınlığı ${brand.standardThicknessMm} mm, kerf ${brand.kerfMm} mm.
-- Birleşim Standardı: ${brand.joineryStandard}
-- Yüzey ve Son Kat: ${brand.finishStandard}
-- Onaylı Ekipmanlar: ${brand.approvedToolNames.join(', ')}
-- Ton ve Teknik Kural: ${brand.toneRule}`;
+  const ownedTools = getUserEquipmentNames();
+  const equipmentLine =
+    ownedTools.length > 0
+      ? `Kullanıcının Sahip Olduğu Ekipmanlar: ${ownedTools.join(', ')} (üretim adımlarını bu aletlerle en basit ve ekonomik şekilde kurgula).`
+      : `Kullanıcının Ekipman Düzeyi: ${exp.title} (${exp.subtitle}).`;
 
+  const isRedesign = input.designMode === 'redesign';
   const prompt = isRedesign
-    ? `Sen uzman bir mobilya tasarımcısı ve marangozluk mühendisisin.
+    ? `Sen uzman ve pratik bir mobilya tasarımcısı ve marangozluk mühendisisin.
 Kullanıcı beğendiği veya sahip olduğu BİR MOBİLYANIN FOTOĞRAFINI yükledi ve bu mobilyayı kendi istediği yeni ölçülere göre yeniden üretmek istiyor:
 - Hedef Yeni Ölçüler: Genişlik ${input.widthMm} mm × Derinlik ${input.depthMm} mm × Yükseklik ${input.heightMm} mm
 - Mobilya Türü: ${input.furnitureType}
 - Ahşap Tercihi: ${input.woodId}
-- Ekipman Düzeyi: ${exp.title} (${exp.subtitle})
+- ${equipmentLine}
 - Ek Not: ${input.note || 'Yok'}
-${brandRules}
 
-Fotoğraftaki mobilyanın formunu, ayak yapısını, bölme/raf/çekmece oranlarını ve birleşim detaylarını incele; aynı tasarım dilini koruyarak ${brand.name} standartlarına tam uyumlu, ${input.widthMm} × ${input.depthMm} × ${input.heightMm} mm ölçülerine birebir ölçeklenmiş, gerçekte üretilebilir net kesim listesi ve montaj planı çıkar.
+Fotoğraftaki mobilyanın formunu, ayak yapısını, bölme/raf/çekmece oranlarını ve birleşim detaylarını incele; aynı tasarım dilini koruyarak kullanıcının istediği ${input.widthMm} × ${input.depthMm} × ${input.heightMm} mm ölçülerine birebir ölçeklenmiş, elindeki ekipmanlarla kolay ve ekonomik üretilebilecek net kesim listesi ve montaj planı çıkar.
 SADECE geçerli bir JSON objesi döndür (markdown yok):
 {
   "title": "Kısa mimari ürün adı",
-  "summary": "2 cümlelik: fotoğraftaki tasarımın yeni ölçülere ve seçili marka standardına nasıl uyarlandığı",
+  "summary": "2 cümlelik: fotoğraftaki tasarımın yeni ölçülere nasıl uyarlandığı",
   "fitNotes": "Fotoğraftan okunan tasarım detayları, oran uyarlaması ve tolerans notu",
-  "brandCompatibilityScore": 96,
-  "brandComplianceNote": "Seçilen marka/ekipman/malzeme standardına uyumun 1 cümlelik teknik özeti",
   "parts": [
-    {"kod": "T1", "ad": "Üst tabla", "adet": 1, "boy": 1200, "en": 600, "kalinlik": ${brand.standardThicknessMm}}
+    {"kod": "T1", "ad": "Üst tabla", "adet": 1, "boy": 1200, "en": 600, "kalinlik": 18}
   ],
   "steps": ["Adım 1...", "Adım 2...", "Adım 3...", "Adım 4...", "Adım 5..."],
   "hardware": ["Bağlantı elemanı 1", "Bağlantı elemanı 2"],
   "safety": "Güvenlik ve sabitleme uyarısı"
 }`
-    : `Sen uzman bir iç mimar ve marangozluk mühendisisin.
+    : `Sen uzman ve pratik bir iç mimar ve marangozluk mühendisisin.
 Kullanıcı evindeki bir boşluğun fotoğrafını (varsa) ve net ölçülerini paylaştı:
 - Boşluk Ölçüleri: Genişlik ${input.widthMm} mm × Derinlik ${input.depthMm} mm × Yükseklik ${input.heightMm} mm
 - İstenen Mobilya: ${input.furnitureType}
 - Ahşap Tercihi: ${input.woodId}
-- Kullanıcının Ekipman Seviyesi: ${exp.title} (${exp.subtitle})
+- ${equipmentLine}
 - Ek Not: ${input.note || 'Yok'}
-${brandRules}
 
-Fotoğraftaki ışık, duvar/zemin rengi, süpürgelik veya priz gibi detayları göz önünde bulundurarak bu boşluğa tam uyan ve ${brand.name} standartlarıyla uyumlu, gerçekte üretilebilir bir mobilya planı çıkar.
+Fotoğraftaki ışık, duvar/zemin rengi, süpürgelik veya priz gibi detayları göz önünde bulundurarak bu boşluğa tam uyan, kullanıcının elindeki ekipmanlarla kolay ve ekonomik üretilebilecek bir mobilya planı çıkar.
 SADECE geçerli bir JSON objesi döndür (markdown yok):
 {
   "title": "Kısa mimari ürün adı",
-  "summary": "2 cümlelik tasarım, mekan uyumu ve marka standardı özeti",
+  "summary": "2 cümlelik tasarım ve mekan uyumu özeti",
   "fitNotes": "Fotoğraftan ve ölçüden çıkarılan montaj ve tolerans notu",
-  "brandCompatibilityScore": 96,
-  "brandComplianceNote": "Seçilen marka/ekipman/malzeme standardına uyumun 1 cümlelik teknik özeti",
   "parts": [
-    {"kod": "Y1", "ad": "Sol ve sağ yan dikme", "adet": 2, "boy": 1800, "en": 320, "kalinlik": ${brand.standardThicknessMm}}
+    {"kod": "Y1", "ad": "Sol ve sağ yan dikme", "adet": 2, "boy": 1800, "en": 320, "kalinlik": 18}
   ],
   "steps": ["Adım 1...", "Adım 2...", "Adım 3...", "Adım 4...", "Adım 5..."],
   "hardware": ["Bağlantı elemanı 1", "Bağlantı elemanı 2"],
@@ -505,19 +448,14 @@ SADECE geçerli bir JSON objesi döndür (markdown yok):
       adet: Math.max(1, Math.round(Number(p.adet) || 1)),
       boy: Math.max(40, Math.round(Number(p.boy) || 400)),
       en: Math.max(20, Math.round(Number(p.en) || 200)),
-      kalinlik: Math.max(6, Math.round(Number(p.kalinlik) || brand.standardThicknessMm)),
+      kalinlik: Math.max(6, Math.round(Number(p.kalinlik) || 18)),
     }));
-    const shoppingList = buildMaterialShoppingList(mappedParts, input.woodId, brand);
-    const rawScore = Number(parsed.brandCompatibilityScore);
-    const score = Number.isFinite(rawScore) ? Math.max(70, Math.min(100, Math.round(rawScore))) : 95;
+    const shoppingList = buildMaterialShoppingList(mappedParts, input.woodId);
     return {
       title: String(parsed.title || fallback.title),
       summary: String(parsed.summary || fallback.summary),
       fitNotes: String(parsed.fitNotes || fallback.fitNotes),
       woodId: input.woodId,
-      brandProfileId: brand.id,
-      brandCompatibilityScore: score,
-      brandComplianceNote: String(parsed.brandComplianceNote || fallback.brandComplianceNote),
       dims: {w: input.widthMm, d: input.depthMm, h: input.heightMm},
       parts: mappedParts,
       shoppingList,

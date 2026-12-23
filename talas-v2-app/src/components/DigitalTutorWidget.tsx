@@ -1,12 +1,9 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
-import {KeyRound, Loader2, MessageSquare, Mic, MicOff, Send, Sparkles, Square, Volume2, X} from 'lucide-react';
+import {KeyRound, Loader2, MessageSquare, Mic, MicOff, Send, Sparkles, Square, Volume2, Wrench, X} from 'lucide-react';
 import {
-  BRAND_PROFILES,
-  BRAND_UPDATED_EVENT,
-  loadBrandProfileId,
-  saveBrandProfileId,
-  type BrandProfileId,
-} from '../data/brandProfiles';
+  USER_EQUIPMENT_UPDATED_EVENT,
+  getUserEquipmentNames,
+} from '../data/userEquipment';
 import type {ExperienceMode} from '../engine/experienceStore';
 import {
   askGeminiMasterCarpenter,
@@ -19,6 +16,7 @@ interface DigitalTutorWidgetProps {
   experienceMode: ExperienceMode;
   activeContextLabel: string;
   placement?: 'left' | 'right';
+  onOpenEquipment?: () => void;
 }
 
 const QUICK_PROMPTS = [
@@ -81,6 +79,7 @@ export function DigitalTutorWidget({
   experienceMode,
   activeContextLabel,
   placement = 'right',
+  onOpenEquipment,
 }: DigitalTutorWidgetProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -88,14 +87,14 @@ export function DigitalTutorWidget({
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [showKeyBox, setShowKeyBox] = useState(false);
-  const [brandProfileId, setBrandProfileId] = useState<BrandProfileId>(() => loadBrandProfileId());
+  const [ownedTools, setOwnedTools] = useState<string[]>(() => getUserEquipmentNames());
   const [apiKeyDraft, setApiKeyDraft] = useState(() => getGeminiApiKey());
   const [hasKey, setHasKey] = useState(() => Boolean(getGeminiApiKey()));
   const [messages, setMessages] = useState<TutorMessage[]>([
     {
       role: 'model',
-      text: 'Hazırım. Kesim, ölçü, kavela veya makine hakkında kısa ve net sorabilirsin.',
-      source: getGeminiApiKey() ? 'Gemini Flash · Hazır' : 'TALAŞ Dijital Usta',
+      text: 'Hoş geldin, ben Dijital Usta. Elindeki ekipmanlara göre ölçüm, kesim veya hata düzeltmede sana en basit ve ekonomik yolu göstermek için buradayım.',
+      source: getGeminiApiKey() ? 'Dijital Usta · Hazır' : 'TALAŞ Dijital Usta',
     },
   ]);
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -120,10 +119,10 @@ export function DigitalTutorWidget({
   }, [messages, open]);
 
   useEffect(() => {
-    const syncBrand = () => setBrandProfileId(loadBrandProfileId());
-    window.addEventListener(BRAND_UPDATED_EVENT, syncBrand);
+    const syncTools = () => setOwnedTools(getUserEquipmentNames());
+    window.addEventListener(USER_EQUIPMENT_UPDATED_EVENT, syncTools);
     return () => {
-      window.removeEventListener(BRAND_UPDATED_EVENT, syncBrand);
+      window.removeEventListener(USER_EQUIPMENT_UPDATED_EVENT, syncTools);
       stopSpeaking();
     };
   }, [stopSpeaking]);
@@ -179,7 +178,6 @@ export function DigitalTutorWidget({
       history: nextHistory,
       experienceMode,
       activeContextLabel,
-      brandProfileId,
     });
     setMessages((prev) => [...prev, {role: 'model', text: res.answer, source: res.source}]);
     setBusy(false);
@@ -350,25 +348,25 @@ export function DigitalTutorWidget({
         </form>
       )}
 
-      {/* Brand Standard Selector Bar inside Dijital Usta */}
-      <div className="px-3.5 py-2 bg-[#16201B] border-b border-white/10 flex items-center justify-between gap-2">
-        <span className="text-[11px] text-[#C8D1CC] shrink-0">Marka Profili:</span>
-        <select
-          aria-label="Dijital Usta marka profili"
-          value={brandProfileId}
-          onChange={(e) => {
-            const next = e.target.value as BrandProfileId;
-            setBrandProfileId(next);
-            saveBrandProfileId(next);
-          }}
-          className="flex-1 bg-[#121A16] border border-white/15 rounded-md px-2 py-1 text-[11px] font-semibold text-[#F5D48C] cursor-pointer"
-        >
-          {BRAND_PROFILES.map((bp) => (
-            <option key={bp.id} value={bp.id}>
-              {bp.shortName} ({bp.pillarLabel})
-            </option>
-          ))}
-        </select>
+      {/* User's Owned Equipment Context Bar */}
+      <div className="px-3.5 py-2 bg-[#16201B] border-b border-white/10 flex items-center justify-between gap-2 text-[11px]">
+        <div className="flex items-center gap-1.5 text-[#D3DDD7] min-w-0">
+          <Wrench className="w-3.5 h-3.5 text-[#E5B869] shrink-0" />
+          <span className="truncate">
+            {ownedTools.length > 0
+              ? `Ekipmanlarım: ${ownedTools.length} alet aktif`
+              : 'Ekipmanlarım seçilmedi'}
+          </span>
+        </div>
+        {onOpenEquipment && (
+          <button
+            type="button"
+            onClick={onOpenEquipment}
+            className="text-[#E5B869] font-semibold hover:underline shrink-0 cursor-pointer"
+          >
+            {ownedTools.length > 0 ? 'Düzenle' : 'Seç'}
+          </button>
+        )}
       </div>
 
       {/* Multi-turn Chat History */}
