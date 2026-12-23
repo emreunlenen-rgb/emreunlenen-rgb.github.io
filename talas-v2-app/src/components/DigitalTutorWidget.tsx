@@ -1,5 +1,12 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {KeyRound, Loader2, MessageSquare, Mic, MicOff, Send, Sparkles, Square, Volume2, X} from 'lucide-react';
+import {
+  BRAND_PROFILES,
+  BRAND_UPDATED_EVENT,
+  loadBrandProfileId,
+  saveBrandProfileId,
+  type BrandProfileId,
+} from '../data/brandProfiles';
 import type {ExperienceMode} from '../engine/experienceStore';
 import {
   askGeminiMasterCarpenter,
@@ -81,6 +88,7 @@ export function DigitalTutorWidget({
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [showKeyBox, setShowKeyBox] = useState(false);
+  const [brandProfileId, setBrandProfileId] = useState<BrandProfileId>(() => loadBrandProfileId());
   const [apiKeyDraft, setApiKeyDraft] = useState(() => getGeminiApiKey());
   const [hasKey, setHasKey] = useState(() => Boolean(getGeminiApiKey()));
   const [messages, setMessages] = useState<TutorMessage[]>([
@@ -112,7 +120,10 @@ export function DigitalTutorWidget({
   }, [messages, open]);
 
   useEffect(() => {
+    const syncBrand = () => setBrandProfileId(loadBrandProfileId());
+    window.addEventListener(BRAND_UPDATED_EVENT, syncBrand);
     return () => {
+      window.removeEventListener(BRAND_UPDATED_EVENT, syncBrand);
       stopSpeaking();
     };
   }, [stopSpeaking]);
@@ -168,6 +179,7 @@ export function DigitalTutorWidget({
       history: nextHistory,
       experienceMode,
       activeContextLabel,
+      brandProfileId,
     });
     setMessages((prev) => [...prev, {role: 'model', text: res.answer, source: res.source}]);
     setBusy(false);
@@ -337,6 +349,27 @@ export function DigitalTutorWidget({
           </div>
         </form>
       )}
+
+      {/* Brand Standard Selector Bar inside Dijital Usta */}
+      <div className="px-3.5 py-2 bg-[#16201B] border-b border-white/10 flex items-center justify-between gap-2">
+        <span className="text-[11px] text-[#C8D1CC] shrink-0">Marka Profili:</span>
+        <select
+          aria-label="Dijital Usta marka profili"
+          value={brandProfileId}
+          onChange={(e) => {
+            const next = e.target.value as BrandProfileId;
+            setBrandProfileId(next);
+            saveBrandProfileId(next);
+          }}
+          className="flex-1 bg-[#121A16] border border-white/15 rounded-md px-2 py-1 text-[11px] font-semibold text-[#F5D48C] cursor-pointer"
+        >
+          {BRAND_PROFILES.map((bp) => (
+            <option key={bp.id} value={bp.id}>
+              {bp.shortName} ({bp.pillarLabel})
+            </option>
+          ))}
+        </select>
+      </div>
 
       {/* Multi-turn Chat History */}
       <div ref={listRef} className="p-3.5 space-y-2.5 overflow-y-auto flex-1 min-h-[200px] max-h-[340px]">
