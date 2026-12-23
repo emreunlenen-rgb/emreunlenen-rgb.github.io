@@ -1,10 +1,10 @@
 import {useEffect, useMemo, useState} from 'react';
 import {
+  Accessibility,
   ArrowLeft,
   ArrowRight,
   Award,
   Compass,
-  Contrast,
   HelpCircle,
   Search,
   SlidersHorizontal,
@@ -39,6 +39,13 @@ import {
   type LumberPartInput,
   type WoodSpeciesId,
 } from './data/furnitureCatalog';
+import {
+  AccessibilityPanel,
+  AccessibilityRuntime,
+  countActiveA11yFeatures,
+  loadA11ySettings,
+  type AccessibilitySettings,
+} from './components/AccessibilityPanel';
 import {AiRoomDesignerView} from './components/AiRoomDesignerView';
 import {AtolyeHubView} from './components/AtolyeHubView';
 import {BoschGts254Studio} from './components/BoschGts254Studio';
@@ -110,8 +117,8 @@ function readInitialRoute(): ActiveRoute {
 
 export default function App() {
   const [route, setRoute] = useState<ActiveRoute>(readInitialRoute);
-  const [highContrast, setHighContrast] = useState(false);
-  const [fontScale, setFontScale] = useState<'normal' | 'large' | 'xlarge'>('normal');
+  const [a11y, setA11y] = useState<AccessibilitySettings>(() => loadA11ySettings());
+  const [a11yOpen, setA11yOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [equipmentModalOpen, setEquipmentModalOpen] = useState(() => !isEquipmentOnboarded());
   const [equipmentFirstTime, setEquipmentFirstTime] = useState(() => !isEquipmentOnboarded());
@@ -178,22 +185,16 @@ export default function App() {
     return () => window.removeEventListener(USTALIK_UPDATED_EVENT, sync);
   }, []);
 
-  // Sync accessibility modes onto <html>
-  useEffect(() => {
-    document.documentElement.classList.toggle('high-contrast', highContrast);
-  }, [highContrast]);
-
-  useEffect(() => {
-    if (fontScale === 'normal') {
-      document.documentElement.removeAttribute('data-font-scale');
-    } else {
-      document.documentElement.setAttribute('data-font-scale', fontScale);
-    }
-  }, [fontScale]);
-
   const cycleFontScale = () => {
-    setFontScale((prev) => (prev === 'normal' ? 'large' : prev === 'large' ? 'xlarge' : 'normal'));
+    setA11y((prev) => ({
+      ...prev,
+      fontScale: prev.fontScale === 'normal' ? 'large' : prev.fontScale === 'large' ? 'xlarge' : 'normal',
+    }));
   };
+  const toggleHighContrast = () => {
+    setA11y((prev) => ({...prev, highContrast: !prev.highContrast}));
+  };
+  const activeA11yCount = countActiveA11yFeatures(a11y);
 
   const tpSummary = useMemo(() => computeTotalUstalikTp(ustalik), [ustalik, route]);
 
@@ -275,9 +276,9 @@ export default function App() {
       return (
         <BoschGts254Studio
           onBack={() => navigate({view: 'home'})}
-          highContrast={highContrast}
-          onToggleHighContrast={() => setHighContrast((v) => !v)}
-          fontScale={fontScale}
+          highContrast={a11y.highContrast}
+          onToggleHighContrast={toggleHighContrast}
+          fontScale={a11y.fontScale}
           onCycleFontScale={cycleFontScale}
         />
       );
@@ -288,9 +289,9 @@ export default function App() {
         <UniversalDeviceStudio
           product={product}
           onBack={() => navigate({view: 'category', categorySlug: product.categorySlug})}
-          highContrast={highContrast}
-          onToggleHighContrast={() => setHighContrast((v) => !v)}
-          fontScale={fontScale}
+          highContrast={a11y.highContrast}
+          onToggleHighContrast={toggleHighContrast}
+          fontScale={a11y.fontScale}
           onCycleFontScale={cycleFontScale}
         />
       );
@@ -381,30 +382,26 @@ export default function App() {
       <header className="hc-surface sticky top-0 z-30 bg-white/95 border-b border-[#222321]/10 backdrop-blur-sm">
         {/* Top Row: Left AUX · CENTERED TALAŞ BRAND · Right Account & TP */}
         <div className="max-w-[1520px] mx-auto px-4 sm:px-8 lg:px-12 h-16 sm:h-[74px] grid grid-cols-3 items-center gap-2">
-          {/* Left: Accessibility (AUX) */}
+          {/* Left: Accessibility Panel + Help + Ekipmanlarım */}
           <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
-              onClick={cycleFontScale}
-              title={`Yazı boyutu (${fontScale === 'normal' ? 'Normal' : fontScale === 'large' ? 'Büyük' : 'Çok Büyük'})`}
-              aria-label="Yazı boyutunu değiştir"
-              className="inline-flex items-center justify-center px-2.5 h-9 rounded-lg border border-[#222321]/14 text-xs font-bold text-[#30312E] hover:border-[#D69A4A] cursor-pointer"
-            >
-              {fontScale === 'normal' ? 'A' : fontScale === 'large' ? 'A+' : 'A++'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setHighContrast((v) => !v)}
-              aria-pressed={highContrast}
-              title="Yüksek kontrast modu"
-              aria-label="Yüksek kontrast modu"
-              className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border transition-colors cursor-pointer ${
-                highContrast
+              onClick={() => setA11yOpen(true)}
+              title="Erişilebilirlik Merkezi (Renk körlüğü, disleksi, yüksek kontrast)"
+              aria-label="Erişilebilirlik Merkezi"
+              className={`inline-flex items-center gap-1.5 px-2.5 h-9 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
+                activeA11yCount > 0
                   ? 'bg-[#1C2A24] text-white border-[#1C2A24]'
-                  : 'border-[#222321]/14 text-[#30312E] hover:border-[#D69A4A]'
+                  : 'border-[#222321]/14 bg-white text-[#1E201D] hover:border-[#D69A4A]'
               }`}
             >
-              <Contrast className="w-4 h-4" />
+              <Accessibility className={`w-4 h-4 ${activeA11yCount > 0 ? 'text-[#E5B869]' : 'text-[#1C2A24]'}`} />
+              <span className="hidden md:inline">Erişilebilirlik</span>
+              {activeA11yCount > 0 && (
+                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-full bg-[#E5B869] text-[#141D18] font-bold">
+                  {activeA11yCount}
+                </span>
+              )}
             </button>
             <button
               type="button"
@@ -1208,6 +1205,13 @@ export default function App() {
           </div>
         </div>
       )}
+      <AccessibilityRuntime settings={a11y} />
+      <AccessibilityPanel
+        open={a11yOpen}
+        settings={a11y}
+        onChange={setA11y}
+        onClose={() => setA11yOpen(false)}
+      />
       <EquipmentOnboardingModal
         open={equipmentModalOpen}
         isFirstTime={equipmentFirstTime}
