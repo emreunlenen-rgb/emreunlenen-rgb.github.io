@@ -1,7 +1,7 @@
 window.TALAS = window.TALAS || {};
 
 /**
- * Kütüphane "Gerçek Görünüm" fotoğraf çözümleyici.
+ * Kütüphane liste kartları — stüdyo JPG (katalog fotoğrafı) çözümleyici.
  * Dosyalar: kutuphane/fotograflar/{KOD}.jpg + manifest.json (2048×1536 paket)
  */
 window.TALAS.catalogMedia = (function(){

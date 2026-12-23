@@ -42,10 +42,10 @@ window.TALAS.kutuphaneUI = (function(){
 
  function libraryVisualToggleBtnHtml(extraClass){
   const isReal = libraryVisualMode === 'realistic';
-  const label = isReal ? '🎨 Karikatür Görünüm' : '📷 Gerçek Görünüm';
+  const label = isReal ? '🎨 3B Model (izometrik)' : '📷 Katalog Fotoğrafı';
   const title = isReal
-   ? 'Çocuksu izometrik önizlemeye dön'
-   : 'Tüm modelleri aynı stüdyo düzleminde gerçekçi önizleme';
+   ? 'Liste kartlarında izometrik/SVG; detayda parametrik 3B montaj'
+   : 'Yalnızca liste kartlarında stüdyo JPG (detay 3B montaj değişmez)';
   return '<button type="button" class="cam-btn' + (extraClass || '') + (isReal ? ' active' : '') + '" id="lib-visual-toggle" title="' + esc(title) + '">' + label + '</button>';
  }
 
@@ -54,12 +54,17 @@ window.TALAS.kutuphaneUI = (function(){
   return !!item && item.id === 'ucgen_tabure' && window.TALAS.tezgahlar?.motor?.loadState()?.stations?.['TZ-08']?.status === 'atolyemde_hazir';
  }
 
- /** Adım 0 / 6+ bitmiş ürün: mobilya zemin (y=0); 1–5 atölye tezgâhı (y=80) */
+ /** Adım 0 / 6+: yalnızca yerleşik tezgâh ve TZ-08 adası zemin (y=0); mobilya tezgâhta (y=80) */
  function productGroundedOnFloor(item, step){
   if(!item || (step !== 0 && step < 6)) return false;
-  if(item.category === 'rig') return false;
   if(isTz08IslandStool(item) || item.category === 'tezgah') return true;
-  return /^(masa|sandalye|tabure|kanepe|ozel)$/.test(item.category);
+  return false;
+ }
+
+ function workshopBenchY(){
+  return (activeScene && typeof activeScene.getBenchSurfaceY === 'function')
+   ? activeScene.getBenchSurfaceY()
+   : 80;
  }
 
  function applyLibraryVisualToScene(item){
@@ -67,8 +72,13 @@ window.TALAS.kutuphaneUI = (function(){
   if(activeScene.setBackdropMode) activeScene.setBackdropMode('studio');
   if(!item || !activeScene.showBench) return;
   const grounded = productGroundedOnFloor(item, activeStep);
-  if(grounded || activeStep === 0) activeScene.showBench(false);
-  else if(activeStep < 6) activeScene.showBench(true);
+  activeScene.showBench(!grounded);
+ }
+
+ function syncWorkshopBenchVisibility(item){
+  if(!activeScene || !activeScene.showBench) return;
+  const grounded = productGroundedOnFloor(item, activeStep);
+  activeScene.showBench(!grounded);
  }
 
  function esc(s){
@@ -765,7 +775,7 @@ window.TALAS.kutuphaneUI = (function(){
  // ADIM 1: Buyuk ham plakadan 0-0 mm referans & 3 mm bicak iziyle parcalari kesme (3D plaka gorunumu)
  function renderSheetCut3D(item, wood, braceWood){
   const stage = activeScene.stage;
-  const benchY = 80;
+  const benchY = workshopBenchY();
   const isDone = !!stepDone[1];
   const Pf = window.TALAS.pafta;
   const sheetW = 2440, sheetH = 1220, kerf = 3;
@@ -982,7 +992,7 @@ window.TALAS.kutuphaneUI = (function(){
  // ADIM 2: Iki Duzlemli (cm / mm) Tezgah Cetveli — Her parcayi tek tek yatirip olc!
  function renderRulerMeasure3D(item, wood, braceWood){
   const stage = activeScene.stage;
-  const benchY = 80;
+  const benchY = workshopBenchY();
   const activeIdx = Math.max(0, Math.min(item.parts.length - 1, measuredPartIdx));
   const curP = item.parts[activeIdx];
 
@@ -1101,7 +1111,7 @@ window.TALAS.kutuphaneUI = (function(){
  // ADIM 3 (Yatay Freze / Delikler), ADIM 4 (Aci / Verev Kesimi), ADIM 5 (Kavela Takma)
  function renderBenchPrep3D(item, wood, braceWood){
   const stage = activeScene.stage;
-  const benchY = 80;
+  const benchY = workshopBenchY();
   const callouts = [];
   const isDone = !!stepDone[activeStep];
   ensureBenchPrepPartIdx(item, activeStep);
@@ -1242,24 +1252,12 @@ window.TALAS.kutuphaneUI = (function(){
   const stage = activeScene.stage;
   const island = isTz08IslandStool(item);
   const grounded = productGroundedOnFloor(item, activeStep);
-  const benchY = grounded ? 0 : 80;
-  activeScene.showBench?.(!grounded && activeStep >= 1 && activeStep <= 5);
+  const benchY = grounded ? 0 : workshopBenchY();
   applyLibraryVisualToScene(item);
+  syncWorkshopBenchVisibility(item);
   const base=window.TALAS.kutuphane.getById('tz08_merkez_ada');
   const surface=island&&grounded?base.dims.h*.1:benchY;
-  if(grounded){
-   if(island){
-    activeScene.focus({x:0,y:68,z:0,dist:Math.max(225,base.dims.w*.14),angle:.52,elev:.32});
-   }else{
-    const dist = item.category === 'tezgah' ? Math.max(225, item.dims.w * 0.14)
-     : item.category === 'kanepe' ? 255
-     : item.category === 'masa' ? 235
-     : item.category === 'sandalye' ? 195
-     : item.category === 'tabure' ? 170
-     : Math.max(175, (item.dims.w || 400) * 0.14);
-    activeScene.focus({x:0,y:item.dims.h * 0.05,z:0,dist,angle:.52,elev:.32});
-   }
-  }
+  if(grounded) activeScene.focus({x:0,y:island?68:item.dims.h*.05,z:0,dist:Math.max(225,(island?base:item).dims.w*.14),angle:.52,elev:.32});
   const d = item.dims;
   const exp = (activeStep === 0 || activeStep >= 6) ? exploded * 14 : 0;
 

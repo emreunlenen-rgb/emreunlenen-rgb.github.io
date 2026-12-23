@@ -607,6 +607,8 @@ window.TALAS.sahne3d = (function(){
   }
 
   const benchParts=scene.children.slice(benchStart);
+  const BENCH_SURFACE_Y = 80;
+  api.getBenchSurfaceY = () => BENCH_SURFACE_Y;
   api.showBench=on=>benchParts.forEach(m=>m.visible=on);
   const stage = new T.Group();
   api.yuz=window.TALAS.yuz(T,stage,canvas,cam,render);

@@ -1,6 +1,6 @@
 # Kütüphane gerçek görünüm fotoğrafları
 
-**Gerçek Görünüm** modu bu klasördeki dosyaları kullanır:
+**Katalog Fotoğrafı** modu (liste kartları) bu klasördeki dosyaları kullanır:
 
 | Dosya adı | Örnek |
 |-----------|--------|
