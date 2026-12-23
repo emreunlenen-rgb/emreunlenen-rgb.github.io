@@ -18,37 +18,6 @@ window.TALAS.kutuphaneUI = (function(){
  let exploded = 0.0;
  let sheetPickMeshes = [];
  let hoveredSheetMesh = null;
- /** @type {'cartoon'|'realistic'} */
- const LIB_VIS_KEY = 'talas.library.visualMode.v2';
- let libraryVisualMode = 'realistic';
- try{
-  const stored = localStorage.getItem(LIB_VIS_KEY);
-  if(stored === 'cartoon' || stored === 'realistic') libraryVisualMode = stored;
-  else if(localStorage.getItem('talas.library.visualMode.v1') === 'cartoon') libraryVisualMode = 'cartoon';
- }catch(_){}
-
- function saveLibraryVisualMode(){
-  try{ localStorage.setItem(LIB_VIS_KEY, libraryVisualMode); }catch(_){}
- }
-
- function toggleLibraryVisualMode(){
-  libraryVisualMode = libraryVisualMode === 'cartoon' ? 'realistic' : 'cartoon';
-  saveLibraryVisualMode();
-  if(selectedId){
-   const item = window.TALAS.kutuphane.getById(selectedId);
-   if(item) renderDetail(item);
-  }else renderCatalog();
- }
-
- function libraryVisualToggleBtnHtml(extraClass){
-  const isReal = libraryVisualMode === 'realistic';
-  const label = isReal ? '🎨 3B Model (izometrik)' : '📷 Katalog Fotoğrafı';
-  const title = isReal
-   ? 'Liste kartlarında izometrik/SVG; detayda parametrik 3B montaj'
-   : 'Yalnızca liste kartlarında stüdyo JPG (detay 3B montaj değişmez)';
-  return '<button type="button" class="cam-btn' + (extraClass || '') + (isReal ? ' active' : '') + '" id="lib-visual-toggle" title="' + esc(title) + '">' + label + '</button>';
- }
-
  /** TZ-08 montaj adası üzerinde TT-02 provası */
  function isTz08IslandStool(item){
   return !!item && item.id === 'ucgen_tabure' && window.TALAS.tezgahlar?.motor?.loadState()?.stations?.['TZ-08']?.status === 'atolyemde_hazir';
@@ -68,7 +37,7 @@ window.TALAS.kutuphaneUI = (function(){
  }
 
  function applyLibraryVisualToScene(item){
-  if(!activeScene || libraryVisualMode !== 'realistic') return;
+  if(!activeScene) return;
   if(activeScene.setBackdropMode) activeScene.setBackdropMode('studio');
   if(!item || !activeScene.showBench) return;
   const grounded = productGroundedOnFloor(item, activeStep);
@@ -247,253 +216,12 @@ window.TALAS.kutuphaneUI = (function(){
   ];
  }
 
- // Her 12 model icin gercek 3D geometrisine ve ahsap turune birebir benzeyen izometrik thumbnail
- function woodPalette(woodMat, realistic){
-  if(realistic){
-   if(woodMat === 'birch') return { top: '#d9c4a0', front: '#b8956a', side: '#9a7448', dark: '#5c4528' };
-   if(woodMat === 'oak')   return { top: '#c49358', front: '#a67440', side: '#7d5528', dark: '#4a3418' };
-   if(woodMat === 'dark')  return { top: '#7a4e34', front: '#5c3824', side: '#432818', dark: '#2a180e' };
-   return { top: '#cfa062', front: '#b8864a', side: '#946832', dark: '#5e421e' };
-  }
-  if(woodMat === 'birch') return { top: '#f0d8af', front: '#d7b47c', side: '#b28b52', dark: '#7c5d32' };
-  if(woodMat === 'oak')   return { top: '#d6a05e', front: '#b77d3e', side: '#8d5926', dark: '#5e3916' };
-  if(woodMat === 'dark')  return { top: '#945f3e', front: '#714328', side: '#522e19', dark: '#361c0e' };
-  return { top: '#ecc481', front: '#d29e54', side: '#ac7835', dark: '#754d1e' };
- }
-
  function modelThumbnailForCatalog(item){
-  if(libraryVisualMode === 'realistic') return modelThumbnailRealistic(item);
-  if(item && item.category === 'rig' && window.TALAS.rigRender){
-   return window.TALAS.rigRender.renderThumbnailSvg(item, { realistic: false });
-  }
-  return modelThumbnailSvg(item);
- }
-
- function modelThumbnailRealistic(item){
   if(window.TALAS.catalogMedia && typeof window.TALAS.catalogMedia.renderStudioThumb === 'function'){
-   return window.TALAS.catalogMedia.renderStudioThumb(item, { realistic: true });
+   return window.TALAS.catalogMedia.renderStudioThumb(item);
   }
-  return modelThumbnailSvg(item, {realistic: true});
- }
-
- function modelThumbnailSvg(item, opts){
-  const realistic = !!(opts && opts.realistic);
-  if(item && item.category === 'tezgah' && window.TALAS.tezgahlar && window.TALAS.tezgahlar.modeller && typeof window.TALAS.tezgahlar.modeller.renderStationThumbnailSvg === 'function'){
-   return window.TALAS.tezgahlar.modeller.renderStationThumbnailSvg(item);
-  }
-  const p = woodPalette(item.woodMat, realistic);
-  const id = item.id;
-  const st = realistic
-   ? 'stroke="#3a2f26" stroke-width="0.9" stroke-linejoin="round"'
-   : 'stroke="#23160b" stroke-width="1.35" stroke-linejoin="round"';
-  let body = '';
-
-  if(id === 'kuzey_masa'){
-   body =
-    '<ellipse cx="110" cy="118" rx="74" ry="12" fill="rgba(0,0,0,.35)"/>' +
-    '<polygon points="48,54 55,54 55,104 48,104" fill="'+p.dark+'" '+st+'/>' +
-    '<polygon points="164,54 171,54 171,104 164,104" fill="'+p.dark+'" '+st+'/>' +
-    '<polygon points="55,56 164,56 164,66 55,66" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="36,66 52,54 52,64 36,76" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="184,66 168,54 168,64 184,76" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="42,66 178,66 178,77 42,77" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="36,64 45,64 45,118 36,118" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="175,64 184,64 184,118 175,118" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="22,56 48,38 176,38 198,56" fill="'+p.top+'" '+st+'/>' +
-    '<polygon points="22,56 198,56 198,64 22,64" fill="'+p.front+'" '+st+'/>';
-  }else if(id === 'acili_masa'){
-   body =
-    '<ellipse cx="110" cy="119" rx="78" ry="12" fill="rgba(0,0,0,.35)"/>' +
-    '<polygon points="56,56 62,56 46,105 40,105" fill="'+p.dark+'" '+st+'/>' +
-    '<polygon points="158,56 164,56 180,105 174,105" fill="'+p.dark+'" '+st+'/>' +
-    '<polygon points="48,63 172,63 172,72 48,72" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="44,62 52,62 34,119 26,119" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="168,62 176,62 194,119 186,119" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="20,54 48,36 174,36 200,54" fill="'+p.top+'" '+st+'/>' +
-    '<polygon points="20,54 200,54 196,62 24,62" fill="'+p.front+'" '+st+'/>';
-  }else if(id === 'atolye_masa'){
-   body =
-    '<ellipse cx="110" cy="119" rx="78" ry="12" fill="rgba(0,0,0,.35)"/>' +
-    '<polygon points="50,55 59,55 59,106 50,106" fill="'+p.dark+'" '+st+'/>' +
-    '<polygon points="161,55 170,55 170,106 161,106" fill="'+p.dark+'" '+st+'/>' +
-    '<polygon points="40,94 55,84 55,92 40,102" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="180,94 165,84 165,92 180,102" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="47,89 173,89 173,97 47,97" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="42,64 178,64 178,76 42,76" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="35,62 46,62 46,119 35,119" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="174,62 185,62 185,119 174,119" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="20,54 48,36 174,36 200,54" fill="'+p.top+'" '+st+'/>' +
-    '<polygon points="20,54 200,54 200,63 20,63" fill="'+p.front+'" '+st+'/>';
-  }else if(id === 'banket_masa'){
-   body =
-    '<ellipse cx="110" cy="119" rx="86" ry="12" fill="rgba(0,0,0,.35)"/>' +
-    '<polygon points="48,58 56,58 64,106 56,106" fill="'+p.dark+'" '+st+'/>' +
-    '<polygon points="164,58 172,58 164,106 156,106" fill="'+p.dark+'" '+st+'/>' +
-    '<polygon points="46,91 174,91 174,100 46,100" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="40,58 49,58 32,118 23,118" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="171,58 180,58 197,118 188,118" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="34,92 61,92 61,99 34,99" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="159,92 186,92 186,99 159,99" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="14,50 40,34 180,34 206,50" fill="'+p.top+'" '+st+'/>' +
-    '<polygon points="14,50 206,50 206,60 14,60" fill="'+p.front+'" '+st+'/>';
-  }else if(id === 'citali_sandalye'){
-   body =
-    '<ellipse cx="110" cy="122" rx="46" ry="9" fill="rgba(0,0,0,.35)"/>' +
-    '<polygon points="78,16 86,16 92,114 84,114" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="128,16 136,16 142,114 134,114" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="84,22 130,22 131,34 85,34" fill="'+p.top+'" '+st+'/>' +
-    '<polygon points="86,42 132,42 133,54 87,54" fill="'+p.top+'" '+st+'/>' +
-    '<polygon points="75,98 88,92 88,98 75,104" fill="'+p.dark+'" '+st+'/>' +
-    '<polygon points="135,98 148,92 148,98 135,104" fill="'+p.dark+'" '+st+'/>' +
-    '<polygon points="76,100 138,100 138,106 76,106" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="70,76 78,76 78,122 70,122" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="136,76 144,76 144,122 136,122" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="76,75 138,75 138,84 76,84" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="65,70 84,59 138,59 149,70" fill="'+p.top+'" '+st+'/>' +
-    '<polygon points="65,70 149,70 149,76 65,76" fill="'+p.front+'" '+st+'/>';
-  }else if(id === 'capraz_sandalye'){
-   body =
-    '<ellipse cx="110" cy="122" rx="46" ry="9" fill="rgba(0,0,0,.35)"/>' +
-    '<polygon points="78,16 86,16 92,114 84,114" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="128,16 136,16 142,114 134,114" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="84,18 130,18 130,25 84,25" fill="'+p.top+'" '+st+'/>' +
-    '<polygon points="86,52 132,52 132,58 86,58" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="85,24 92,24 131,53 124,53" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="123,24 130,24 91,53 84,53" fill="'+p.top+'" '+st+'/>' +
-    '<polygon points="76,100 138,100 138,106 76,106" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="70,76 78,76 78,122 70,122" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="136,76 144,76 144,122 136,122" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="76,75 138,75 138,84 76,84" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="65,70 84,59 138,59 149,70" fill="'+p.top+'" '+st+'/>' +
-    '<polygon points="65,70 149,70 149,76 65,76" fill="'+p.front+'" '+st+'/>';
-  }else if(id === 'hafif_sandalye'){
-   body =
-    '<ellipse cx="110" cy="122" rx="44" ry="9" fill="rgba(0,0,0,.35)"/>' +
-    '<polygon points="80,20 87,20 92,114 85,114" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="127,20 134,20 139,114 132,114" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="85,24 129,24 129,31 85,31" fill="'+p.top+'" '+st+'/>' +
-    '<polygon points="86,36 130,36 130,43 86,43" fill="'+p.top+'" '+st+'/>' +
-    '<polygon points="87,48 131,48 131,55 87,55" fill="'+p.top+'" '+st+'/>' +
-    '<polygon points="78,99 136,99 136,105 78,105" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="72,76 79,76 79,122 72,122" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="135,76 142,76 142,122 135,122" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="67,70 85,60 136,60 147,70" fill="'+p.top+'" '+st+'/>' +
-    '<polygon points="67,70 147,70 147,76 67,76" fill="'+p.front+'" '+st+'/>';
-  }else if(id === 'yuksek_sandalye'){
-   body =
-    '<ellipse cx="110" cy="122" rx="46" ry="9" fill="rgba(0,0,0,.35)"/>' +
-    '<polygon points="77,11 85,11 92,114 84,114" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="129,11 137,11 144,114 136,114" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="83,14 131,14 131,22 83,22" fill="'+p.top+'" '+st+'/>' +
-    '<polygon points="86,52 132,52 132,58 86,58" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="93,22 99,22 101,53 95,53" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="105,22 111,22 113,53 107,53" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="117,22 123,22 125,53 119,53" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="76,100 138,100 138,106 76,106" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="70,76 78,76 78,122 70,122" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="136,76 144,76 144,122 136,122" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="65,70 84,59 138,59 149,70" fill="'+p.top+'" '+st+'/>' +
-    '<polygon points="65,70 149,70 149,76 65,76" fill="'+p.front+'" '+st+'/>';
-  }else if(id === 'basamakli_tabure'){
-   body =
-    '<ellipse cx="110" cy="121" rx="58" ry="10" fill="rgba(0,0,0,.35)"/>' +
-    '<polygon points="78,42 86,42 74,112 66,112" fill="'+p.dark+'" '+st+'/>' +
-    '<polygon points="146,42 154,42 162,112 154,112" fill="'+p.dark+'" '+st+'/>' +
-    '<polygon points="72,96 156,96 156,104 72,104" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="64,46 84,38 84,47 64,55" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="134,46 152,38 152,47 134,55" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="50,82 78,72 78,81 50,91" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="130,82 158,72 158,81 130,91" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="64,46 73,46 58,121 49,121" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="132,46 141,46 152,121 143,121" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="44,80 68,71 148,71 132,82" fill="'+p.top+'" '+st+'/>' +
-    '<polygon points="44,80 132,82 132,89 44,87" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="58,40 82,28 160,28 140,42" fill="'+p.top+'" '+st+'/>' +
-    '<ellipse cx="109" cy="34" rx="10" ry="2.6" fill="#202a2e" stroke="#452d14" stroke-width="1"/>' +
-    '<polygon points="58,40 140,42 140,49 58,47" fill="'+p.front+'" '+st+'/>';
-  }else if(id === 'ucgen_tabure'){
-   body =
-    '<ellipse cx="110" cy="120" rx="50" ry="10" fill="rgba(0,0,0,.35)"/>' +
-    '<polygon points="106,48 114,48 114,108 106,108" fill="'+p.dark+'" '+st+'/>' +
-    '<polygon points="74,94 110,84 146,94 146,100 110,91 74,100" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="74,94 146,94 146,101 74,101" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="82,52 90,52 72,120 64,120" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="130,52 138,52 156,120 148,120" fill="'+p.front+'" '+st+'/>' +
-    '<path d="M62,46 A48,14 0 0,0 158,46 L158,54 A48,14 0 0,1 62,54 Z" fill="'+p.front+'" '+st+'/>' +
-    '<ellipse cx="110" cy="46" rx="48" ry="14" fill="'+p.top+'" '+st+'/>';
-  }else if(id === 'bar_tabure'){
-   body =
-    '<ellipse cx="110" cy="123" rx="42" ry="8" fill="rgba(0,0,0,.35)"/>' +
-    '<polygon points="82,14 89,14 94,116 87,116" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="126,14 133,14 138,116 131,116" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="87,18 128,18 128,27 87,27" fill="'+p.top+'" '+st+'/>' +
-    '<polygon points="88,32 129,32 129,40 88,40" fill="'+p.top+'" '+st+'/>' +
-    '<polygon points="77,94 90,88 90,94 77,100" fill="'+p.dark+'" '+st+'/>' +
-    '<polygon points="132,94 144,88 144,94 132,100" fill="'+p.dark+'" '+st+'/>' +
-    '<polygon points="76,102 140,102 140,109 76,109" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="74,56 81,56 81,123 74,123" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="135,56 142,56 142,123 135,123" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="79,56 137,56 137,65 79,65" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="68,50 86,41 134,41 148,50" fill="'+p.top+'" '+st+'/>' +
-    '<polygon points="68,50 148,50 148,57 68,57" fill="'+p.front+'" '+st+'/>';
-  }else if(id === 'ceviz_kanepe'){
-   // TK-01 · Ceviz Iskeletli Modern Kanepe — zarif kavisli ceviz iskelet + yumusak yuvarlatilmis keten minderler
-   body =
-    '<defs>' +
-     '<linearGradient id="ckSeat" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ebe4d8"/><stop offset="100%" stop-color="#cfc4b3"/></linearGradient>' +
-     '<linearGradient id="ckBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e3dacb"/><stop offset="100%" stop-color="#c4b8a5"/></linearGradient>' +
-     '<linearGradient id="ckWal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8b5936"/><stop offset="100%" stop-color="#4e2d16"/></linearGradient>' +
-    '</defs>' +
-    '<ellipse cx="110" cy="117" rx="88" ry="8" fill="rgba(0,0,0,.32)"/>' +
-    // Arka orta destek ayagi + sag arka ayak (ince konik)
-    '<path d="M138,97 L142,97 L141,109 L139,109 Z" fill="#462814"/>' +
-    '<path d="M189,93 L194,93 L192,113 L189,113 Z" fill="#4e2e18"/>' +
-    // Arka sirt minderleri (yumusak kose)
-    '<rect x="44" y="51" width="66" height="30" rx="8" fill="url(#ckBack)" stroke="#9e9180" stroke-width=".9"/>' +
-    '<rect x="111" y="51" width="66" height="30" rx="8" fill="url(#ckBack)" stroke="#9e9180" stroke-width=".9"/>' +
-    // 5 kirlent (yumusak kavisli yastik formlari)
-    '<path d="M36,41 Q50,39 62,43 Q66,57 62,73 Q49,75 37,72 Q33,57 36,41 Z" fill="#dfd5c6" stroke="#9b8d7a" stroke-width=".9"/>' +
-    '<path d="M58,45 Q72,44 83,48 Q86,61 82,74 Q69,76 59,73 Q55,60 58,45 Z" fill="#7c5d43" stroke="#573f2c" stroke-width=".9"/>' +
-    '<rect x="78" y="58" width="26" height="16" rx="5" transform="rotate(3 91 66)" fill="#b79878" stroke="#7d634a" stroke-width=".9"/>' +
-    '<path d="M144,46 Q158,44 169,48 Q172,61 168,74 Q155,76 144,73 Q141,60 144,46 Z" fill="#7c5d43" stroke="#573f2c" stroke-width=".9"/>' +
-    '<path d="M127,48 Q140,46 151,50 Q154,62 150,74 Q138,76 128,73 Q124,61 127,48 Z" fill="#e2d8c9" stroke="#9b8d7a" stroke-width=".9"/>' +
-    // 2 genis oturma minderi (yumusak bombe ve yuvarlak on kenar)
-    '<rect x="40" y="72" width="70" height="21" rx="7" fill="url(#ckSeat)" stroke="#9e9180" stroke-width=".9"/>' +
-    '<rect x="111" y="72" width="70" height="21" rx="7" fill="url(#ckSeat)" stroke="#9e9180" stroke-width=".9"/>' +
-    // Sol ve sag yumusak kolcak minderleri
-    '<rect x="21" y="57" width="24" height="36" rx="7" fill="url(#ckBack)" stroke="#9b8d7a" stroke-width=".9"/>' +
-    '<rect x="176" y="57" width="24" height="36" rx="7" fill="url(#ckBack)" stroke="#9b8d7a" stroke-width=".9"/>' +
-    // Heykelsi kavisli ceviz alt kiris + ince konik ayaklar (kemerli birlesim!)
-    '<path d="M21,62 L25,62 L26,91 Q28,93 34,93 L187,93 Q193,93 195,91 L196,62 L200,62 L199,115 L195,115 L193,101 Q192,98 186,98 L35,98 Q29,98 28,101 L26,115 L22,115 Z" fill="url(#ckWal)" stroke="#3b200e" stroke-width="1"/>' +
-    // Cikintili ince yan ceviz kolcak barlari (+45 mm)
-    '<rect x="14" y="73" width="26" height="4.5" rx="2" fill="#8b5936" stroke="#3b200e" stroke-width=".8"/>' +
-    '<rect x="181" y="73" width="26" height="4.5" rx="2" fill="#8b5936" stroke="#3b200e" stroke-width=".8"/>';
-  }else{
-   body =
-    '<ellipse cx="110" cy="121" rx="50" ry="9" fill="rgba(0,0,0,.35)"/>' +
-    '<polygon points="80,48 88,48 78,112 70,112" fill="'+p.dark+'" '+st+'/>' +
-    '<polygon points="132,48 140,48 150,112 142,112" fill="'+p.dark+'" '+st+'/>' +
-    '<polygon points="74,94 146,94 146,100 74,100" fill="'+p.dark+'" '+st+'/>' +
-    '<polygon points="68,98 80,90 80,96 68,104" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="140,90 152,98 152,104 140,96" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="70,100 150,100 150,107 70,107" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="72,54 148,54 148,63 72,63" fill="'+p.side+'" '+st+'/>' +
-    '<polygon points="70,50 79,50 66,121 57,121" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="141,50 150,50 163,121 154,121" fill="'+p.front+'" '+st+'/>' +
-    '<polygon points="62,46 84,33 136,33 158,46" fill="'+p.top+'" '+st+'/>' +
-    '<polygon points="62,46 158,46 158,54 62,54" fill="'+p.front+'" '+st+'/>';
-  }
-
-  const bgStyle = realistic
-   ? 'background:linear-gradient(180deg,#eceae4 0%,#e8e6e1 55%,#ddd9d0 100%);border-radius:8px;margin:6px 0'
-   : 'background:linear-gradient(180deg,#243137 0%,#192226 100%);border-radius:8px;margin:6px 0';
-  const grid = realistic
-   ? '<ellipse cx="110" cy="124" rx="72" ry="9" fill="rgba(0,0,0,.12)"/>'
-   : '<g stroke="rgba(160,205,205,.12)" stroke-width="1"><line x1="0" y1="108" x2="220" y2="108"/><line x1="0" y1="122" x2="220" y2="122"/></g>';
-  return '<svg class="icon-svg" aria-hidden="true" viewBox="0 0 220 136" style="' + bgStyle + '">' +
-   grid +
-   body +
-  '</svg>';
+  const code = item && (item.code || item.id) ? String(item.code || item.id) : '';
+  return '<div class="lib-thumb-studio lib-thumb-missing" style="height:152px;border-radius:10px;margin:6px 0;background:#e6e3dc;display:flex;align-items:center;justify-content:center;font-size:11px;color:#6a655c;text-align:center;padding:8px">Katalog fotoğrafı yok<br><strong>' + esc(code) + '</strong></div>';
  }
 
  function getExperienceModeFromUrl(){
@@ -2170,7 +1898,6 @@ window.TALAS.kutuphaneUI = (function(){
       '<span><strong>' + esc(item.code) + ' · ' + esc(item.name) + '</strong> <small>(' + item.dims.w + '×' + item.dims.d + '×' + item.dims.h + ' mm)</small></span>' +
      '</div>' +
      '<div class="ws-cams">' +
-      libraryVisualToggleBtnHtml() +
       '<button type="button" class="cam-btn active" id="lib-bg-toggle" title="3B İskandinav Atölye / Sade Stüdyo geçişi">🌑 Sade Stüdyo</button>' +
       '<button type="button" class="cam-btn" id="lib-ar-btn" style="border-color:#d5a15f;color:#ffd27d" title="Cep telefonunda 1:1 gerçek ölçekte odana yerleştir">📱 Odanda Gör (AR)</button>' +
       '<button type="button" class="cam-btn" id="lib-measure">📏 Metre</button>' +
@@ -2286,9 +2013,7 @@ window.TALAS.kutuphaneUI = (function(){
   destroyScene();
   const viewEl = document.getElementById('lib-3d-view');
   activeScene = window.TALAS.sahne3d.create(viewEl);
-  if(libraryVisualMode === 'realistic'){
-   applyLibraryVisualToScene(item);
-  }else if(activeScene.setBackdropMode) activeScene.setBackdropMode('workshop');
+  applyLibraryVisualToScene(item);
   bindSheetHoverPopup(viewEl);
   const face=document.getElementById('lib-face');
   if(activeScene.yuz)activeScene.yuz.bind(face,document.getElementById('lib-solo'),document.getElementById('lib-normal'));
@@ -2401,13 +2126,8 @@ window.TALAS.kutuphaneUI = (function(){
    activeScene.setCalloutsVisible(lblOn);
    e.target.classList.toggle('active', lblOn);
   });
-  const visToggle = document.getElementById('lib-visual-toggle');
-  if(visToggle){
-   visToggle.addEventListener('click', () => toggleLibraryVisualMode());
-  }
   const bgBtn = document.getElementById('lib-bg-toggle');
   if(bgBtn){
-   if(libraryVisualMode === 'realistic'){ bgBtn.classList.remove('active'); }
    bgBtn.addEventListener('click', () => {
     const next = activeScene.getBackdropMode && activeScene.getBackdropMode() === 'workshop' ? 'studio' : 'workshop';
     if(activeScene.setBackdropMode) activeScene.setBackdropMode(next);
@@ -2489,7 +2209,6 @@ window.TALAS.kutuphaneUI = (function(){
       '<button type="button" role="tab" aria-selected="false" class="d2-seg-btn" id="lib-go-vitrin">Usta Vitrini</button>' +
      '</div>' +
      '<div class="line" style="gap:8px;align-items:center">' +
-      libraryVisualToggleBtnHtml(' btn-sm') +
       '<input id="lib-search" aria-label="Model veya ahşap ara" placeholder="Model veya ahşap ara…" value="'+esc(searchQuery)+'" style="max-width:260px;margin:0">' +
      '</div>' +
     '</div>' +
@@ -2501,19 +2220,14 @@ window.TALAS.kutuphaneUI = (function(){
      ? '<section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">' +
        filtered.map(it => {
         const doneLib = window.TALAS.profil && window.TALAS.profil.isLibraryCompleted(it.id);
-        const realCard = libraryVisualMode === 'realistic';
-        const dimLine = realCard
-         ? '<p class="muted" style="margin:2px 0 0;font-size:11px">Ölçü: '+it.dims.w+'×'+it.dims.d+'×'+it.dims.h+' mm · '+it.parts.reduce((s,p)=>s+p.adet,0)+' parça</p>'
-         : '<p style="margin:0;font:bold 12.5px monospace">'+it.dims.w+' × '+it.dims.d+' × '+it.dims.h+' mm</p>';
-        return '<div class="lib-card'+(realCard ? ' lib-card--realistic' : '')+'">' +
+        const dimLine = '<p class="muted" style="margin:2px 0 0;font-size:11px">Ölçü: '+it.dims.w+'×'+it.dims.d+'×'+it.dims.h+' mm · '+it.parts.reduce((s,p)=>s+p.adet,0)+' parça</p>';
+        return '<div class="lib-card lib-card--realistic">' +
          '<div class="line" style="justify-content:space-between"><span class="tag tag-doc">'+esc(it.category === 'rig' ? (it.rigSegmentLabel || it.categoryLabel) : it.categoryLabel)+'</span>' +
          (doneLib ? '<span class="tag tag-doc" style="background:#2d6f5a;color:#fff">✓ Üretildi (+150 TP)</span>' : '<small>'+esc(it.code)+'</small>') + '</div>' +
          modelThumbnailForCatalog(it) +
          '<h2>'+esc(it.name)+'</h2>' +
          dimLine +
-         (realCard
-          ? '<p class="muted" style="margin:4px 0 10px">🪵 '+esc(it.wood)+'</p>'
-          : '<p class="muted" style="margin:4px 0 10px">🪵 '+esc(it.wood)+' · '+it.parts.reduce((s,p)=>s+p.adet,0)+' parça</p>') +
+         '<p class="muted" style="margin:4px 0 10px">🪵 '+esc(it.wood)+'</p>' +
          '<button type="button" class="go btn-sm" style="margin-top:auto" data-lib-open="'+esc(it.id)+'">'+(doneLib ? 'Tekrar İncele / Üret →' : 'Adım Adım Yapıma Başla →')+'</button>' +
         '</div>';
        }).join('') +
@@ -2556,8 +2270,6 @@ window.TALAS.kutuphaneUI = (function(){
     render();
    });
   });
-  const catVis = hostEl.querySelector('#lib-visual-toggle');
-  if(catVis) catVis.addEventListener('click', () => toggleLibraryVisualMode());
  }
 
  function render(){
