@@ -1,6 +1,8 @@
 import {useCallback, useEffect, useState} from 'react';
 import {ChevronLeft, ChevronRight} from 'lucide-react';
 import {
+  getSiteAcilisSlideIndex,
+  msUntilNextAcilisSlot,
   SITE_ACILIS_FALLBACK_SRC,
   SITE_ACILIS_SLIDES,
   type SiteAcilisSlide,
@@ -10,6 +12,8 @@ type SiteAcilisHeroProps = {
   className?: string;
   /** Kart içinde mi, tam genişlik şerit mi */
   variant?: 'band' | 'card';
+  /** false: sabit aralık; true: yerel saat dilimine göre başla, sonraki dilime kadar bekle */
+  syncToTimeOfDay?: boolean;
   autoAdvanceMs?: number;
 };
 
@@ -20,9 +24,12 @@ function slideSrc(slide: SiteAcilisSlide, failed: Set<string>): string {
 export function SiteAcilisHero({
   className = '',
   variant = 'band',
+  syncToTimeOfDay = true,
   autoAdvanceMs = 9000,
 }: SiteAcilisHeroProps) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() =>
+    syncToTimeOfDay ? getSiteAcilisSlideIndex() : 0,
+  );
   const [failedIds, setFailedIds] = useState<Set<string>>(() => new Set());
   const count = SITE_ACILIS_SLIDES.length;
   const active = SITE_ACILIS_SLIDES[index]!;
@@ -35,14 +42,31 @@ export function SiteAcilisHero({
   );
 
   useEffect(() => {
-    if (count <= 1) return;
+    if (!syncToTimeOfDay) return;
+    let cancelled = false;
+    let timer = 0;
+    const arm = () => {
+      setIndex(getSiteAcilisSlideIndex());
+      timer = window.setTimeout(() => {
+        if (!cancelled) arm();
+      }, msUntilNextAcilisSlot());
+    };
+    arm();
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [syncToTimeOfDay]);
+
+  useEffect(() => {
+    if (count <= 1 || syncToTimeOfDay) return;
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
     const timer = window.setInterval(() => go(1), autoAdvanceMs);
     return () => window.clearInterval(timer);
-  }, [autoAdvanceMs, count, go]);
+  }, [autoAdvanceMs, count, go, syncToTimeOfDay]);
 
   const shellClass =
     variant === 'band'

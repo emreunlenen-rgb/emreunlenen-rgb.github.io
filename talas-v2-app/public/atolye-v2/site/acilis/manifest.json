@@ -1,25 +1,29 @@
 {
   "title": "Site açılış görselleri",
   "aspectRatio": "16:9",
-  "resolution": "1920x1080",
+  "resolution": "2560x1440",
+  "rotation": "8h_local_time_slots",
   "items": [
     {
       "id": "01",
       "file": "SITE-ACILIS-01.jpg",
-      "theme": "physical_workshop",
-      "caption": "Gerçek mobilya atölyesi"
+      "source": "talas-acilis-dijital-atolye-v1.jpg",
+      "theme": "workshop_digital_twin_wide",
+      "caption": "Atölye · dijital ikiz"
     },
     {
       "id": "02",
       "file": "SITE-ACILIS-02.jpg",
-      "theme": "workshop_to_digital",
-      "caption": "Atölyeden dijitale geçiş"
+      "source": "talas-acilis-dijital-atolye-v2.jpg",
+      "theme": "plan_to_production",
+      "caption": "Plandan üretime"
     },
     {
       "id": "03",
       "file": "SITE-ACILIS-03.jpg",
-      "theme": "digital_cad_studio",
-      "caption": "Dijital CAD atölye"
+      "source": "talas-acilis-dijital-atolye-v3.jpg",
+      "theme": "bench_chair_cad_bridge",
+      "caption": "Gerçek atölye ↔ CAD"
     }
   ]
 }
