@@ -1,0 +1,214 @@
+@import "tailwindcss";
+
+@theme {
+  --color-charcoal: #222321;
+  --color-graphite: #30312E;
+  --color-ivory: #F4F0E8;
+  --color-ivory-deep: #EBE5D8;
+  --color-birch: #D8BE98;
+  --color-walnut: #79543B;
+  --color-amber: #D69A4A;
+  --color-sage: #87917F;
+
+  --font-display: "Manrope", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    background-color: #FFFFFF;
+    color: #1E201D;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .skip-link {
+    position: fixed;
+    top: -120px;
+    left: 16px;
+    z-index: 100;
+    background: #1C2A24;
+    color: #FFFFFF;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.875rem;
+    border: 2px solid #E5B869;
+    text-decoration: none;
+  }
+  .skip-link:focus {
+    top: 12px;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid #D69A4A;
+    outline-offset: 2px;
+  }
+}
+
+/* Real High-Contrast Accessibility Mode (WCAG AAA) */
+html.high-contrast,
+html.high-contrast body {
+  background-color: #FFFFFF !important;
+  color: #000000 !important;
+}
+html.high-contrast header,
+html.high-contrast nav,
+html.high-contrast footer,
+html.high-contrast main,
+html.high-contrast article,
+html.high-contrast .hc-surface {
+  background-color: #FFFFFF !important;
+  color: #000000 !important;
+  border-color: #000000 !important;
+}
+html.high-contrast section[class*="bg-[#1C2A24]"],
+html.high-contrast div[class*="bg-[#1C2A24]"],
+html.high-contrast div[class*="bg-[#222321]"],
+html.high-contrast section[class*="bg-[#17211C]"],
+html.high-contrast .hc-dark {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+  border: 2px solid #FFD60A !important;
+}
+html.high-contrast button,
+html.high-contrast a,
+html.high-contrast input,
+html.high-contrast select {
+  border-width: 2px !important;
+}
+html.high-contrast button[class*="bg-[#1C2A24]"],
+html.high-contrast button[class*="bg-[#222321]"] {
+  background-color: #000000 !important;
+  color: #FFD60A !important;
+  border-color: #000000 !important;
+}
+html.high-contrast p,
+html.high-contrast span,
+html.high-contrast td,
+html.high-contrast th,
+html.high-contrast label {
+  opacity: 1 !important;
+}
+html.high-contrast :focus-visible {
+  outline: 3px solid #FFD60A !important;
+  outline-offset: 2px !important;
+}
+
+/* Dyslexia-Friendly Reading Mode */
+html.a11y-dyslexia,
+html.a11y-dyslexia body {
+  background-color: #FDFBF2 !important;
+  letter-spacing: 0.055em !important;
+  word-spacing: 0.16em !important;
+  line-height: 1.75 !important;
+}
+html.a11y-dyslexia p,
+html.a11y-dyslexia li,
+html.a11y-dyslexia td,
+html.a11y-dyslexia button {
+  letter-spacing: 0.045em;
+  word-spacing: 0.14em;
+  line-height: 1.7;
+  text-align: left;
+}
+html.a11y-dyslexia h1,
+html.a11y-dyslexia h2,
+html.a11y-dyslexia h3 {
+  letter-spacing: 0.03em !important;
+}
+
+/* Color Vision Deficiency SVG Filters (scoped to content shell so fixed overlays stay anchored) */
+html[data-color-vision="protanopia"] .talas-color-filter-target {
+  filter: url(#a11y-protanopia);
+}
+html[data-color-vision="deuteranopia"] .talas-color-filter-target {
+  filter: url(#a11y-deuteranopia);
+}
+html[data-color-vision="tritanopia"] .talas-color-filter-target {
+  filter: url(#a11y-tritanopia);
+}
+html[data-color-vision="achromatopsia"] .talas-color-filter-target {
+  filter: url(#a11y-achromatopsia);
+}
+
+/* Highlight Links & Focus Mode */
+html.a11y-highlight-links a,
+html.a11y-highlight-links button {
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+html.a11y-highlight-links :focus-visible {
+  outline: 3px solid #D69A4A !important;
+  outline-offset: 3px !important;
+}
+
+/* User-toggled Reduced Motion */
+html.a11y-reduced-motion *,
+html.a11y-reduced-motion *::before,
+html.a11y-reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Adjustable typography scale */
+html[data-font-scale="large"] {
+  font-size: 18px;
+}
+html[data-font-scale="xlarge"] {
+  font-size: 20px;
+}
+
+/* Reduce motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Custom sleek range input for 3D mechanical sliders */
+input[type="range"].talas-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: rgba(244, 240, 232, 0.22);
+  border-radius: 999px;
+  outline: none;
+}
+input[type="range"].talas-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #D69A4A;
+  border: 2px solid #F4F0E8;
+  cursor: pointer;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+input[type="range"].talas-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+input[type="range"].talas-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #D69A4A;
+  border: 2px solid #F4F0E8;
+  cursor: pointer;
+}

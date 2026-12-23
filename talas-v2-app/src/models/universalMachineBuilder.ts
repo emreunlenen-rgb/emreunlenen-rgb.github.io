@@ -6,6 +6,7 @@ import type {createBoschGts254Textures} from '../engine/proceduralTextures';
 import {buildHandheldPowerTool} from './builders/handheldPowerBuilders';
 import {buildStationaryMachine} from './builders/stationaryBuilders';
 import {buildWorkshopAndHandTool} from './builders/workshopAndHandBuilders';
+import {createDefaultUniversalAnimator} from './universalKinematics';
 import type {
   BuilderContext,
   BuilderGroups,
@@ -224,8 +225,12 @@ export function buildUniversalMachine(
   const powerGroup = new THREE.Group();
   const dustGroup = new THREE.Group();
 
+  motorGroup.add(activeHeadPivot);
+  activeHeadPivot.add(activeSpinner);
+  motorGroup.add(tiltAssembly);
+
   root.add(motorGroup);
-  root.add(tiltAssembly);
+  root.add(guardPivot);
   root.add(guideGroup);
   root.add(primaryAdjustGroup);
   root.add(secondaryAdjustGroup);
@@ -259,7 +264,8 @@ export function buildUniversalMachine(
   const customAnimate: CustomAnimator | null =
     buildStationaryMachine(ctx) ??
     buildHandheldPowerTool(ctx) ??
-    buildWorkshopAndHandTool(ctx);
+    buildWorkshopAndHandTool(ctx) ??
+    createDefaultUniversalAnimator(archetype, groups);
 
   // Tag all 8 interactive part assemblies for raycasting & shadow settings
   const partGroups: Array<[string, THREE.Group]> = [

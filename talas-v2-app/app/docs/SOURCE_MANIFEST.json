@@ -1,0 +1,154 @@
+{
+  "generatedAt": "2026-12-22T03:02:00-08:00",
+  "brandConstitution": {
+    "primarySource": "public/assets/aistudio/01_BRAND_DNA_f8d8876a.md",
+    "masterCommand": "public/assets/aistudio/02_AI_STUDIO_BUILD_c3884aad.md",
+    "historicalPdf": "public/assets/aistudio/TALAS_Marka_2.0_584e9d20.pdf",
+    "officialLogo": {
+      "path": "public/assets/aistudio/TALAS_Logo_459fa788.png",
+      "widthPx": 1774,
+      "heightPx": 887,
+      "bytes": 808248,
+      "rule": "FIXED — Do not redraw; test legibility at 96/160/320 px"
+    }
+  },
+  "source1_legacyTalas": {
+    "githubRepo": {
+      "url": "https://github.com/emreunlenen-rgb/talas",
+      "status": "INACCESSIBLE_PRIVATE_404",
+      "missingArtifacts": [
+        "git default branch & commit history",
+        "AGENTS.md",
+        "README.md (v1/v4)",
+        "Automated test suite & CI/deploy workflows"
+      ]
+    },
+    "googleDriveBackup": {
+      "folderNameMentionedByUser": "TALAŞ AI Studio",
+      "status": "INACCESSIBLE_PRIVATE_DRIVE",
+      "note": "Sandbox coding agent has no direct Google Drive token. Requires public share link or direct file attachment."
+    },
+    "liveProductionSite": {
+      "url": "https://emreunlenen.com/talas/",
+      "status": "ACCESSIBLE_PUBLIC",
+      "versionTag": "8b869dd",
+      "basePath": "/talas/",
+      "moduleCount": 58,
+      "verifiedLegacyLocalStorageKeys": [
+        "talasDers",
+        "talas.pano.1",
+        "talas.profil.1",
+        "talas.akademi.1",
+        "talas.akademi.2",
+        "talas.ekonomi.1",
+        "talas.alet_puan.1",
+        "talas.ekipman.1",
+        "talas.maliyet.1",
+        "talas.pdf.projeler.1",
+        "talas.final.projeler.1",
+        "talas.final.atolye.1",
+        "talas.tezgah_atolye.1"
+      ],
+      "verifiedRankThresholds": {
+        "cirak": 0,
+        "kalfa": 250,
+        "usta": 750,
+        "basmarangoz": 1500,
+        "pro_tasarimci": 2400
+      },
+      "verifiedPointRules": {
+        "tierPoints": [40, 60, 90, 120, 160],
+        "libraryModelPoints": 150,
+        "perfectFirstTryBonus": 25,
+        "milestones": {
+          "photoScan": 60,
+          "paftaUsed": 60,
+          "costUsed": 30
+        }
+      },
+      "keyVerifiedModules": {
+        "cekirdek/sahne3d.js": {
+          "bytes": 41995,
+          "lines": 1122,
+          "hasAnimateSawPass": true,
+          "hasBurstSawdust": true,
+          "hasXRay": true,
+          "has2DFallback": true
+        },
+        "final/kesim/kesim_butce.js": {
+          "bytes": 70883,
+          "lines": 1842,
+          "deterministicPriceBook": true,
+          "outsourcedOpsEngine": true
+        },
+        "cekirdek/ses.js": {
+          "bytes": 11262,
+          "lines": 320,
+          "acousticWoodRoomIR": true
+        },
+        "cekirdek/sesli_usta.js": {
+          "bytes": 12040,
+          "lines": 305,
+          "turkishSpeechSynthesis": true,
+          "speechRecognition": true
+        },
+        "cekirdek/profil.js": {
+          "bytes": 22060,
+          "lines": 547,
+          "cloudAuthProviderHook": true
+        },
+        "pdf/studyo.js": {
+          "bytes": 80507,
+          "lines": 1690,
+          "pdfAndPhotoProva3D": true
+        },
+        "final/ai/analiz.js": {
+          "bytes": 49697,
+          "lines": 1349,
+          "stripsImageMetadata": true,
+          "approvedMeasurementGuard": true,
+          "promptInjectionChecks": true
+        },
+        "sosyal/pano.js": {
+          "bytes": 21020,
+          "lines": 223,
+          "pinterestBoardGallery": true
+        }
+      }
+    }
+  },
+  "source2_aiStudioDeviceAcademy": {
+    "status": "ACCESSIBLE_LOCAL_WORKSPACE",
+    "framework": "React 19 + TypeScript + Vite 6 + Three.js + Tailwind CSS v4",
+    "basePathConfig": "./ (supports root / and /talas/ subpath)",
+    "catalogCoverage": {
+      "mainCategories": 9,
+      "subcategories": 54,
+      "products": 108,
+      "verifiedStandaloneHtmlPages": {
+        "total": 172,
+        "rootIndex": 1,
+        "categoryIndexes": 9,
+        "subcategoryIndexes": 54,
+        "individualProductPages": 108
+      },
+      "flowPromptJsonCount": 108,
+      "procedural3DBuilders": "108/108 (Bosch GTS 254 hero + universalMachineBuilder across 54 device archetypes)",
+      "staticGlbFiles": 0,
+      "generatedStudioImages": {
+        "hero": 1,
+        "categoryCovers": 9,
+        "individualProductReferencePhotos": 4,
+        "missingIndividualStaticPhotos": 104
+      }
+    },
+    "cloudAndAiReadiness": {
+      "firebaseConfigPresent": true,
+      "firebaseAuthImplementedInUI": false,
+      "firestoreSyncImplementedInUI": false,
+      "serverSideGeminiProxyPresent": false,
+      "googleDriveOAuthProvisioned": true,
+      "googleDriveWiredInUI": false
+    }
+  }
+}

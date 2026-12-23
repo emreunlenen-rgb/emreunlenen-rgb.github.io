@@ -1,0 +1,6 @@
+{
+  "name": "TALAŞ — İnteraktif 3B Atölye Akademisi",
+  "description": "Ahşap işleme ve DIY atölye makineleri için gerçek zamanlı 3B etkileşimli, oyunlaştırılmış ve teknik olarak doğrulanmış dijital kullanım kılavuzları kütüphanesi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

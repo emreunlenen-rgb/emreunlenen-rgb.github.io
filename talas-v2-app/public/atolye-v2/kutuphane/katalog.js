@@ -427,6 +427,12 @@ window.TALAS.kutuphane = (function(){
   });
  }
 
+ if(window.TALAS.rigRegistry && typeof window.TALAS.rigRegistry.getItems === 'function'){
+  window.TALAS.rigRegistry.getItems().forEach(r => {
+   if(!ITEMS.some(x => x.id === r.id)) ITEMS.push(r);
+  });
+ }
+
  function mapWoodMat(woodId){
   if(woodId === 'walnut' || woodId === 'ceviz') return 'dark';
   if(woodId === 'birch' || woodId === 'hus' || woodId === 'plywood') return 'birch';

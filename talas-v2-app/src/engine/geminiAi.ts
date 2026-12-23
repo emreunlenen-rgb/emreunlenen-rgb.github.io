@@ -1,6 +1,7 @@
 import type {LumberPartInput, WoodSpeciesId} from '../data/furnitureCatalog';
 import {WOOD_SPECIES} from '../data/furnitureCatalog';
 import {getUserEquipmentNames} from '../data/userEquipment';
+import {formatAgentContextForPrompt, getTalasAgentContext} from './talasAgentContext';
 import {getExperienceMeta, type ExperienceMode} from './experienceStore';
 
 const GEMINI_KEY_STORAGE = 'talas.gemini_api_key.v1';
@@ -117,6 +118,9 @@ export async function askGeminiMasterCarpenter(params: {
 Kullanıcı şu an "${params.activeContextLabel}" ekranında.
 Kullanıcının sahip olduğu ekipmanlar (Ekipmanlarım): ${toolsSummary}.
 
+CANLI ATÖLYE BAĞLAMI (varsa buna öncelik ver; uydurma yapma):
+${formatAgentContextForPrompt(getTalasAgentContext())}
+
 KARAKTER VE İLETİŞİM KURALLARI:
 - Daima nazik, sabırlı, teşvik edici ve sakin bir usta üslubuyla konuş; yapılan hataları asla küçümseme veya yargılama.
 - Kullanıcı bir hata yaptığında (yanlış kesim, boşluk, çatlak vb.) önce sakinleştir, ardından bu hatayı en basit ve en ekonomik yolla nasıl kurtarabileceğini söyle.
@@ -125,7 +129,9 @@ KARAKTER VE İLETİŞİM KURALLARI:
 - HER CÜMLE mutlaka yüklemle ve nokta (.) ile eksiksiz bitsin; asla yarım veya yüklemsiz cümle bırakma.
 - Net ölçü (mm), açı ve gerekiyorsa tek kısa güvenlik notu ver.
 - Markdown işareti (**, *, #, -) kullanma; yalnızca doğal, akıcı Türkçe cümleler yaz.
-- Şapkalı harf (â, î, û) kullanma; düz harf yaz (ör. tezgah, hala, zeka, kağıt).`;
+- Şapkalı harf (â, î, û) kullanma; düz harf yaz (ör. tezgah, hala, zeka, kağıt).
+- Kullanıcı "ustam", "dijital usta", "parçayı bitirdim", "sıradaki parça", "açılar neydi" derse yukarıdaki parça listesinden NUMARAYA göre cevap ver (boy, en, kalınlık mm; sol/sağ açı).
+- Parça listesinde yoksa kibarca "Bu planda o parça görünmüyor" de ve listedekileri özetle.`;
 
   const contents = [
     ...params.history.slice(-6).map((m) => ({

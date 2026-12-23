@@ -1,4 +1,5 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
+import {patchTalasAgentContext} from '../engine/talasAgentContext';
 import {KeyRound, Loader2, MessageSquare, Mic, MicOff, Send, Sparkles, Square, Volume2, Wrench, X} from 'lucide-react';
 import {
   USER_EQUIPMENT_UPDATED_EVENT,
@@ -61,6 +62,14 @@ function prepareTurkishSpeechSentences(raw: string): string[] {
     .filter(Boolean);
 }
 
+function normalizeVoiceCommand(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^(hey\s+)?(dijital\s+)?usta[,!\s]+/i, '')
+    .replace(/^(merhaba|selam)\s+usta[,!\s]+/i, '')
+    .trim();
+}
+
 function pickBestTurkishVoice(): SpeechSynthesisVoice | null {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
   const voices = window.speechSynthesis.getVoices();
@@ -85,6 +94,7 @@ export function DigitalTutorWidget({
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
+  const [handsFree, setHandsFree] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [showKeyBox, setShowKeyBox] = useState(false);
   const [ownedTools, setOwnedTools] = useState<string[]>(() => getUserEquipmentNames());
@@ -93,13 +103,18 @@ export function DigitalTutorWidget({
   const [messages, setMessages] = useState<TutorMessage[]>([
     {
       role: 'model',
-      text: 'Hoş geldin, ben Dijital Usta. Elindeki ekipmanlara göre ölçüm, kesim veya hata düzeltmede sana en basit ve ekonomik yolu göstermek için buradayım.',
+      text: 'Hoş geldin, ben Dijital Usta. Mobilya atölyesinde hangi parçayı kestiğini bilirim; "Usta, dördüncü parçayı bitirdim, beşincinin ölçüsü neydi?" diye sorabilirsin. Sürekli dinleme için alttaki "Sürekli dinle" düğmesini aç.',
       source: getGeminiApiKey() ? 'Dijital Usta · Hazır' : 'TALAŞ Dijital Usta',
     },
   ]);
   const listRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const speechSessionRef = useRef(0);
+  const handsFreeRef = useRef(false);
+  const recognitionRef = useRef<{stop: () => void; start: () => void} | null>(null);
+  const autoSpeakReplyRef = useRef(false);
+  const busyRef = useRef(false);
+  const handleAskRef = useRef<(q: string) => Promise<void>>(async () => {});
 
   const stopSpeaking = useCallback(() => {
     speechSessionRef.current += 1;
@@ -136,6 +151,10 @@ export function DigitalTutorWidget({
   }, [open, stopSpeaking]);
 
   useEffect(() => {
+    patchTalasAgentContext({screenLabel: activeContextLabel});
+  }, [activeContextLabel]);
+
+  useEffect(() => {
     const syncTools = () => setOwnedTools(getUserEquipmentNames());
     window.addEventListener(USER_EQUIPMENT_UPDATED_EVENT, syncTools);
     return () => {
@@ -144,7 +163,105 @@ export function DigitalTutorWidget({
     };
   }, [stopSpeaking]);
 
-  const speak = (text: string) => {
+  const stopRecognition = useCallback(() => {
+    try {
+      recognitionRef.current?.stop();
+    } catch {
+      // ignore
+    }
+    recognitionRef.current = null;
+    setListening(false);
+  }, []);
+
+  type SpeechRecLike = {
+    lang: string;
+    continuous: boolean;
+    interimResults: boolean;
+    maxAlternatives: number;
+    onresult: ((ev: {results: ArrayLike<{isFinal: boolean; 0: {transcript?: string}}>}) => void) | null;
+    onerror: (() => void) | null;
+    onend: (() => void) | null;
+    start: () => void;
+    stop: () => void;
+  };
+
+  const startHandsFreeListening = useCallback(() => {
+    stopSpeaking();
+    const w = window as unknown as {
+      SpeechRecognition?: new () => SpeechRecLike;
+      webkitSpeechRecognition?: new () => SpeechRecLike;
+    };
+    const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!SR) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'model',
+          text: 'Bu tarayıcı sürekli dinlemeyi desteklemiyor. Bas-Konuş veya yazılı soru kullan.',
+          source: 'Tarayıcı Uyarısı',
+        },
+      ]);
+      setHandsFree(false);
+      handsFreeRef.current = false;
+      return;
+    }
+    stopRecognition();
+    const rec = new SR();
+    recognitionRef.current = rec;
+    rec.lang = 'tr-TR';
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    setListening(true);
+
+    rec.onresult = (ev) => {
+      if (busyRef.current) return;
+      for (let i = ev.results.length - 1; i >= 0; i--) {
+        const row = ev.results[i];
+        if (!row.isFinal) continue;
+        const transcript = normalizeVoiceCommand(row[0]?.transcript ?? '');
+        if (transcript.length < 5) continue;
+        autoSpeakReplyRef.current = true;
+        void handleAskRef.current(transcript);
+        break;
+      }
+    };
+    rec.onerror = () => {
+      if (!handsFreeRef.current) setListening(false);
+    };
+    rec.onend = () => {
+      if (handsFreeRef.current && open) {
+        window.setTimeout(() => {
+          try {
+            rec.start();
+            setListening(true);
+          } catch {
+            setListening(false);
+          }
+        }, 280);
+      } else {
+        setListening(false);
+      }
+    };
+    try {
+      rec.start();
+    } catch {
+      setListening(false);
+    }
+  }, [open, stopRecognition, stopSpeaking]);
+
+  useEffect(() => {
+    handsFreeRef.current = handsFree;
+    if (!open) {
+      stopRecognition();
+      return;
+    }
+    if (handsFree) startHandsFreeListening();
+    else stopRecognition();
+    return () => stopRecognition();
+  }, [handsFree, open, startHandsFreeListening, stopRecognition]);
+
+  const speak = useCallback((text: string) => {
     try {
       if (!('speechSynthesis' in window)) return;
       stopSpeaking();
@@ -164,11 +281,11 @@ export function DigitalTutorWidget({
         const u = new SpeechSynthesisUtterance(sentences[idx]);
         u.lang = 'tr-TR';
         if (voice) u.voice = voice;
-        u.rate = 0.96;
-        u.pitch = 1.0;
+        u.rate = 0.93;
+        u.pitch = 1.02;
         u.onend = () => {
           if (speechSessionRef.current !== sessionId) return;
-          window.setTimeout(() => speakIndex(idx + 1), 160);
+          window.setTimeout(() => speakIndex(idx + 1), 140);
         };
         u.onerror = () => {
           if (speechSessionRef.current === sessionId) setSpeaking(false);
@@ -180,25 +297,42 @@ export function DigitalTutorWidget({
     } catch {
       setSpeaking(false);
     }
-  };
+  }, [stopSpeaking]);
 
-  const handleAsk = async (rawQ: string) => {
-    const clean = rawQ.trim();
-    if (!clean || busy) return;
-    stopSpeaking();
-    setQuery('');
-    const nextHistory: TutorMessage[] = [...messages, {role: 'user', text: clean}];
-    setMessages(nextHistory);
-    setBusy(true);
-    const res = await askGeminiMasterCarpenter({
-      question: clean,
-      history: nextHistory,
-      experienceMode,
-      activeContextLabel,
-    });
-    setMessages((prev) => [...prev, {role: 'model', text: res.answer, source: res.source}]);
-    setBusy(false);
-  };
+  const handleAsk = useCallback(
+    async (rawQ: string) => {
+      const clean = rawQ.trim();
+      if (!clean || busyRef.current) return;
+      stopSpeaking();
+      setQuery('');
+      const nextHistory: TutorMessage[] = [...messages, {role: 'user', text: clean}];
+      setMessages(nextHistory);
+      setBusy(true);
+      busyRef.current = true;
+      const res = await askGeminiMasterCarpenter({
+        question: clean,
+        history: nextHistory,
+        experienceMode,
+        activeContextLabel,
+      });
+      setMessages((prev) => [...prev, {role: 'model', text: res.answer, source: res.source}]);
+      setBusy(false);
+      busyRef.current = false;
+      if (autoSpeakReplyRef.current || handsFreeRef.current) {
+        autoSpeakReplyRef.current = false;
+        speak(res.answer);
+      }
+    },
+    [activeContextLabel, experienceMode, messages, speak, stopSpeaking]
+  );
+
+  useEffect(() => {
+    handleAskRef.current = handleAsk;
+  }, [handleAsk]);
+
+  useEffect(() => {
+    busyRef.current = busy;
+  }, [busy]);
 
   const handlePushToTalk = () => {
     stopSpeaking();
@@ -236,7 +370,10 @@ export function DigitalTutorWidget({
       rec.onresult = (ev) => {
         const transcript = ev.results?.[0]?.[0]?.transcript ?? '';
         setListening(false);
-        if (transcript) void handleAsk(transcript);
+        if (transcript) {
+          autoSpeakReplyRef.current = true;
+          void handleAsk(transcript);
+        }
       };
       rec.onerror = () => setListening(false);
       rec.onend = () => setListening(false);
@@ -451,15 +588,28 @@ export function DigitalTutorWidget({
           </button>
         </form>
 
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <button
+              type="button"
+              onClick={() => setHandsFree((v) => !v)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                handsFree
+                  ? 'bg-[#2E7D5B] text-white ring-2 ring-[#8CF2BE]/50'
+                  : 'bg-white/10 text-[#E4DFD3] hover:bg-white/15'
+              }`}
+            >
+              {handsFree ? <Mic className="w-3.5 h-3.5" /> : <MicOff className="w-3.5 h-3.5" />}
+              <span>{handsFree ? 'Atölye dinliyor' : 'Sürekli dinle'}</span>
+            </button>
             <button
               type="button"
               onClick={handlePushToTalk}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E5B869] text-[#121A16] text-xs font-bold cursor-pointer"
+              disabled={handsFree}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E5B869] text-[#121A16] text-xs font-bold cursor-pointer disabled:opacity-40"
             >
-              {listening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
-              <span>{listening ? 'Dinliyor…' : 'Bas-Konuş'}</span>
+              {listening && !handsFree ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+              <span>{listening && !handsFree ? 'Dinliyor…' : 'Bas-Konuş'}</span>
             </button>
             {speaking ? (
               <button

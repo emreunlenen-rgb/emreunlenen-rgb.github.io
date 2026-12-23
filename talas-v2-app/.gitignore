@@ -6,3 +6,8 @@ coverage/
 *.log
 .env*
 !.env.example
+.codegraph/
+.agent-device-audit.json
+_pptx_extract_*/
+_juri_v4.zip
+_juri_tpl.zip

@@ -1,4 +1,10 @@
 import {useEffect, useRef} from 'react';
+import {
+  parseWorkshopMessage,
+  patchTalasAgentContext,
+  resetWorkshopAgentContext,
+  TALAS_WORKSHOP_MESSAGE,
+} from '../engine/talasAgentContext';
 import type {AccessibilitySettings} from './AccessibilityPanel';
 import type {ExperienceMode} from '../engine/experienceStore';
 import type {UstalikState} from '../engine/ustalikStore';
@@ -38,9 +44,24 @@ export function FurnitureLibraryView({
   }, [a11ySettings]);
 
   useEffect(() => {
+    patchTalasAgentContext({screenLabel: 'Mobilya Kütüphanesi · 3B Montaj Atölyesi'});
+    return () => resetWorkshopAgentContext();
+  }, []);
+
+  useEffect(() => {
     const onMsg = (e: MessageEvent) => {
       if (e.data && e.data.type === 'talas-open-device' && typeof e.data.slug === 'string') {
         onOpenTool(e.data.slug);
+        return;
+      }
+      if (e.data && e.data.type === TALAS_WORKSHOP_MESSAGE) {
+        const patch = parseWorkshopMessage(e.data);
+        if (patch) {
+          patchTalasAgentContext({
+            screenLabel: 'Mobilya Kütüphanesi · 3B Montaj Atölyesi',
+            ...patch,
+          });
+        }
       }
     };
     window.addEventListener('message', onMsg);

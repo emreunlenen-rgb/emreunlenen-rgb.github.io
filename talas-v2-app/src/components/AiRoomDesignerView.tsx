@@ -215,6 +215,13 @@ export function AiRoomDesignerView({
     setSaveToast('Tasarımın editör onayına gönderildi (+25 TP). Onay sonrası topluluk kütüphanesinde yayınlanır.');
   };
 
+  const handleDemoEditorApprove = (designId: string, title: string) => {
+    updateDesignPublishStatus(designId, 'yayinda');
+    recordCustomDesignTp(designId, title, 'published');
+    setSavedDesigns(loadCustomDesigns());
+    setSaveToast('Editör onayladı — tasarım topluluk kütüphanesinde yayında (+60 TP).');
+  };
+
   const buildPlainShoppingText = (p: GeneratedRoomFurniturePlan) => {
     const lines = [
       `TALAŞ — MALZEME VE ALIŞVERİŞ LİSTESİ`,
@@ -511,9 +518,18 @@ export function AiRoomDesignerView({
                             </button>
                           )}
                           {d.publishStatus === 'incelemede' && (
-                            <span className="text-xs font-semibold text-[#79543B]">
-                              ⏳ Editör incelemesinde
-                            </span>
+                            <div className="flex flex-col gap-1">
+                              <span className="text-xs font-semibold text-[#79543B]">
+                                Editör incelemesinde
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleDemoEditorApprove(d.id, d.plan.title)}
+                                className="text-left text-[11px] font-semibold text-[#2E7D5B] hover:underline cursor-pointer"
+                              >
+                                Demo: Editör onayı simüle et (+60 TP)
+                              </button>
+                            </div>
                           )}
                           {d.publishStatus === 'yayinda' && (
                             <span className="text-xs font-semibold text-[#2E7D5B]">

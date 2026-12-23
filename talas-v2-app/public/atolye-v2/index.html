@@ -541,6 +541,8 @@ body.talas-v4-embed.is-workshop .cam-btn{border-radius:8px!important;font-family
 <script src="tezgahlar/atolye_motoru.js"></script>
 <script src="tezgahlar/modeller.js"></script>
 <script src="tezgahlar/oda_arayuz.js"></script>
+<script src="kutuphane/rigRegistry.js"></script>
+<script src="kutuphane/rigRender.js"></script>
 <script src="kutuphane/katalog.js"></script>
 <script src="kutuphane/arayuz.js"></script>
 <script src="final/sozlesme.js"></script>
@@ -571,6 +573,10 @@ TALAS.uygulama.init();
   var f = document.querySelector('footer'); if(f) f.style.display = 'none';
   if(window.TALAS && TALAS.intro) try{ TALAS.intro.close('done'); }catch(_){}
   TALAS.uygulama.openLibrary();
+  var expMode = p.get('mode');
+  if(expMode && window.TALAS && TALAS.ekipman && (expMode === 'ev' || expMode === 'hobi' || expMode === 'atolye')){
+   try{ TALAS.ekipman.setPreset(expMode); }catch(_){}
+  }
   if(arId && window.TALAS && TALAS.kutuphaneUI){
    TALAS.kutuphaneUI.openItem(arId);
    setTimeout(function(){

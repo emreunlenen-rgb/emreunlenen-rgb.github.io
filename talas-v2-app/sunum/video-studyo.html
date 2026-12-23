@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TALAŞ · 60 Saniyelik Sunum Videosu Stüdyosu (Full HD)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#121c18;color:#f5f0e2;font:15px/1.5 system-ui,-apple-system,sans-serif;padding:20px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#1a2b24;border:1px solid #355045;border-radius:12px;padding:14px 18px}
+h1{margin:0;font:bold 22px Georgia,serif;color:#fff}
+small{color:#ffd27d;font:bold 12px monospace}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,label.file-btn{cursor:pointer;padding:9px 14px;border-radius:8px;border:1px solid #527063;background:#263b32;color:#f5f0e2;font:700 13.5px system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px}
+button.primary{background:#f0b846;color:#14241e;border-color:#f0b846}
+button:disabled{opacity:.5;cursor:not-allowed}
+.stage-box{background:#0b120f;border:1px solid #334a40;border-radius:12px;overflow:hidden;position:relative}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.status{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;background:#182620;border-top:1px solid #2f463c;font:600 13px monospace;color:#bfe6d2}
+progress{width:240px;height:10px;accent-color:#f0b846}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="bar">
+  <div>
+   <small>TALAŞ · FULL HD 1920×1080 · 60 SANİYE SUNUM FİLMİ</small>
+   <h1>Sunum Videosu Stüdyosu</h1>
+  </div>
+  <div class="controls">
+   <label class="file-btn">🎵 Kendi Müziğini Ekle (AI Studio / Flow .mp3/.wav)<input type="file" id="music-file" accept="audio/*" hidden></label>
+   <button type="button" id="btn-preview">▶ Önizle</button>
+   <button type="button" class="primary" id="btn-record">⏺ 60 sn Full HD Video Üret &amp; İndir (.webm)</button>
+  </div>
+ </div>
+ <div class="stage-box">
+  <canvas id="stage" width="1920" height="1080"></canvas>
+  <div class="status">
+   <span id="st-text">Görseller yükleniyor…</span>
+   <div style="display:flex;align-items:center;gap:10px">
+    <span id="st-time">00.0 / 60.0 sn</span>
+    <progress id="st-prog" value="0" max="60"></progress>
+   </div>
+  </div>
+ </div>
+</div>
+<script>
+(() => {
+ const W = 1920, H = 1080, TOTAL = 60.0, FADE = 0.75;
+ const canvas = document.getElementById('stage');
+ const ctx = canvas.getContext('2d');
+ const stText = document.getElementById('st-text');
+ const stTime = document.getElementById('st-time');
+ const stProg = document.getElementById('st-prog');
+ const btnPreview = document.getElementById('btn-preview');
+ const btnRecord = document.getElementById('btn-record');
+ const musicInput = document.getElementById('music-file');
+
+ const SLIDES = [
+  { type: 'intro', start: 0.0, end: 4.5, title: 'TALAŞ', sub: 'İlk Kesimden Önce · Etkileşimli 3B Ahşap Planlama ve Atölye Asistanı', kicker: 'MARANGOZLUK & MOBİLYA TASARIMI' },
+  { type: 'img', src: 'kareler/01_home.png', start: 4.5, end: 10.5, tag: '01 / 08 · ANA SAYFA', title: 'Tek Ekranda Tüm Atölye Yolculuğu', sub: 'Tanıtım, 5 başlangıç modeli, 21 hazır mobilya, topluluk vitrini ve kişisel tasarım asistanı.', z0: 1.00, z1: 1.07, px0: 0, py0: 0, px1: 0, py1: -24 },
+  { type: 'img', src: 'kareler/02_raf_3d.png', start: 10.5, end: 17.0, tag: '02 / 08 · BANA ÖĞRET · 3B TEZGÂH', title: 'Gerçek Zamanlı 3B Ölçüm ve Kesim', sub: 'Milimetrik kesim çizgisi, testere izi (kerf) hesabı ve her zaman sabit aksiyon çubuğu.', z0: 1.02, z1: 1.09, px0: 16, py0: 8, px1: -28, py1: -12 },
+  { type: 'img', src: 'kareler/03_kutuphane.png', start: 17.0, end: 23.0, tag: '03 / 08 · MOBİLYA KÜTÜPHANESİ', title: '21 Parametrik Ahşap Mobilya & Tezgâh', sub: 'Masalar, sandalyeler, tabureler, kanepe ve modüler MATRIX atölye istasyonları.', z0: 1.00, z1: 1.06, px0: -14, py0: 10, px1: 14, py1: -18 },
+  { type: 'img', src: 'kareler/04_tt02_sesli.png', start: 23.0, end: 31.0, tag: '04 / 08 · SESLİ USTA & 3B CETVEL', title: 'Atölyede Yanında Bir Usta Gibi: Sesli Komut', sub: '“Sıradaki parça” de; 3B cetvelde parçayı gör, parça numarası, mm ölçü ve açıları sesli dinle.', z0: 1.01, z1: 1.11, px0: -10, py0: 10, px1: -36, py1: -14 },
+  { type: 'img', src: 'kareler/05_oda_plani.png', start: 31.0, end: 37.5, tag: '05 / 08 · ATÖLYE MERKEZİ · ODA PLANI', title: '6000×4000 mm Ölçekli Atölye Yerleşimi', sub: 'Kendi tezgâhını kur, atölyene kaydet, sonraki mobilyanı kurduğun tezgâhta üret.', z0: 1.00, z1: 1.08, px0: 18, py0: -8, px1: -18, py1: 14 },
+  { type: 'img', src: 'kareler/06_pafta.png', start: 37.5, end: 43.5, tag: '06 / 08 · 2D LEVHA PAFTASI & MALİYET', title: '3 mm Testere İziyle En Az Fireli Kesim', sub: 'Ham plakadan otomatik parça yerleşimi ve gerçek zamanlı m³ ahşap maliyet hesabı.', z0: 1.01, z1: 1.08, px0: -12, py0: 0, px1: 20, py1: -16 },
+  { type: 'img', src: 'kareler/07_vitrin_modal.png', start: 43.5, end: 49.5, tag: '07 / 08 · USTA VİTRİNİ', title: 'Aynı Model, Başka Ustaların Elleri', sub: 'Kaynaklı referans fotoğrafları, ahşap seçimleri, yapım ipuçları ve topluluk notları.', z0: 1.00, z1: 1.07, px0: 0, py0: 12, px1: 0, py1: -12 },
+  { type: 'img', src: 'kareler/08_defter_asistan.png', start: 49.5, end: 55.5, tag: '08 / 08 · USTANIN DEFTERİ', title: '5 Adımda Kendi Mobilyanı Tasarla', sub: 'Fotoğrafını ekle, ölçülerini kontrol et, anında parça listesi ve A4 üretim föyünü al.', z0: 1.01, z1: 1.09, px0: 14, py0: 8, px1: -18, py1: -14 },
+  { type: 'outro', start: 55.5, end: 60.0, title: 'TALAŞ', sub: 'İlk Kesimden Önce · Gerçek Ölçü, Sıfır Sürpriz', url: 'emreunlenen.com/talas' }
+ ];
+
+ let customAudioBuf = null;
+ let customAudioName = '';
+ const loadedImgs = {};
+ let ready = false;
+ let animId = null;
+
+ function ease(t){ return t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2)/2; }
+
+ function drawBgGradient(t){
+  const g = ctx.createRadialGradient(W*0.5, H*0.42, 80, W*0.5, H*0.5, W*0.72);
+  g.addColorStop(0, '#22463a');
+  g.addColorStop(0.55, '#142921');
+  g.addColorStop(1, '#0b1612');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+  // Subtle animated golden wood-dust bokeh
+  ctx.save();
+  for(let i = 0; i < 24; i++){
+   const bx = ((i * 197 + t * (12 + (i % 5) * 4)) % (W + 160)) - 80;
+   const by = ((i * 131 + Math.sin(t * 0.6 + i) * 35) % (H + 80));
+   const r = 2 + (i % 4) * 1.4;
+   ctx.fillStyle = 'rgba(245, 200, 108, ' + (0.07 + (i % 3) * 0.04) + ')';
+   ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+ }
+
+ function drawIntroOutro(s, localT, dur, alpha){
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  drawBgGradient(localT);
+  const p = Math.min(1, localT / 1.0);
+  const yOff = (1 - ease(p)) * 28;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#f5bc55';
+  ctx.font = '700 22px ui-monospace, Consolas, monospace';
+  ctx.fillText(s.kicker || 'CANLI DENEYİMLE', W/2, H*0.36 + yOff);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 126px Georgia, serif';
+  ctx.fillText(s.title, W/2, H*0.50 + yOff);
+
+  // Gold divider
+  const lineW = 140 * ease(Math.min(1, localT / 0.9));
+  ctx.fillStyle = '#f5bc55';
+  ctx.fillRect(W/2 - lineW/2, H*0.54 + yOff, lineW, 4);
+
+  ctx.fillStyle = '#dce9e2';
+  ctx.font = '500 34px system-ui, -apple-system, sans-serif';
+  ctx.fillText(s.sub, W/2, H*0.62 + yOff);
+
+  if(s.url){
+   ctx.fillStyle = '#193830';
+   ctx.strokeStyle = '#f5bc55';
+   ctx.lineWidth = 2.5;
+   const bw = 460, bh = 66, bx = W/2 - bw/2, by = H*0.69 + yOff;
+   ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 33); ctx.fill(); ctx.stroke();
+   ctx.fillStyle = '#ffe099';
+   ctx.font = '700 30px ui-monospace, Consolas, monospace';
+   ctx.fillText(s.url, W/2, by + 43);
+  }
+  ctx.restore();
+ }
+
+ function drawImageSlide(s, localT, dur, alpha){
+  const img = loadedImgs[s.src];
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = '#0e1814';
+  ctx.fillRect(0, 0, W, H);
+  if(img){
+   const u = ease(Math.max(0, Math.min(1, localT / dur)));
+   const z = s.z0 + (s.z1 - s.z0) * u;
+   const px = s.px0 + (s.px1 - s.px0) * u;
+   const py = s.py0 + (s.py1 - s.py0) * u;
+   const dw = W * z, dh = H * z;
+   ctx.drawImage(img, (W - dw)/2 + px, (H - dh)/2 + py, dw, dh);
+  }
+  // Subtle bottom cinematic vignette for crisp caption readability
+  const vig = ctx.createLinearGradient(0, H*0.66, 0, H);
+  vig.addColorStop(0, 'rgba(10, 22, 18, 0)');
+  vig.addColorStop(0.55, 'rgba(10, 22, 18, 0.72)');
+  vig.addColorStop(1, 'rgba(8, 17, 14, 0.92)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, H*0.66, W, H*0.34);
+
+  // Lower-third presentation card
+  const enter = ease(Math.min(1, localT / 0.55));
+  const ly = H - 178 + (1 - enter) * 26;
+  ctx.save();
+  ctx.globalAlpha = alpha * enter;
+  ctx.fillStyle = 'rgba(18, 36, 29, 0.88)';
+  ctx.strokeStyle = 'rgba(245, 188, 85, 0.75)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(68, ly, 1180, 128, 16); ctx.fill(); ctx.stroke();
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#f5bc55';
+  ctx.font = '700 18px ui-monospace, Consolas, monospace';
+  ctx.fillText(s.tag, 98, ly + 34);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 36px Georgia, serif';
+  ctx.fillText(s.title, 98, ly + 78);
+
+  ctx.fillStyle = '#d4e3da';
+  ctx.font = '500 22px system-ui, -apple-system, sans-serif';
+  ctx.fillText(s.sub, 98, ly + 111);
+  ctx.restore();
+
+  // Top-right subtle brand watermark
+  ctx.fillStyle = 'rgba(18, 36, 29, 0.78)';
+  ctx.beginPath(); ctx.roundRect(W - 210, 26, 162, 42, 21); ctx.fill();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#f5d48c';
+  ctx.font = 'bold 20px Georgia, serif';
+  ctx.fillText('TALAŞ', W - 129, 54);
+
+  ctx.restore();
+ }
+
+ function drawFrame(t){
+  ctx.fillStyle = '#0a120f';
+  ctx.fillRect(0, 0, W, H);
+  for(let i = 0; i < SLIDES.length; i++){
+   const s = SLIDES[i];
+   if(t < s.start - FADE || t > s.end) continue;
+   const dur = s.end - s.start;
+   const localT = Math.max(0, t - s.start);
+   let alpha = 1;
+   if(t < s.start) alpha = 0;
+   else if(localT < FADE && i > 0) alpha = ease(localT / FADE);
+   if(i === SLIDES.length - 1 && t > TOTAL - 1.2) alpha *= Math.max(0, (TOTAL - t) / 1.2);
+   if(s.type === 'img') drawImageSlide(s, localT, dur, alpha);
+   else drawIntroOutro(s, localT, dur, alpha);
+  }
+  // Thin gold progress bar along very bottom
+  ctx.fillStyle = 'rgba(255,255,255,0.14)';
+  ctx.fillRect(0, H - 6, W, 6);
+  ctx.fillStyle = '#f5bc55';
+  ctx.fillRect(0, H - 6, W * Math.min(1, t / TOTAL), 6);
+ }
+
+ // Warm acoustic workshop soundtrack (or custom user audio file)
+ function startAudio(ac, dest){
+  const master = ac.createGain();
+  master.gain.setValueAtTime(0.001, ac.currentTime);
+  master.gain.exponentialRampToValueAtTime(0.42, ac.currentTime + 1.5);
+  master.gain.setValueAtTime(0.42, ac.currentTime + TOTAL - 3.2);
+  master.gain.linearRampToValueAtTime(0.0001, ac.currentTime + TOTAL);
+  master.connect(dest);
+  master.connect(ac.destination);
+
+  if(customAudioBuf){
+   const src = ac.createBufferSource();
+   src.buffer = customAudioBuf;
+   src.loop = true;
+   src.connect(master);
+   src.start(ac.currentTime);
+   src.stop(ac.currentTime + TOTAL + 0.2);
+   return;
+  }
+
+  // Synthesized warm acoustic Rhodes/Marimba + soft pad (Cmaj7 -> Am7 -> Fmaj7 -> G6)
+  const chords = [
+   [261.63, 329.63, 392.00, 493.88],
+   [220.00, 261.63, 329.63, 392.00],
+   [174.61, 220.00, 261.63, 329.63],
+   [196.00, 246.94, 293.66, 329.63]
+  ];
+  const beat = 60 / 84; // 84 BPM
+  const totalBeats = Math.ceil(TOTAL / beat);
+  for(let b = 0; b < totalBeats; b++){
+   const t0 = ac.currentTime + b * beat;
+   const ch = chords[Math.floor(b / 4) % chords.length];
+   // Soft pad on beat 0 of every bar
+   if(b % 4 === 0){
+    ch.forEach(freq => {
+     const o = ac.createOscillator();
+     const g = ac.createGain();
+     o.type = 'sine';
+     o.frequency.setValueAtTime(freq * 0.5, t0);
+     g.gain.setValueAtTime(0.0001, t0);
+     g.gain.linearRampToValueAtTime(0.055, t0 + 0.45);
+     g.gain.linearRampToValueAtTime(0.0001, t0 + beat * 4.1);
+     o.connect(g); g.connect(master);
+     o.start(t0); o.stop(t0 + beat * 4.2);
+    });
+   }
+   // Warm wooden marimba arpeggio on each beat
+   const note = ch[b % ch.length] * (b % 8 === 7 ? 2 : 1);
+   const o = ac.createOscillator();
+   const g = ac.createGain();
+   o.type = 'triangle';
+   o.frequency.setValueAtTime(note, t0);
+   g.gain.setValueAtTime(0.0001, t0);
+   g.gain.linearRampToValueAtTime(0.11, t0 + 0.02);
+   g.gain.exponentialRampToValueAtTime(0.0008, t0 + beat * 1.4);
+   o.connect(g); g.connect(master);
+   o.start(t0); o.stop(t0 + beat * 1.5);
+  }
+ }
+
+ async function loadAllImages(){
+  const imgs = SLIDES.filter(s => s.type === 'img');
+  let n = 0;
+  for(const s of imgs){
+   await new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => { loadedImgs[s.src] = im; n++; stText.textContent = 'Kareler yüklendi: ' + n + '/' + imgs.length; res(); };
+    im.onerror = () => res();
+    im.src = s.src;
+   });
+  }
+  ready = true;
+  stText.textContent = 'Hazır · 8 Full HD kare yüklendi (' + (customAudioName ? 'Müzik: ' + customAudioName : 'Varsayılan sıcak akustik müzik') + ')';
+  drawFrame(0.8);
+ }
+
+ musicInput.addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  try{
+   const ac = new (window.AudioContext || window.webkitAudioContext)();
+   const arr = await f.arrayBuffer();
+   customAudioBuf = await ac.decodeAudioData(arr);
+   customAudioName = f.name;
+   await ac.close();
+   stText.textContent = 'Kendi müziğin yüklendi: ' + f.name + ' · Kayda hazır!';
+  }catch(_){
+   stText.textContent = 'Ses dosyası çözülemedi; MP3 veya WAV dene.';
+  }
+ });
+
+ function runPlayback(record){
+  if(!ready) return;
+  if(animId) cancelAnimationFrame(animId);
+  btnPreview.disabled = true;
+  btnRecord.disabled = true;
+
+  const ac = new (window.AudioContext || window.webkitAudioContext)();
+  const dest = ac.createMediaStreamDestination();
+  startAudio(ac, dest);
+
+  let recorder = null;
+  const chunks = [];
+  if(record){
+   const videoStream = canvas.captureStream(30);
+   const combined = new MediaStream([...videoStream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
+   const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+    ? 'video/webm;codecs=vp9,opus'
+    : (MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus' : 'video/webm');
+   recorder = new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 6500000 });
+   recorder.ondataavailable = e => { if(e.data && e.data.size) chunks.push(e.data); };
+   recorder.onstop = () => {
+    const blob = new Blob(chunks, { type: 'video/webm' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'TALAS-Sunum-60sn.webm';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.__VIDEO_DONE = { size: blob.size, type: blob.type, duration: TOTAL };
+    stText.textContent = '✓ 60 sn Full HD video indirildi (' + (blob.size / (1024*1024)).toFixed(1) + ' MB · TALAS-Sunum-60sn.webm)';
+    btnPreview.disabled = false;
+    btnRecord.disabled = false;
+    ac.close();
+   };
+   recorder.start(500);
+   stText.textContent = '⏺ Kayıt sürüyor (1920×1080 · 30 fps · 60 sn)…';
+  }else{
+   stText.textContent = '▶ Önizleme oynatılıyor…';
+  }
+
+  const startMs = performance.now();
+  function tick(now){
+   const t = (now - startMs) / 1000;
+   drawFrame(Math.min(TOTAL, t));
+   stTime.textContent = Math.min(TOTAL, t).toFixed(1).padStart(4, '0') + ' / 60.0 sn';
+   stProg.value = Math.min(TOTAL, t);
+   if(t < TOTAL){
+    animId = requestAnimationFrame(tick);
+   }else{
+    if(recorder && recorder.state !== 'inactive') recorder.stop();
+    else {
+     stText.textContent = 'Önizleme tamamlandı.';
+     btnPreview.disabled = false;
+     btnRecord.disabled = false;
+     ac.close();
+    }
+   }
+  }
+  animId = requestAnimationFrame(tick);
+ }
+
+ btnPreview.addEventListener('click', () => runPlayback(false));
+ btnRecord.addEventListener('click', () => runPlayback(true));
+ loadAllImages();
+})();
+</script>
+</body>
+</html>

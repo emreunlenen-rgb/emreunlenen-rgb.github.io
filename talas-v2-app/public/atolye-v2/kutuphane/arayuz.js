@@ -8,6 +8,7 @@ window.TALAS.kutuphaneUI = (function(){
  let sheetEl = null;
  let activeScene = null;
  let activeCat = 'tumu';
+ let activeRigSeg = 'tumu';
  let searchQuery = '';
  let selectedId = null;
  let savedCatalogScroll = 0;
@@ -17,10 +18,82 @@ window.TALAS.kutuphaneUI = (function(){
  let exploded = 0.0;
  let sheetPickMeshes = [];
  let hoveredSheetMesh = null;
+ /** @type {'cartoon'|'realistic'} */
+ let libraryVisualMode = 'cartoon';
+ try{
+  libraryVisualMode = localStorage.getItem('talas.library.visualMode.v1') === 'realistic' ? 'realistic' : 'cartoon';
+ }catch(_){}
+
+ function saveLibraryVisualMode(){
+  try{ localStorage.setItem('talas.library.visualMode.v1', libraryVisualMode); }catch(_){}
+ }
+
+ function toggleLibraryVisualMode(){
+  libraryVisualMode = libraryVisualMode === 'cartoon' ? 'realistic' : 'cartoon';
+  saveLibraryVisualMode();
+  if(selectedId){
+   const item = window.TALAS.kutuphane.getById(selectedId);
+   if(item) renderDetail(item);
+  }else renderCatalog();
+ }
+
+ function libraryVisualToggleBtnHtml(extraClass){
+  const isReal = libraryVisualMode === 'realistic';
+  const label = isReal ? '🎨 Karikatür Görünüm' : '📷 Gerçek Görünüm';
+  const title = isReal
+   ? 'Çocuksu izometrik önizlemeye dön'
+   : 'Tüm modelleri aynı stüdyo düzleminde gerçekçi önizleme';
+  return '<button type="button" class="cam-btn' + (extraClass || '') + (isReal ? ' active' : '') + '" id="lib-visual-toggle" title="' + esc(title) + '">' + label + '</button>';
+ }
+
+ function applyLibraryVisualToScene(item){
+  if(!activeScene || libraryVisualMode !== 'realistic') return;
+  if(activeScene.setBackdropMode) activeScene.setBackdropMode('studio');
+  if(!item || !activeScene.showBench) return;
+  const island = item.id === 'ucgen_tabure' && window.TALAS.tezgahlar?.motor?.loadState()?.stations?.['TZ-08']?.status === 'atolyemde_hazir';
+  const grounded = (activeStep === 0 || activeStep >= 6) && (item.category === 'tezgah' || island);
+  if(grounded) activeScene.showBench(false);
+  else if(activeStep === 0) activeScene.showBench(false);
+  else if(activeStep < 6) activeScene.showBench(true);
+ }
 
  function esc(s){
   return String(s === null || s === undefined ? '' : s)
    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+ }
+
+ /** Parent React shell (Dijital Usta) — canli montaj baglami */
+ function publishWorkshopContext(item){
+  try{
+   if(!item || !window.parent || window.parent === window) return;
+   const parts = Array.isArray(item.parts) ? item.parts : [];
+   const pIdx = Math.max(0, Math.min(parts.length - 1, measuredPartIdx));
+   const mapPart = (pt) => pt ? {
+    kod: String(pt.kod || ''),
+    ad: String(pt.ad || ''),
+    adet: Math.max(1, Number(pt.adet) || 1),
+    boy: Number(pt.boy) || 0,
+    en: Number(pt.en) || 0,
+    kalinlik: Number(pt.kalinlik) || 18,
+    aciSol: String(pt.aciSol || '90°'),
+    aciSag: String(pt.aciSag || '90°')
+   } : null;
+   const completedSteps = Object.keys(stepDone).filter(k => stepDone[k]).map(k => Number(k));
+   window.parent.postMessage({
+    type: 'talas-workshop-state',
+    furnitureId: selectedId,
+    furnitureTitle: item.name,
+    furnitureCode: item.code,
+    activeStep: activeStep,
+    maxStep: 8,
+    measuredPartIndex: pIdx,
+    completedSteps: completedSteps,
+    parts: parts.map(mapPart),
+    currentPart: mapPart(parts[pIdx]),
+    nextPart: mapPart(parts[pIdx + 1] || null),
+    lastCompletedPartIndex: (stepDone[2] || activeStep > 2) ? Math.max(0, pIdx - 1) : null
+   }, '*');
+  }catch(_){}
  }
 
  function fmtCmMm(mm){
@@ -36,6 +109,9 @@ window.TALAS.kutuphaneUI = (function(){
  }
 
  function getBuildSteps(item){
+  if(item && item.category === 'rig' && window.TALAS.rigRegistry && typeof window.TALAS.rigRegistry.getBuildSteps === 'function'){
+   return window.TALAS.rigRegistry.getBuildSteps(item);
+  }
   const totalPcs = item.parts.reduce((s, p) => s + p.adet, 0);
   const angledParts = item.parts.filter(p => p.aciSol && p.aciSol !== '90°');
   const frameParts = item.parts.filter(p => /^A/i.test(p.kod) || p.kod === 'K01' || p.kod === 'K02');
@@ -148,20 +224,48 @@ window.TALAS.kutuphaneUI = (function(){
  }
 
  // Her 12 model icin gercek 3D geometrisine ve ahsap turune birebir benzeyen izometrik thumbnail
- function woodPalette(woodMat){
+ function woodPalette(woodMat, realistic){
+  if(realistic){
+   if(woodMat === 'birch') return { top: '#d9c4a0', front: '#b8956a', side: '#9a7448', dark: '#5c4528' };
+   if(woodMat === 'oak')   return { top: '#c49358', front: '#a67440', side: '#7d5528', dark: '#4a3418' };
+   if(woodMat === 'dark')  return { top: '#7a4e34', front: '#5c3824', side: '#432818', dark: '#2a180e' };
+   return { top: '#cfa062', front: '#b8864a', side: '#946832', dark: '#5e421e' };
+  }
   if(woodMat === 'birch') return { top: '#f0d8af', front: '#d7b47c', side: '#b28b52', dark: '#7c5d32' };
   if(woodMat === 'oak')   return { top: '#d6a05e', front: '#b77d3e', side: '#8d5926', dark: '#5e3916' };
   if(woodMat === 'dark')  return { top: '#945f3e', front: '#714328', side: '#522e19', dark: '#361c0e' };
   return { top: '#ecc481', front: '#d29e54', side: '#ac7835', dark: '#754d1e' };
  }
 
- function modelThumbnailSvg(item){
+ function modelThumbnailForCatalog(item){
+  if(item && item.category === 'rig' && window.TALAS.rigRender){
+   return window.TALAS.rigRender.renderThumbnailSvg(item, { realistic: libraryVisualMode === 'realistic' });
+  }
+  if(libraryVisualMode === 'realistic') return modelThumbnailRealistic(item);
+  return modelThumbnailSvg(item);
+ }
+
+ function modelThumbnailRealistic(item){
+  const studioStyle = 'height:136px;border-radius:8px;margin:6px 0;background:linear-gradient(180deg,#eceae4 0%,#e8e6e1 55%,#ddd9d0 100%);display:flex;align-items:flex-end;justify-content:center;padding:10px 12px 14px;position:relative;overflow:hidden';
+  if(item && item.photoUrl){
+   return '<div class="lib-thumb-studio" style="' + studioStyle + '">' +
+    '<img src="' + esc(item.photoUrl) + '" alt="' + esc(item.name) + '" style="max-height:108px;max-width:100%;object-fit:contain;filter:contrast(1.03) saturate(0.96)">' +
+    '<div aria-hidden="true" style="position:absolute;left:12%;right:12%;bottom:10px;height:10px;background:radial-gradient(ellipse,rgba(0,0,0,.18),transparent 70%)"></div>' +
+   '</div>';
+  }
+  return modelThumbnailSvg(item, {realistic: true});
+ }
+
+ function modelThumbnailSvg(item, opts){
+  const realistic = !!(opts && opts.realistic);
   if(item && item.category === 'tezgah' && window.TALAS.tezgahlar && window.TALAS.tezgahlar.modeller && typeof window.TALAS.tezgahlar.modeller.renderStationThumbnailSvg === 'function'){
    return window.TALAS.tezgahlar.modeller.renderStationThumbnailSvg(item);
   }
-  const p = woodPalette(item.woodMat);
+  const p = woodPalette(item.woodMat, realistic);
   const id = item.id;
-  const st = 'stroke="#23160b" stroke-width="1.35" stroke-linejoin="round"';
+  const st = realistic
+   ? 'stroke="#3a2f26" stroke-width="0.9" stroke-linejoin="round"'
+   : 'stroke="#23160b" stroke-width="1.35" stroke-linejoin="round"';
   let body = '';
 
   if(id === 'kuzey_masa'){
@@ -360,10 +464,128 @@ window.TALAS.kutuphaneUI = (function(){
     '<polygon points="62,46 158,46 158,54 62,54" fill="'+p.front+'" '+st+'/>';
   }
 
-  return '<svg class="icon-svg" aria-hidden="true" viewBox="0 0 220 136" style="background:linear-gradient(180deg,#243137 0%,#192226 100%);border-radius:8px;margin:6px 0">' +
-   '<g stroke="rgba(160,205,205,.12)" stroke-width="1"><line x1="0" y1="108" x2="220" y2="108"/><line x1="0" y1="122" x2="220" y2="122"/></g>' +
+  const bgStyle = realistic
+   ? 'background:linear-gradient(180deg,#eceae4 0%,#e8e6e1 55%,#ddd9d0 100%);border-radius:8px;margin:6px 0'
+   : 'background:linear-gradient(180deg,#243137 0%,#192226 100%);border-radius:8px;margin:6px 0';
+  const grid = realistic
+   ? '<ellipse cx="110" cy="124" rx="72" ry="9" fill="rgba(0,0,0,.12)"/>'
+   : '<g stroke="rgba(160,205,205,.12)" stroke-width="1"><line x1="0" y1="108" x2="220" y2="108"/><line x1="0" y1="122" x2="220" y2="122"/></g>';
+  return '<svg class="icon-svg" aria-hidden="true" viewBox="0 0 220 136" style="' + bgStyle + '">' +
+   grid +
    body +
   '</svg>';
+ }
+
+ function getExperienceModeFromUrl(){
+  const m = new URLSearchParams(window.location.search).get('mode') || 'hobi';
+  return (m === 'ev' || m === 'hobi' || m === 'atolye') ? m : 'hobi';
+ }
+
+ function getModeDeviceCatalog(){
+  return {
+   ev: [
+    { slug: 'gyokucho-610', name: 'Gyokucho 610 Japon Testeresi', role: 'Hassas el kesimi', img: '../varliklar/cihazlar/japon-ryoba.jpg' },
+    { slug: 'bosch-gsb-183-li', name: 'Bosch GSB 183-LI Akülü Matkap', role: 'Kavela ve montaj', img: '../varliklar/cihazlar/akulu-matkap.jpg' },
+    { slug: 'bosch-gex-125-1-ae', name: 'Bosch GEX 125-1 AE Zımpara', role: 'Yüzey hazırlığı', img: '../varliklar/cihazlar/eksantrik-zimpara.jpg' },
+    { slug: 'stanley-0-16-130', name: 'Stanley İskarpela Seti', role: 'Temizleme ve rötuş', img: '../varliklar/cihazlar/iskarpela.jpg' }
+   ],
+   hobi: [
+    { slug: 'bosch-gks-190', name: 'Bosch GKS 190 Daire Testere', role: 'Plaka kesimi', img: '../varliklar/cihazlar/daire-testere.jpg' },
+    { slug: 'bosch-gcm-8-sjl', name: 'Bosch GCM 8 SJL Gönye', role: 'Açılı / verev kesim', img: '../varliklar/cihazlar/gonye-testeresi.jpg' },
+    { slug: 'bosch-pof-1200-ae', name: 'Bosch POF 1200 AE Dik Freze', role: 'Kanal ve kenar', img: '../kilavuzlar/assets/images/bosch-pof-1200-ae.jpg' },
+    { slug: 'bosch-gsb-183-li', name: 'Bosch GSB 183-LI Matkap', role: 'Delme ve kavela', img: '../varliklar/cihazlar/akulu-matkap.jpg' },
+    { slug: 'bosch-gex-125-1-ae', name: 'Bosch GEX 125-1 AE', role: 'Zımpara', img: '../varliklar/cihazlar/eksantrik-zimpara.jpg' }
+   ],
+   atolye: [
+    { slug: 'bosch-gts-254', name: 'Bosch GTS 254 Tezgâh Testeresi', role: '3 mm kerf plaka kesimi', img: '../kilavuzlar/assets/images/bosch-gts-254.jpg' },
+    { slug: 'einhell-tc-sp-204-2', name: 'Einhell TC-SP 204/2 Planya', role: 'Yüzey ve kalınlık', img: '../varliklar/cihazlar/planya-kalinlik.jpg' },
+    { slug: 'bosch-pbd-40', name: 'Bosch PBD 40 Sütunlu Matkap', role: 'Dik kavela delikleri', img: '../varliklar/cihazlar/sutunlu-matkap.jpg' },
+    { slug: 'bosch-gcm-8-sjl', name: 'Bosch GCM 8 SJL Gönye', role: 'Profil kesimi', img: '../varliklar/cihazlar/gonye-testeresi.jpg' },
+    { slug: 'bosch-gas-12-25-pl', name: 'Bosch GAS 12-25 Toz Emiş', role: 'Atölye temizliği', img: '../varliklar/cihazlar/toz-emis.jpg' }
+   ]
+  };
+ }
+
+ function toolsForBuildStep(step, urlMode){
+  const cat = getModeDeviceCatalog();
+  const all = cat[urlMode] || cat.atolye;
+  if(step === 2) return all.filter(t => /iskarpela|Gyokucho|Metre|Zımpara/i.test(t.name + t.role)).concat(all.slice(0, 1));
+  if(step === 1 || step === 4) return all.filter(t => /Testere|Testeresi|GTS|GKS|GCM/i.test(t.name));
+  if(step === 3) return all.filter(t => /Freze|Matkap|PBD|GSB/i.test(t.name));
+  if(step === 5) return all.filter(t => /Matkap|PBD|GSB/i.test(t.name));
+  if(step >= 6) return all.filter(t => /Matkap|İskarpela|Zımpara/i.test(t.name)).concat(all.slice(-1));
+  return all.slice(0, 3);
+ }
+
+ function getAllModeDeviceCards(){
+  const cat = getModeDeviceCatalog();
+  const out = [];
+  const seen = new Set();
+  ['ev', 'hobi', 'atolye'].forEach(k => {
+   (cat[k] || []).forEach(t => {
+    if(!seen.has(t.slug)){ seen.add(t.slug); out.push(t); }
+   });
+  });
+  return out;
+ }
+
+ function getDeviceCardsBySlugs(slugs){
+  const all = getAllModeDeviceCards();
+  const list = [];
+  (slugs || []).forEach(slug => {
+   const t = all.find(x => x.slug === slug);
+   if(t && !list.some(u => u.slug === t.slug)) list.push(t);
+  });
+  return list;
+ }
+
+ function renderWorkshopToolCards(list){
+  return list.map(t =>
+   '<div style="display:flex;align-items:center;gap:9px;padding:6px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)">' +
+    '<img src="' + esc(t.img) + '" alt="" style="width:48px;height:38px;object-fit:cover;border-radius:6px;flex-shrink:0;background:#141a17" onerror="this.style.display=\'none\'">' +
+    '<div style="min-width:0;flex:1">' +
+     '<div style="font-size:11.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(t.name) + '</div>' +
+     '<div style="font-size:10.5px;color:#c9d6cf">' + esc(t.role) + '</div>' +
+    '</div>' +
+    '<button type="button" class="btn-sm" data-open-v4-device="' + esc(t.slug) + '" style="padding:4px 8px;font-size:11px;border-color:#d5a15f;color:#ffd27d;flex-shrink:0">3B →</button>' +
+   '</div>'
+  ).join('');
+ }
+
+ function renderWorkshopEquipmentPanel(item){
+  const urlMode = getExperienceModeFromUrl();
+  const stepTools = item.category === 'rig'
+   ? (getDeviceCardsBySlugs(item.relatedSlugs).length
+      ? getDeviceCardsBySlugs(item.relatedSlugs)
+      : toolsForBuildStep(activeStep, urlMode))
+   : toolsForBuildStep(activeStep, urlMode);
+  const presetLabel = { ev: 'Evde Temel', hobi: 'Hobi Tezgâhı', atolye: 'Tam Marangozhane' }[urlMode] || urlMode;
+  let ownedNames = [];
+  if(window.TALAS.ekipman){
+   try{
+    window.TALAS.ekipman.load();
+    ownedNames = window.TALAS.ekipman.getOwnedList().map(id => {
+     const t = (window.TALAS.ekipman.ALL_TOOLS || []).find(x => x.id === id);
+     return t ? t.name : id;
+    });
+   }catch(_){}
+  }
+  const hw = Array.isArray(item.hardware) ? item.hardware : [];
+  return '<details class="lego-details" open>' +
+   '<summary>🛠 Bu Adımda Kullanılacak Cihazlar · ' + esc(presetLabel) + '</summary>' +
+   '<p style="font-size:11px;color:#b8c5be;margin:6px 0 8px">Adım ' + activeStep + '/8 · Program başında seçtiğin deneyim setine göre listelenir.</p>' +
+   '<div style="display:grid;gap:7px;margin-top:4px">' + renderWorkshopToolCards(stepTools) + '</div>' +
+   '</details>' +
+   '<details class="lego-details" open>' +
+   '<summary>📦 Malzeme ve Sarf (bu model)</summary>' +
+   '<ul style="margin:8px 0 0;padding-left:18px;font-size:11.5px;color:#d9e2dc;line-height:1.45">' +
+    hw.map(h => '<li>' + esc(h) + '</li>').join('') +
+    (hw.length ? '' : '<li>Ø8 kavela, PVA tutkal, zımpara seti (varsayılan)</li>') +
+   '</ul>' +
+   (ownedNames.length
+    ? '<p style="font-size:11px;color:#9eb5aa;margin:10px 0 0"><strong>Atölyende kayıtlı el aletleri:</strong> ' + esc(ownedNames.join(' · ')) + '</p>'
+    : '') +
+   '</details>';
  }
 
  // Gercek cm ve mm taksimatli 3D tezgah cetveli dokusu (pirinc/celik marangoz cetveli)
@@ -770,6 +992,7 @@ window.TALAS.kutuphaneUI = (function(){
     cursor: 'pointer',
     onClick: () => {
      measuredPartIdx = idx;
+     publishWorkshopContext(item);
      if(window.TALAS.ses) window.TALAS.ses.play('pick');
      updateLegoCardDom(item);
      renderFurniture3D(item);
@@ -877,6 +1100,37 @@ window.TALAS.kutuphaneUI = (function(){
   activeScene.render();
  }
 
+ function bindLibDeviceButtons(root){
+  (root || hostEl).querySelectorAll('[data-open-v4-device]').forEach(btn => {
+   btn.addEventListener('click', () => {
+    const slug = btn.dataset.openV4Device;
+    if(slug && window.parent && window.parent !== window){
+     window.parent.postMessage({ type: 'talas-open-device', slug }, '*');
+    }
+   });
+  });
+ }
+
+ function refreshLibEquipmentPanel(item){
+  const eqHost = document.getElementById('lib-equipment-host');
+  if(eqHost){
+   eqHost.innerHTML = renderWorkshopEquipmentPanel(item);
+   bindLibDeviceButtons(eqHost);
+  }
+  updateLibEquipStrip(item);
+ }
+
+ function updateLibEquipStrip(item){
+  const strip = document.getElementById('lib-equip-strip');
+  if(!strip || !item) return;
+  const tools = item.category === 'rig'
+   ? (getDeviceCardsBySlugs(item.relatedSlugs).length ? getDeviceCardsBySlugs(item.relatedSlugs) : toolsForBuildStep(activeStep, getExperienceModeFromUrl()))
+   : toolsForBuildStep(activeStep, getExperienceModeFromUrl());
+  strip.innerHTML = tools.map(t =>
+   '<span style="background:rgba(0,0,0,.58);color:#e8f0eb;padding:3px 8px;border-radius:6px;border:1px solid rgba(213,161,95,.38);pointer-events:auto" title="' + esc(t.role) + '">' + esc(t.name) + '</span>'
+  ).join('');
+ }
+
  function renderFurniture3D(item){
   if(!activeScene || !item) return;
   activeScene.clearStage();
@@ -885,6 +1139,7 @@ window.TALAS.kutuphaneUI = (function(){
   const grounded=(activeStep===0||activeStep>=6)&&(item.category==='tezgah'||island);
   const benchY=grounded?0:80;
   activeScene.showBench?.(!grounded);
+  applyLibraryVisualToScene(item);
   const base=window.TALAS.kutuphane.getById('tz08_merkez_ada');
   const surface=island&&grounded?base.dims.h*.1:benchY;
   if(grounded)activeScene.focus({x:0,y:island?68:item.dims.h*.05,z:0,dist:Math.max(225,(island?base:item).dims.w*.14),angle:.52,elev:.32});
@@ -924,9 +1179,18 @@ window.TALAS.kutuphaneUI = (function(){
 
   const S = item.category === 'ozel'
    ? Math.min(0.11, 145 / Math.max(800, d.w, d.h))
-   : (item.category === 'tezgah' ? (d.w > 2000 ? 0.078 : 0.092) : (item.category === 'kanepe' ? 0.088 : (item.category === 'masa' ? (d.w > 1800 ? 0.082 : 0.098) : 0.138)));
+   : (item.category === 'rig'
+   ? Math.min(0.26, 200 / Math.max(120, d.w, d.d, d.h))
+   : (item.category === 'tezgah' ? (d.w > 2000 ? 0.078 : 0.092) : (item.category === 'kanepe' ? 0.088 : (item.category === 'masa' ? (d.w > 1800 ? 0.082 : 0.098) : 0.138))));
   const W = d.w * S, D = d.d * S, H = d.h * S;
   const callouts = [];
+
+  if(item.category === 'rig' && window.TALAS.rigRender){
+   window.TALAS.rigRender.render3D(activeScene, item, {
+    stage, benchY, wood, ghostMat: ghostMat, S, d, activeStep, topSolid, frameSolid
+   });
+   return;
+  }
 
   // Fotoğraftan Tasarla / Kendi Tasarımlarım parametrik 3B oluşturucu
   if(item.category === 'ozel'){
@@ -1685,6 +1949,7 @@ window.TALAS.kutuphaneUI = (function(){
      if(window.TALAS.ses) window.TALAS.ses.play('pick');
      updateLegoCardDom(item);
      renderFurniture3D(item);
+     publishWorkshopContext(item);
     });
    });
 
@@ -1736,6 +2001,7 @@ window.TALAS.kutuphaneUI = (function(){
    b.classList.toggle('active', i === activeStep);
    b.classList.toggle('is-done', !!stepDone[i] && i !== activeStep);
   });
+  publishWorkshopContext(item);
  }
 
  function goStep(idx){
@@ -1755,6 +2021,8 @@ window.TALAS.kutuphaneUI = (function(){
   }
   updateLegoCardDom(item);
   renderFurniture3D(item);
+  refreshLibEquipmentPanel(item);
+  publishWorkshopContext(item);
   const scrollBox = document.getElementById('lib-aside-scroll');
   if(scrollBox) scrollBox.scrollTop = 0;
  }
@@ -1771,6 +2039,7 @@ window.TALAS.kutuphaneUI = (function(){
       '<span><strong>' + esc(item.code) + ' · ' + esc(item.name) + '</strong> <small>(' + item.dims.w + '×' + item.dims.d + '×' + item.dims.h + ' mm)</small></span>' +
      '</div>' +
      '<div class="ws-cams">' +
+      libraryVisualToggleBtnHtml() +
       '<button type="button" class="cam-btn active" id="lib-bg-toggle" title="3B İskandinav Atölye / Sade Stüdyo geçişi">🌑 Sade Stüdyo</button>' +
       '<button type="button" class="cam-btn" id="lib-ar-btn" style="border-color:#d5a15f;color:#ffd27d" title="Cep telefonunda 1:1 gerçek ölçekte odana yerleştir">📱 Odanda Gör (AR)</button>' +
       '<button type="button" class="cam-btn" id="lib-measure">📏 Metre</button>' +
@@ -1801,6 +2070,7 @@ window.TALAS.kutuphaneUI = (function(){
     '<div class="ws-main">' +
      '<div class="ws-view" id="lib-3d-view">' +
       '<div class="ws-hud" id="lib-hud">' + esc(item.code) + ' · Tam Gösterim</div>' +
+      '<div id="lib-equip-strip" style="position:absolute;left:10px;right:10px;top:40px;z-index:5;display:flex;flex-wrap:wrap;gap:5px;max-height:52px;overflow:hidden" aria-label="Bu adımdaki cihazlar"></div>' +
       '<div class="ws-tip">3D modeli 360° döndür · Adım 2’de herhangi bir parçaya tıklayıp iki düzlemli cm/mm cetvelinde ölç</div>' +
      '</div>' +
      '<aside class="ws-aside">' +
@@ -1835,42 +2105,7 @@ window.TALAS.kutuphaneUI = (function(){
         return '<div class="live-readout" style="margin:0;border-color:#45d48a;background:rgba(45,111,90,.25)"><strong>✓ Önerilen İstasyon: TZ-08 Merkez Montaj Adası</strong><br>' + esc(fit.reason || 'Tabure ve işkence alanı bu yüzeye sığıyor') + '</div>';
        })() : '') +
 
-       '<details class="lego-details" open>' +
-        '<summary>🛠 Kullanılacak Cihazlar (3B Kılavuz)</summary>' +
-        '<div style="display:grid;gap:7px;margin-top:8px">' +
-         (function(){
-          const urlMode = new URLSearchParams(window.location.search).get('mode') || 'atolye';
-          const modeTools = {
-           ev: [
-            { slug: 'gyokucho-610', name: 'Gyokucho 610 Japon Testeresi', role: 'Hassas Kesim', img: '../varliklar/cihazlar/japon-ryoba.jpg' },
-            { slug: 'bosch-gsb-183-li', name: 'Bosch GSB 183-LI Akülü Matkap', role: 'Kavela ve Montaj', img: '../varliklar/cihazlar/akulu-matkap.jpg' },
-            { slug: 'bosch-gex-125-1-ae', name: 'Bosch GEX 125-1 AE Zımpara', role: 'Yüzey Hazırlığı', img: '../varliklar/cihazlar/eksantrik-zimpara.jpg' }
-           ],
-           hobi: [
-            { slug: 'bosch-gks-190', name: 'Bosch GKS 190 Daire Testere', role: 'Plaka Kesimi', img: '../varliklar/cihazlar/daire-testere.jpg' },
-            { slug: 'bosch-gcm-8-sjl', name: 'Bosch GCM 8 SJL Gönye Testere', role: 'Açılı ve Verev Kesim', img: '../varliklar/cihazlar/gonye-testeresi.jpg' },
-            { slug: 'bosch-pof-1200-ae', name: 'Bosch POF 1200 AE Dik Freze', role: 'Kanal ve Kenar', img: '../kilavuzlar/assets/images/bosch-pof-1200-ae.jpg' }
-           ],
-           atolye: [
-            { slug: 'bosch-gts-254', name: 'Bosch GTS 254 Tezgâh Testeresi', role: '3 mm Kerf Plaka Kesimi', img: '../kilavuzlar/assets/images/bosch-gts-254.jpg' },
-            { slug: 'einhell-tc-sp-204-2', name: 'Einhell TC-SP 204/2 Planya', role: 'Yüzey ve Kalınlık', img: '../varliklar/cihazlar/planya-kalinlik.jpg' },
-            { slug: 'bosch-pbd-40', name: 'Bosch PBD 40 Sütunlu Matkap', role: '90° Kavela Deliği', img: '../varliklar/cihazlar/sutunlu-matkap.jpg' }
-           ]
-          };
-          const list = modeTools[urlMode] || modeTools.atolye;
-          return list.map(t =>
-           '<div style="display:flex;align-items:center;gap:9px;padding:6px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)">' +
-            '<img src="' + esc(t.img) + '" alt="' + esc(t.name) + '" style="width:48px;height:38px;object-fit:cover;border-radius:6px;flex-shrink:0;background:#141a17" onerror="this.style.display=\'none\'">' +
-            '<div style="min-width:0;flex:1">' +
-             '<div style="font-size:11.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(t.name) + '</div>' +
-             '<div style="font-size:10.5px;color:#c9d6cf">' + esc(t.role) + '</div>' +
-            '</div>' +
-            '<button type="button" class="btn-sm" data-open-v4-device="' + esc(t.slug) + '" style="padding:4px 8px;font-size:11px;border-color:#d5a15f;color:#ffd27d;flex-shrink:0">3B →</button>' +
-           '</div>'
-          ).join('');
-         })() +
-        '</div>' +
-       '</details>' +
+       '<div id="lib-equipment-host">' + renderWorkshopEquipmentPanel(item) + '</div>' +
 
        '<details class="lego-details">' +
         '<summary>💰 Ahşap Türü &amp; m³ Maliyet Hesabı' + (cost ? ' (' + window.TALAS.maliyet.fmtTL(cost.totalCost) + ')' : '') + '</summary>' +
@@ -1920,7 +2155,9 @@ window.TALAS.kutuphaneUI = (function(){
   destroyScene();
   const viewEl = document.getElementById('lib-3d-view');
   activeScene = window.TALAS.sahne3d.create(viewEl);
-  if(activeScene.setBackdropMode) activeScene.setBackdropMode('workshop');
+  if(libraryVisualMode === 'realistic'){
+   applyLibraryVisualToScene(item);
+  }else if(activeScene.setBackdropMode) activeScene.setBackdropMode('workshop');
   bindSheetHoverPopup(viewEl);
   const face=document.getElementById('lib-face');
   if(activeScene.yuz)activeScene.yuz.bind(face,document.getElementById('lib-solo'),document.getElementById('lib-normal'));
@@ -1930,18 +2167,12 @@ window.TALAS.kutuphaneUI = (function(){
   activeScene.focus({ x: 0, y: initY, z: 0, dist: initDist, angle: 0.52, elev: 0.32 });
   updateLegoCardDom(item);
   renderFurniture3D(item);
+  updateLibEquipStrip(item);
 
   hostEl.querySelectorAll('[data-step-idx]').forEach(btn => {
    btn.addEventListener('click', () => goStep(Number(btn.dataset.stepIdx)));
   });
-  hostEl.querySelectorAll('[data-open-v4-device]').forEach(btn => {
-   btn.addEventListener('click', () => {
-    const slug = btn.dataset.openV4Device;
-    if(slug && window.parent && window.parent !== window){
-     window.parent.postMessage({ type: 'talas-open-device', slug }, '*');
-    }
-   });
-  });
+  bindLibDeviceButtons(hostEl);
 
   document.getElementById('lib-send-pafta').addEventListener('click', () => {
    if(window.TALAS.pafta) window.TALAS.pafta.loadFromLibraryModel(item.id);
@@ -2039,8 +2270,13 @@ window.TALAS.kutuphaneUI = (function(){
    activeScene.setCalloutsVisible(lblOn);
    e.target.classList.toggle('active', lblOn);
   });
+  const visToggle = document.getElementById('lib-visual-toggle');
+  if(visToggle){
+   visToggle.addEventListener('click', () => toggleLibraryVisualMode());
+  }
   const bgBtn = document.getElementById('lib-bg-toggle');
   if(bgBtn){
+   if(libraryVisualMode === 'realistic'){ bgBtn.classList.remove('active'); }
    bgBtn.addEventListener('click', () => {
     const next = activeScene.getBackdropMode && activeScene.getBackdropMode() === 'workshop' ? 'studio' : 'workshop';
     if(activeScene.setBackdropMode) activeScene.setBackdropMode(next);
@@ -2084,8 +2320,12 @@ window.TALAS.kutuphaneUI = (function(){
   const K = window.TALAS.kutuphane;
   const all = K.getAll();
   const q = searchQuery.trim().toLowerCase();
-  const filtered = K.getByCategory(activeCat).filter(it =>
-   !q || (it.code + ' ' + it.name + ' ' + it.subtitle + ' ' + it.wood).toLowerCase().includes(q)
+  let baseList = K.getByCategory(activeCat);
+  if(activeCat === 'rig' && activeRigSeg !== 'tumu'){
+   baseList = baseList.filter(it => it.rigSegment === activeRigSeg);
+  }
+  const filtered = baseList.filter(it =>
+   !q || (it.code + ' ' + it.name + ' ' + it.subtitle + ' ' + it.wood + ' ' + (it.rigSegmentLabel || '')).toLowerCase().includes(q)
   );
 
   const cats = [
@@ -2094,8 +2334,21 @@ window.TALAS.kutuphaneUI = (function(){
    ['kanepe', 'Kanepeler (' + K.getByCategory('kanepe').length + ')'],
    ['masa', 'Masalar (' + K.getByCategory('masa').length + ')'],
    ['sandalye', 'Sandalyeler (' + K.getByCategory('sandalye').length + ')'],
-   ['tabure', 'Tabureler (' + K.getByCategory('tabure').length + ')']
+   ['tabure', 'Tabureler (' + K.getByCategory('tabure').length + ')'],
+   ['rig', 'Rig / Fikstürler (' + K.getByCategory('rig').length + ')']
   ];
+
+  const rigSegBar = (activeCat === 'rig' && window.TALAS.rigRegistry) ? (function(){
+   const segs = [{ id: 'tumu', label: 'Tüm rigler' }].concat(
+    (window.TALAS.rigRegistry.SEGMENTS || []).map(s => ({
+     id: s.id,
+     label: s.label + ' (' + K.getByCategory('rig').filter(r => r.rigSegment === s.id).length + ')'
+    }))
+   );
+   return '<div class="line" style="margin:-4px 0 12px;gap:6px;flex-wrap:wrap">' +
+    segs.map(s => '<button type="button" class="' + (activeRigSeg === s.id ? 'go' : '') + '" data-rig-seg="' + s.id + '">' + esc(s.label) + '</button>').join('') +
+   '</div>';
+  })() : '';
 
   hostEl.innerHTML =
    '<div class="paper" style="max-width:1180px">' +
@@ -2104,19 +2357,23 @@ window.TALAS.kutuphaneUI = (function(){
       '<button type="button" role="tab" aria-selected="true" class="d2-seg-btn is-active">Kütüphane (' + all.length + ')</button>' +
       '<button type="button" role="tab" aria-selected="false" class="d2-seg-btn" id="lib-go-vitrin">Usta Vitrini</button>' +
      '</div>' +
-     '<input id="lib-search" aria-label="Model veya ahşap ara" placeholder="Model veya ahşap ara…" value="'+esc(searchQuery)+'" style="max-width:260px;margin:0">' +
+     '<div class="line" style="gap:8px;align-items:center">' +
+      libraryVisualToggleBtnHtml(' btn-sm') +
+      '<input id="lib-search" aria-label="Model veya ahşap ara" placeholder="Model veya ahşap ara…" value="'+esc(searchQuery)+'" style="max-width:260px;margin:0">' +
+     '</div>' +
     '</div>' +
-    '<div class="line" style="margin:0 0 16px;gap:8px">' +
+    '<div class="line" style="margin:0 0 16px;gap:8px;flex-wrap:wrap">' +
      cats.map(([cid, lbl]) => '<button type="button" class="'+(activeCat===cid?'go':'')+'" data-lib-cat="'+cid+'">'+lbl+'</button>').join('') +
     '</div>' +
+    rigSegBar +
     (filtered.length
      ? '<section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">' +
        filtered.map(it => {
         const doneLib = window.TALAS.profil && window.TALAS.profil.isLibraryCompleted(it.id);
         return '<div class="lib-card">' +
-         '<div class="line" style="justify-content:space-between"><span class="tag tag-doc">'+esc(it.categoryLabel)+'</span>' +
+         '<div class="line" style="justify-content:space-between"><span class="tag tag-doc">'+esc(it.category === 'rig' ? (it.rigSegmentLabel || it.categoryLabel) : it.categoryLabel)+'</span>' +
          (doneLib ? '<span class="tag tag-doc" style="background:#2d6f5a;color:#fff">✓ Üretildi (+150 TP)</span>' : '<small>'+esc(it.code)+'</small>') + '</div>' +
-         modelThumbnailSvg(it) +
+         modelThumbnailForCatalog(it) +
          '<h2>'+esc(it.name)+'</h2>' +
          '<p style="margin:0;font:bold 12.5px monospace">'+it.dims.w+' × '+it.dims.d+' × '+it.dims.h+' mm</p>' +
          '<p class="muted" style="margin:4px 0 10px">🪵 '+esc(it.wood)+' · '+it.parts.reduce((s,p)=>s+p.adet,0)+' parça</p>' +
@@ -2141,7 +2398,14 @@ window.TALAS.kutuphaneUI = (function(){
    vitBtn.addEventListener('click', () => { if(window.TALAS.pano) window.TALAS.pano.open('all'); });
   }
   hostEl.querySelectorAll('[data-lib-cat]').forEach(b => {
-   b.addEventListener('click', () => { activeCat = b.dataset.libCat; render(); });
+   b.addEventListener('click', () => {
+    activeCat = b.dataset.libCat;
+    if(activeCat !== 'rig') activeRigSeg = 'tumu';
+    render();
+   });
+  });
+  hostEl.querySelectorAll('[data-rig-seg]').forEach(b => {
+   b.addEventListener('click', () => { activeRigSeg = b.dataset.rigSeg; renderCatalog(); });
   });
   const sEl = hostEl.querySelector('#lib-search');
   if(sEl){
@@ -2155,6 +2419,8 @@ window.TALAS.kutuphaneUI = (function(){
     render();
    });
   });
+  const catVis = hostEl.querySelector('#lib-visual-toggle');
+  if(catVis) catVis.addEventListener('click', () => toggleLibraryVisualMode());
  }
 
  function render(){
