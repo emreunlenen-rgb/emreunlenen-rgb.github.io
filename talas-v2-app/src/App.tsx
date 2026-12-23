@@ -358,7 +358,7 @@ export default function App() {
       {/* Row 1 + Row 2: Two-Tier Centered-Brand Editorial Header (inspired by intaslar.com) */}
       <header className="hc-surface sticky top-0 z-30 bg-white/95 border-b border-[#222321]/10 backdrop-blur-sm">
         {/* Top Row: Left AUX · CENTERED TALAŞ BRAND · Right Account & TP */}
-        <div className="max-w-[1520px] mx-auto px-4 sm:px-8 lg:px-12 h-14 sm:h-16 grid grid-cols-3 items-center gap-2">
+        <div className="max-w-[1520px] mx-auto px-4 sm:px-8 lg:px-12 h-16 sm:h-[74px] grid grid-cols-3 items-center gap-2">
           {/* Left: Accessibility (AUX) */}
           <div className="flex items-center gap-1.5 sm:gap-2">
             <button
@@ -403,11 +403,11 @@ export default function App() {
               aria-label="TALAŞ Ana Sayfa"
               className="inline-flex items-center justify-center cursor-pointer"
             >
-              <span className="inline-flex items-center justify-center bg-[#161616] rounded-lg px-3.5 py-1 overflow-hidden h-9 sm:h-10 shadow-xs">
+              <span className="inline-flex items-center justify-center bg-[#161616] rounded-lg px-4 py-1.5 overflow-hidden h-11 sm:h-12 shadow-xs">
                 <img
                   src="./varliklar/TALAS_Logo.png"
                   alt="TALAŞ"
-                  className="h-10 sm:h-12 w-auto object-cover"
+                  className="h-12 sm:h-[58px] w-auto object-cover"
                 />
               </span>
             </button>
