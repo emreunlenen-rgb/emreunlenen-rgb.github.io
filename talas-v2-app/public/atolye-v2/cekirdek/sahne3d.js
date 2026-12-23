@@ -489,13 +489,15 @@ window.TALAS.sahne3d = (function(){
   }
 
   function addBox(x, y, z, w, h, d, c, parent){
-   const mat = getMat(c);
+   const mat = Array.isArray(c)
+    ? c.map(m => (m && m.isMaterial ? m : getMat(m)))
+    : getMat(c);
    const bw = Math.max(0.05, w), bh = Math.max(0.05, h), bd = Math.max(0.05, d);
    const geo = new T.BoxGeometry(bw, bh, bd);
    const isStagePart = !!(parent && parent !== scene);
    let finalMat = mat;
    // Ahsap is parcalarinda kesilen uclara otomatik uc damari (end-grain) uygula!
-   if(isStagePart && woodMatSet.has(mat) && Math.min(bw, bh, bd) >= 0.8){
+   if(isStagePart && !Array.isArray(mat) && woodMatSet.has(mat) && Math.min(bw, bh, bd) >= 0.8){
     const eg = mat === mats.dark ? mats.endGrainDark : mats.endGrain;
     if(bw >= bd && bw >= bh){
      finalMat = [eg, eg, mat, mat, mat, mat];
@@ -510,7 +512,8 @@ window.TALAS.sahne3d = (function(){
    mesh.castShadow = true;
    mesh.receiveShadow = true;
    // Teknik cizim netligi icin kati is parcalarina ince koyu kenar konturu ekle
-   if(isStagePart && !mat.transparent && Math.max(bw, bh, bd) >= 2.2){
+   const mat0 = Array.isArray(finalMat) ? finalMat[0] : finalMat;
+   if(isStagePart && mat0 && !mat0.transparent && Math.max(bw, bh, bd) >= 2.2){
     const edges = new T.LineSegments(new T.EdgesGeometry(geo), mats.edgeLine);
     edges.userData.isEdgeOutline = true;
     mesh.add(edges);

@@ -651,34 +651,64 @@ window.TALAS.kutuphaneUI = (function(){
   return mesh;
  }
 
- // 3D Plaka uzerindeki parcanin ust yuzeyine anlamli harf kodu + 0-0 mm aralik yazan ahsap doku
- function makeSheetPieceMat(tag, rangeTxt, isBrace){
+ function makeSheetSideMat(isBrace){
   const T = window.THREE;
+  return new T.MeshStandardMaterial({
+   color: isBrace ? 0xb9834b : 0xd6a468,
+   roughness: 0.78,
+   metalness: 0.03
+  });
+ }
+
+ // Ust yuzey UV orani = parca en/boy (mm); etiket yan yuzlere tasmaz
+ function makeSheetPieceMat(tag, rangeTxt, isBrace, pieceWmm, pieceHmm){
+  const T = window.THREE;
+  const pW = Math.max(48, Number(pieceWmm) || 400);
+  const pH = Math.max(48, Number(pieceHmm) || 200);
+  const aspect = pW / pH;
+  const cw = 512;
+  const ch = Math.max(80, Math.min(512, Math.round(cw / aspect)));
   const c = document.createElement('canvas');
-  c.width = 256; c.height = 128;
+  c.width = cw;
+  c.height = ch;
   const ctx = c.getContext('2d');
   ctx.fillStyle = isBrace ? '#b9834b' : '#d6a468';
-  ctx.fillRect(0, 0, 256, 128);
-  // Ince ahsap damar cizgileri
+  ctx.fillRect(0, 0, cw, ch);
   ctx.strokeStyle = isBrace ? 'rgba(72,40,14,0.22)' : 'rgba(92,56,22,0.18)';
-  ctx.lineWidth = 2;
-  for(let y = 8; y < 128; y += 11){
-   ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y + ((y % 22 === 0) ? 2 : -2)); ctx.stroke();
+  ctx.lineWidth = Math.max(1, Math.round(ch / 64));
+  const grainStep = Math.max(8, Math.round(ch / 11));
+  for(let y = grainStep; y < ch; y += grainStep){
+   ctx.beginPath();
+   ctx.moveTo(0, y);
+   ctx.lineTo(cw, y + ((y % (grainStep * 2) === 0) ? 2 : -2));
+   ctx.stroke();
   }
+  const pad = Math.max(3, Math.round(Math.min(cw, ch) * 0.02));
   ctx.strokeStyle = 'rgba(35,18,6,0.55)';
-  ctx.lineWidth = 4;
-  ctx.strokeRect(2, 2, 252, 124);
-  // Anlamli harf kodu (A1, B1, D1, K1...) + 0-620 araligi
+  ctx.lineWidth = Math.max(2, Math.round(Math.min(cw, ch) * 0.018));
+  ctx.strokeRect(pad, pad, cw - pad * 2, ch - pad * 2);
+  const tagSize = Math.max(16, Math.min(44, Math.round(Math.min(cw, ch) * 0.34)));
+  let rangeSize = Math.max(12, Math.min(30, Math.round(tagSize * 0.62)));
+  const range = String(rangeTxt || '');
+  if(range.length > 11) rangeSize = Math.max(11, Math.round(rangeSize * 0.82));
   ctx.fillStyle = '#1b0f05';
-  ctx.font = 'bold 42px monospace';
+  ctx.font = 'bold ' + tagSize + 'px monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(tag, 128, 48);
+  ctx.fillText(String(tag || ''), cw / 2, ch * 0.38);
   ctx.fillStyle = '#5c1810';
-  ctx.font = 'bold 26px monospace';
-  ctx.fillText(rangeTxt, 128, 96);
+  ctx.font = 'bold ' + rangeSize + 'px monospace';
+  ctx.fillText(range, cw / 2, ch * 0.78);
   const tex = new T.CanvasTexture(c);
   if(T.SRGBColorSpace) tex.colorSpace = T.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = T.ClampToEdgeWrapping;
+  tex.minFilter = T.LinearMipmapLinearFilter;
+  tex.magFilter = T.LinearFilter;
+  tex.generateMipmaps = true;
+  if(activeScene && activeScene.renderer && activeScene.renderer.capabilities){
+   const maxA = activeScene.renderer.capabilities.getMaxAnisotropy();
+   if(maxA) tex.anisotropy = Math.min(8, maxA);
+  }
   return new T.MeshStandardMaterial({ map: tex, roughness: 0.72, metalness: 0.04 });
  }
 
@@ -753,8 +783,10 @@ window.TALAS.kutuphaneUI = (function(){
      const px = x0 + (it.x + it.w / 2) * sc + spreadX;
      const pz = z0 + (it.y + it.h / 2) * sc + spreadZ;
      const isBrace = /^K|^D/i.test(it.tag || it.kod);
-     const topMat = makeSheetPieceMat(it.tag || it.kod, it.x0 + '–' + it.x1, isBrace);
-     const mesh = activeScene.box(px, benchY + pt / 2 + (isDone ? 0.6 : 0.2), pz, Math.max(2, it.w * sc), pt, Math.max(2, it.h * sc), topMat, stage);
+     const topMat = makeSheetPieceMat(it.tag || it.kod, it.x0 + '–' + it.x1, isBrace, it.w, it.h);
+     const sideMat = makeSheetSideMat(isBrace);
+     const pieceMats = [sideMat, sideMat, topMat, topMat, sideMat, sideMat];
+     const mesh = activeScene.box(px, benchY + pt / 2 + (isDone ? 0.6 : 0.2), pz, Math.max(2, it.w * sc), pt, Math.max(2, it.h * sc), pieceMats, stage);
      const nextInStrip = st.items[iIdx + 1] || null;
      mesh.userData.sheetPart = {
       tag: it.tag || it.kod,
