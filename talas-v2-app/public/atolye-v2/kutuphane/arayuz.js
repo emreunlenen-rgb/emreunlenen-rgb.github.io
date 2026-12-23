@@ -49,14 +49,25 @@ window.TALAS.kutuphaneUI = (function(){
   return '<button type="button" class="cam-btn' + (extraClass || '') + (isReal ? ' active' : '') + '" id="lib-visual-toggle" title="' + esc(title) + '">' + label + '</button>';
  }
 
+ /** TZ-08 montaj adası üzerinde TT-02 provası */
+ function isTz08IslandStool(item){
+  return !!item && item.id === 'ucgen_tabure' && window.TALAS.tezgahlar?.motor?.loadState()?.stations?.['TZ-08']?.status === 'atolyemde_hazir';
+ }
+
+ /** Adım 0 / 6+ bitmiş ürün: mobilya zemin (y=0); 1–5 atölye tezgâhı (y=80) */
+ function productGroundedOnFloor(item, step){
+  if(!item || (step !== 0 && step < 6)) return false;
+  if(item.category === 'rig') return false;
+  if(isTz08IslandStool(item) || item.category === 'tezgah') return true;
+  return /^(masa|sandalye|tabure|kanepe|ozel)$/.test(item.category);
+ }
+
  function applyLibraryVisualToScene(item){
   if(!activeScene || libraryVisualMode !== 'realistic') return;
   if(activeScene.setBackdropMode) activeScene.setBackdropMode('studio');
   if(!item || !activeScene.showBench) return;
-  const island = item.id === 'ucgen_tabure' && window.TALAS.tezgahlar?.motor?.loadState()?.stations?.['TZ-08']?.status === 'atolyemde_hazir';
-  const grounded = (activeStep === 0 || activeStep >= 6) && (item.category === 'tezgah' || island);
-  if(grounded) activeScene.showBench(false);
-  else if(activeStep === 0) activeScene.showBench(false);
+  const grounded = productGroundedOnFloor(item, activeStep);
+  if(grounded || activeStep === 0) activeScene.showBench(false);
   else if(activeStep < 6) activeScene.showBench(true);
  }
 
@@ -1229,14 +1240,26 @@ window.TALAS.kutuphaneUI = (function(){
   if(!activeScene || !item) return;
   activeScene.clearStage();
   const stage = activeScene.stage;
-  const island=item.id==='ucgen_tabure' && window.TALAS.tezgahlar?.motor?.loadState()?.stations?.['TZ-08']?.status==='atolyemde_hazir';
-  const grounded=(activeStep===0||activeStep>=6)&&(item.category==='tezgah'||island);
-  const benchY=grounded?0:80;
-  activeScene.showBench?.(!grounded);
+  const island = isTz08IslandStool(item);
+  const grounded = productGroundedOnFloor(item, activeStep);
+  const benchY = grounded ? 0 : 80;
+  activeScene.showBench?.(!grounded && activeStep >= 1 && activeStep <= 5);
   applyLibraryVisualToScene(item);
   const base=window.TALAS.kutuphane.getById('tz08_merkez_ada');
   const surface=island&&grounded?base.dims.h*.1:benchY;
-  if(grounded)activeScene.focus({x:0,y:island?68:item.dims.h*.05,z:0,dist:Math.max(225,(island?base:item).dims.w*.14),angle:.52,elev:.32});
+  if(grounded){
+   if(island){
+    activeScene.focus({x:0,y:68,z:0,dist:Math.max(225,base.dims.w*.14),angle:.52,elev:.32});
+   }else{
+    const dist = item.category === 'tezgah' ? Math.max(225, item.dims.w * 0.14)
+     : item.category === 'kanepe' ? 255
+     : item.category === 'masa' ? 235
+     : item.category === 'sandalye' ? 195
+     : item.category === 'tabure' ? 170
+     : Math.max(175, (item.dims.w || 400) * 0.14);
+    activeScene.focus({x:0,y:item.dims.h * 0.05,z:0,dist,angle:.52,elev:.32});
+   }
+  }
   const d = item.dims;
   const exp = (activeStep === 0 || activeStep >= 6) ? exploded * 14 : 0;
 
