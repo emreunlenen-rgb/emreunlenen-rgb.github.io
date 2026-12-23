@@ -427,10 +427,71 @@ window.TALAS.kutuphane = (function(){
   });
  }
 
+ function mapWoodMat(woodId){
+  if(woodId === 'walnut' || woodId === 'ceviz') return 'dark';
+  if(woodId === 'birch' || woodId === 'hus' || woodId === 'plywood') return 'birch';
+  if(woodId === 'pine' || woodId === 'cam') return 'pine';
+  return 'oak';
+ }
+
+ function loadCustomItems(){
+  try{
+   const raw = localStorage.getItem('talas.custom_designs.v1');
+   if(!raw) return [];
+   const list = JSON.parse(raw);
+   if(!Array.isArray(list)) return [];
+   return list.map((d, idx) => {
+    const p = d.plan || {};
+    const dims = p.dims || { w: 1200, d: 340, h: 1800 };
+    const rawParts = Array.isArray(p.parts) ? p.parts : [];
+    return {
+     id: String(d.id || ('ozel_' + idx)),
+     category: 'ozel',
+     categoryLabel: d.publishStatus === 'yayinda' ? 'Topluluk Tasarımı' : 'Kendi Tasarımım',
+     code: 'OZ-' + String(idx + 1).padStart(2, '0'),
+     name: String(p.title || 'Özel Tasarım'),
+     subtitle: String(p.summary || 'Fotoğraftan Tasarla ile oluşturulan özel mobilya planı'),
+     wood: String(p.woodId || 'Masif meşe'),
+     woodMat: mapWoodMat(p.woodId),
+     photoUrl: d.thumbnailDataUrl || null,
+     furnitureType: String(d.furnitureType || 'Kitaplık'),
+     dims: { w: Number(dims.w) || 1200, d: Number(dims.d) || 340, h: Number(dims.h) || 1800 },
+     keyAngle: 'Gövde 90° · 3 mm kerf',
+     joinery: 'Ø8×40 kavela + PVA D3 tutkal',
+     difficulty: 'Özel',
+     parts: rawParts.map((pt, pi) => ({
+      kod: String(pt.kod || ('P' + (pi + 1))),
+      ad: String(pt.ad || 'Parça'),
+      adet: Math.max(1, Number(pt.adet) || 1),
+      boy: Math.max(40, Number(pt.boy) || 400),
+      en: Math.max(20, Number(pt.en) || 200),
+      kalinlik: Math.max(6, Number(pt.kalinlik) || 18),
+      aciSol: '90°',
+      aciSag: '90°',
+      egim: '0° düz',
+      baglanti: 'Ø8 kavela + tutkal'
+     })),
+     hardware: Array.isArray(p.hardware) ? p.hardware : ['Ø8×40 ahşap kavela', 'PVA D3 tutkal'],
+     steps: Array.isArray(p.steps) ? p.steps : ['Parçaları 3 mm kerf ile kes ve zımparala.'],
+     safety: String(p.safety || 'Kesim ve delmede gözlük, kulaklık ve toz maskesi tak.')
+    };
+   });
+  }catch(_){
+   return [];
+  }
+ }
+
+ function getAllWithCustom(){
+  return loadCustomItems().concat(ITEMS);
+ }
+
  return {
   ITEMS,
-  getAll: () => ITEMS.slice(),
-  getByCategory: cat => (!cat || cat === 'tumu') ? ITEMS.slice() : ITEMS.filter(x => x.category === cat),
-  getById: id => ITEMS.find(x => x.id === id) || null
+  getAll: () => getAllWithCustom(),
+  getByCategory: cat => {
+   const all = getAllWithCustom();
+   return (!cat || cat === 'tumu') ? all : all.filter(x => x.category === cat);
+  },
+  getById: id => getAllWithCustom().find(x => x.id === id) || null
  };
 })();

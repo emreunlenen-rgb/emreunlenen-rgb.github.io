@@ -1,5 +1,10 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {Download, Plus, Trash2, Upload} from 'lucide-react';
+import {Box, Download, Plus, Trash2, Upload} from 'lucide-react';
+import {
+  CUSTOM_DESIGNS_UPDATED_EVENT,
+  loadCustomDesigns,
+  type SavedCustomDesign,
+} from '../data/customDesignsStore';
 import {
   FURNITURE_CATALOG,
   WOOD_SPECIES,
@@ -24,6 +29,7 @@ interface AtolyeHubViewProps {
   initialTab?: 'maliyet' | 'pafta' | 'defter';
   customParts?: LumberPartInput[] | null;
   customWoodId?: WoodSpeciesId | null;
+  onOpenIn3DWorkshop?: (designId: string) => void;
 }
 
 const SHEET_PRESETS = [
@@ -40,8 +46,16 @@ export function AtolyeHubView({
   initialTab = 'maliyet',
   customParts = null,
   customWoodId = null,
+  onOpenIn3DWorkshop,
 }: AtolyeHubViewProps) {
   const [activeTab, setActiveTab] = useState<'maliyet' | 'pafta' | 'defter'>(initialTab);
+  const [savedDesigns, setSavedDesigns] = useState<SavedCustomDesign[]>(() => loadCustomDesigns());
+
+  useEffect(() => {
+    const sync = () => setSavedDesigns(loadCustomDesigns());
+    window.addEventListener(CUSTOM_DESIGNS_UPDATED_EVENT, sync);
+    return () => window.removeEventListener(CUSTOM_DESIGNS_UPDATED_EVENT, sync);
+  }, []);
   const [selectedModelId, setSelectedModelId] = useState<string>(
     initialModelId || FURNITURE_CATALOG[0].id
   );
@@ -553,6 +567,56 @@ export function AtolyeHubView({
                   </div>
                 ))}
               </div>
+            </div>
+
+            {/* Custom Designs & Community Publications Showcase */}
+            <div className="bg-[#FAF8F3] border border-[#222321]/12 rounded-xl p-6 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-editorial text-xl text-[#222321]">
+                  Kendi Tasarımlarım ve Topluluk Yayınları
+                </h3>
+                <span className="font-mono text-xs text-[#79543B]">
+                  {savedDesigns.length} kayıt · {savedDesigns.filter((d) => d.publishStatus === 'yayinda').length} yayında
+                </span>
+              </div>
+              {savedDesigns.length === 0 ? (
+                <p className="text-xs text-[#595B55]">
+                  Fotoğraftan Tasarla bölümünde ürettiğin mobilyaları kaydettiğinde burada listelenir; editör onayıyla topluluk kütüphanesinde yayınlandığında ekstra Ustalık Puanı (TP) kazanırsın.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {savedDesigns.slice(0, 6).map((d) => (
+                    <div
+                      key={d.id}
+                      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-lg bg-white border border-[#222321]/10"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold text-[#222321] truncate">{d.plan.title}</div>
+                        <div className="text-xs text-[#595B55]">
+                          {d.furnitureType} · {d.plan.dims.w}×{d.plan.dims.d}×{d.plan.dims.h} mm ·{' '}
+                          <span className="font-semibold text-[#79543B]">
+                            {d.publishStatus === 'yayinda'
+                              ? 'Toplulukta Yayında'
+                              : d.publishStatus === 'incelemede'
+                                ? 'Editör İncelemesinde'
+                                : 'Kişisel Tasarım'}
+                          </span>
+                        </div>
+                      </div>
+                      {onOpenIn3DWorkshop && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenIn3DWorkshop(d.id)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1C2A24] text-white text-xs font-semibold hover:bg-[#263830] cursor-pointer shrink-0"
+                        >
+                          <Box className="w-3.5 h-3.5 text-[#E5B869]" />
+                          <span>3B Atölyede Aç</span>
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* 5-Rank Career Ladder */}

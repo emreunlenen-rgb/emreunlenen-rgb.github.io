@@ -31,6 +31,7 @@ export interface UstalikState {
     paftaUsed?: boolean;
     costUsed?: boolean;
   };
+  customDesignTpKeys?: string[]; // e.g. "ozel_123:saved", "ozel_123:review", "ozel_123:published"
   recentLog: Array<{at: string; label: string; tp: number}>;
 }
 
@@ -45,6 +46,7 @@ function defaultState(): UstalikState {
     perfectTrackKeys: [],
     completedFurnitureIds: [],
     milestones: {},
+    customDesignTpKeys: [],
     recentLog: [],
   };
 }
@@ -61,6 +63,7 @@ export function loadUstalikState(): UstalikState {
       perfectTrackKeys: Array.isArray(parsed.perfectTrackKeys) ? parsed.perfectTrackKeys : [],
       completedFurnitureIds: Array.isArray(parsed.completedFurnitureIds) ? parsed.completedFurnitureIds : [],
       milestones: parsed.milestones && typeof parsed.milestones === 'object' ? parsed.milestones : {},
+      customDesignTpKeys: Array.isArray(parsed.customDesignTpKeys) ? parsed.customDesignTpKeys : [],
       recentLog: Array.isArray(parsed.recentLog) ? parsed.recentLog.slice(0, 20) : [],
     };
   } catch {
@@ -131,6 +134,28 @@ export function recordWorkbenchMilestone(kind: 'paftaUsed' | 'costUsed', label: 
   return saveUstalikState(cur);
 }
 
+export function recordCustomDesignTp(
+  designId: string,
+  title: string,
+  kind: 'saved' | 'review' | 'published'
+): UstalikState {
+  const cur = loadUstalikState();
+  const keys = Array.isArray(cur.customDesignTpKeys) ? [...cur.customDesignTpKeys] : [];
+  const token = `${designId}:${kind}`;
+  if (keys.includes(token)) return cur;
+  keys.push(token);
+  cur.customDesignTpKeys = keys;
+  const tp = kind === 'published' ? 60 : kind === 'review' ? 25 : 30;
+  const prefix =
+    kind === 'published'
+      ? 'Topluluk Kütüphanesinde Yayınlandı'
+      : kind === 'review'
+        ? 'Editör Onayına Gönderildi'
+        : 'Özel Tasarım Kaydedildi';
+  cur.recentLog = [{at: new Date().toISOString(), label: `${prefix}: ${title}`, tp}, ...cur.recentLog].slice(0, 20);
+  return saveUstalikState(cur);
+}
+
 export function computeTotalUstalikTp(state: UstalikState): {
   totalTp: number;
   trackTp: number;
@@ -158,7 +183,12 @@ export function computeTotalUstalikTp(state: UstalikState): {
     machineTp += computeToolScore(rec, totalParts).total;
   }
 
-  const milestoneTp = (state.milestones.paftaUsed ? 60 : 0) + (state.milestones.costUsed ? 30 : 0);
+  const customDesignTp = (state.customDesignTpKeys ?? []).reduce((sum, token) => {
+    if (token.endsWith(':published')) return sum + 60;
+    if (token.endsWith(':review')) return sum + 25;
+    return sum + 30;
+  }, 0);
+  const milestoneTp = (state.milestones.paftaUsed ? 60 : 0) + (state.milestones.costUsed ? 30 : 0) + customDesignTp;
   const totalTp = trackTp + furnitureTp + machineTp + milestoneTp;
 
   let rank = USTALIK_RANKS[0];

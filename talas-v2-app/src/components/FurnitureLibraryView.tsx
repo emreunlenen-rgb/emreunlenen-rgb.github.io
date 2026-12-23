@@ -5,6 +5,7 @@ import type {UstalikState} from '../engine/ustalikStore';
 interface FurnitureLibraryViewProps {
   ustalik: UstalikState;
   experienceMode: ExperienceMode;
+  initialCustomDesignId?: string | null;
   onChangeExperienceMode?: (mode: ExperienceMode) => void;
   onSendToWorkbench: (modelId: string) => void;
   onOpenTool: (productSlug: string) => void;
@@ -12,6 +13,7 @@ interface FurnitureLibraryViewProps {
 
 export function FurnitureLibraryView({
   experienceMode,
+  initialCustomDesignId = null,
   onOpenTool,
 }: FurnitureLibraryViewProps) {
   useEffect(() => {
@@ -27,7 +29,10 @@ export function FurnitureLibraryView({
   return (
     <div className="w-full h-[calc(100vh-64px)] min-h-[680px] bg-[#F5F2EC]">
       <iframe
-        src={`./atolye-v2/index.html?embed=library&mode=${experienceMode}`}
+        key={initialCustomDesignId || 'catalog'}
+        src={`./atolye-v2/index.html?embed=library&mode=${experienceMode}${
+          initialCustomDesignId ? `&customDesign=${encodeURIComponent(initialCustomDesignId)}` : ''
+        }`}
         title="TALAŞ Mobilya Kütüphanesi ve 3B Montaj Atölyesi"
         className="w-full h-full border-0 block"
       />

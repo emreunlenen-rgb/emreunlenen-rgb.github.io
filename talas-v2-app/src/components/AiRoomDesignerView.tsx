@@ -1,24 +1,38 @@
 import {useEffect, useRef, useState} from 'react';
 import {
   ArrowRight,
+  Box,
   Camera,
   Check,
   CheckCircle2,
   ClipboardCopy,
   Download,
+  FolderHeart,
   KeyRound,
   Loader2,
+  Save,
+  Send,
   ShieldAlert,
   ShoppingCart,
   Sparkles,
+  Trash2,
   Upload,
   Wrench,
 } from 'lucide-react';
+import {
+  CUSTOM_DESIGNS_UPDATED_EVENT,
+  deleteCustomDesign,
+  loadCustomDesigns,
+  saveCustomDesign,
+  updateDesignPublishStatus,
+  type SavedCustomDesign,
+} from '../data/customDesignsStore';
 import {
   USER_EQUIPMENT_UPDATED_EVENT,
   getUserEquipmentNames,
 } from '../data/userEquipment';
 import {WOOD_SPECIES, calculateLumberCost, type LumberPartInput, type WoodSpeciesId} from '../data/furnitureCatalog';
+import {recordCustomDesignTp} from '../engine/ustalikStore';
 import type {ExperienceMode} from '../engine/experienceStore';
 import {
   designFurnitureFromRoomPhoto,
@@ -31,6 +45,7 @@ import {
 interface AiRoomDesignerViewProps {
   experienceMode: ExperienceMode;
   onSendCustomPartsToWorkbench: (parts: LumberPartInput[], woodId: WoodSpeciesId) => void;
+  onOpenIn3DWorkshop?: (designId: string) => void;
   onOpenEquipment?: () => void;
 }
 
@@ -48,15 +63,21 @@ const FURNITURE_TYPES = [
 export function AiRoomDesignerView({
   experienceMode,
   onSendCustomPartsToWorkbench,
+  onOpenIn3DWorkshop,
   onOpenEquipment,
 }: AiRoomDesignerViewProps) {
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [photoThumb, setPhotoThumb] = useState<string | null>(null);
   const [photoBase64, setPhotoBase64] = useState<string | null>(null);
   const [photoMime, setPhotoMime] = useState<string>('image/jpeg');
 
+  const [activeSubTab, setActiveSubTab] = useState<'redesign' | 'space' | 'saved'>('redesign');
   const [designMode, setDesignMode] = useState<RoomDesignMode>('redesign');
   const [ownedTools, setOwnedTools] = useState<string[]>(() => getUserEquipmentNames());
+  const [savedDesigns, setSavedDesigns] = useState<SavedCustomDesign[]>(() => loadCustomDesigns());
+  const [activeDesignId, setActiveDesignId] = useState<string | null>(null);
+  const [saveToast, setSaveToast] = useState<string | null>(null);
   const [furnitureType, setFurnitureType] = useState<string>('Kitaplık');
   const [widthMm, setWidthMm] = useState<number>(1200);
   const [depthMm, setDepthMm] = useState<number>(340);
@@ -67,8 +88,13 @@ export function AiRoomDesignerView({
 
   useEffect(() => {
     const syncTools = () => setOwnedTools(getUserEquipmentNames());
+    const syncDesigns = () => setSavedDesigns(loadCustomDesigns());
     window.addEventListener(USER_EQUIPMENT_UPDATED_EVENT, syncTools);
-    return () => window.removeEventListener(USER_EQUIPMENT_UPDATED_EVENT, syncTools);
+    window.addEventListener(CUSTOM_DESIGNS_UPDATED_EVENT, syncDesigns);
+    return () => {
+      window.removeEventListener(USER_EQUIPMENT_UPDATED_EVENT, syncTools);
+      window.removeEventListener(CUSTOM_DESIGNS_UPDATED_EVENT, syncDesigns);
+    };
   }, []);
 
   const [apiKeyDraft, setApiKeyDraft] = useState<string>(() => getGeminiApiKey());
@@ -106,6 +132,17 @@ export function AiRoomDesignerView({
             const resized = c.toDataURL('image/jpeg', 0.86);
             setPhotoMime('image/jpeg');
             setPhotoBase64(resized.slice(resized.indexOf(',') + 1));
+            // Hafif 320px önizleme küçük resmi (Kendi Tasarımlarım kaydı için)
+            const tw = Math.min(320, w);
+            const th = Math.max(1, Math.round((h * tw) / Math.max(1, w)));
+            const tc = document.createElement('canvas');
+            tc.width = tw;
+            tc.height = th;
+            const tctx = tc.getContext('2d');
+            if (tctx) {
+              tctx.drawImage(img, 0, 0, tw, th);
+              setPhotoThumb(tc.toDataURL('image/jpeg', 0.72));
+            }
             return;
           }
         } catch {
@@ -136,7 +173,52 @@ export function AiRoomDesignerView({
       note,
     });
     setPlan(result);
+    setActiveDesignId(null);
+    setSaveToast(null);
     setBusy(false);
+  };
+
+  const ensureCurrentPlanSaved = (): SavedCustomDesign | null => {
+    if (!plan) return null;
+    const saved = saveCustomDesign({
+      id: activeDesignId ?? undefined,
+      furnitureType,
+      designMode,
+      thumbnailDataUrl: photoThumb,
+      plan,
+    });
+    setActiveDesignId(saved.id);
+    setSavedDesigns(loadCustomDesigns());
+    recordCustomDesignTp(saved.id, saved.plan.title, 'saved');
+    return saved;
+  };
+
+  const handleSaveCurrentPlan = () => {
+    const saved = ensureCurrentPlanSaved();
+    if (saved) {
+      setSaveToast('Kendi Tasarımlarım listene kaydedildi (+30 TP).');
+    }
+  };
+
+  const handleOpenCurrentIn3D = () => {
+    const saved = ensureCurrentPlanSaved();
+    if (saved && onOpenIn3DWorkshop) {
+      onOpenIn3DWorkshop(saved.id);
+    }
+  };
+
+  const handleSubmitForReview = (designId: string, title: string) => {
+    updateDesignPublishStatus(designId, 'incelemede');
+    recordCustomDesignTp(designId, title, 'review');
+    setSavedDesigns(loadCustomDesigns());
+    setSaveToast('Tasarımın editör onayına gönderildi (+25 TP). Onay sonrası topluluk kütüphanesinde yayınlanır.');
+  };
+
+  const handleApproveCommunityDemo = (designId: string, title: string) => {
+    updateDesignPublishStatus(designId, 'yayinda');
+    recordCustomDesignTp(designId, title, 'published');
+    setSavedDesigns(loadCustomDesigns());
+    setSaveToast('Tasarımın topluluk kütüphanesinde yayınlandı ve Ustanın Defteri\'ne eklendi (+60 TP).');
   };
 
   const buildPlainShoppingText = (p: GeneratedRoomFurniturePlan) => {
@@ -258,6 +340,217 @@ export function AiRoomDesignerView({
           </div>
         )}
 
+        {/* Top 3-Tab Switcher: Mobilyayı Yeniden Ölçekle · Boşluğa Özel Tasarla · Kendi Tasarımlarım */}
+        <div className="flex flex-wrap items-center gap-2.5 border-b border-[#222321]/10 pb-4">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveSubTab('redesign');
+              setDesignMode('redesign');
+            }}
+            className={`px-4 py-2.5 rounded-xl text-sm font-bold border transition-all cursor-pointer ${
+              activeSubTab === 'redesign'
+                ? 'bg-[#1C2A24] text-white border-[#1C2A24] shadow-xs'
+                : 'bg-[#F8F7F4] text-[#1E201D] border-[#222321]/12 hover:border-[#D69A4A]'
+            }`}
+          >
+            🪑 Mobilyayı Yeniden Ölçekle
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveSubTab('space');
+              setDesignMode('space');
+            }}
+            className={`px-4 py-2.5 rounded-xl text-sm font-bold border transition-all cursor-pointer ${
+              activeSubTab === 'space'
+                ? 'bg-[#1C2A24] text-white border-[#1C2A24] shadow-xs'
+                : 'bg-[#F8F7F4] text-[#1E201D] border-[#222321]/12 hover:border-[#D69A4A]'
+            }`}
+          >
+            📐 Boşluğa Özel Tasarla
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveSubTab('saved')}
+            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border transition-all cursor-pointer ${
+              activeSubTab === 'saved'
+                ? 'bg-[#1C2A24] text-white border-[#1C2A24] shadow-xs'
+                : 'bg-[#F8F7F4] text-[#1E201D] border-[#222321]/12 hover:border-[#D69A4A]'
+            }`}
+          >
+            <FolderHeart className="w-4 h-4 text-[#D69A4A]" />
+            <span>Kendi Tasarımlarım</span>
+            <span
+              className={`font-mono text-xs px-2 py-0.5 rounded-full ${
+                activeSubTab === 'saved' ? 'bg-white/15 text-[#F3D89E]' : 'bg-[#1C2A24] text-white'
+              }`}
+            >
+              {savedDesigns.length}
+            </span>
+          </button>
+        </div>
+
+        {saveToast && (
+          <div className="rounded-xl bg-[#EEF6F1] border border-[#2E7D5B]/30 px-4 py-3 flex items-center justify-between gap-3 text-sm text-[#1C2A24]">
+            <span className="font-medium">✓ {saveToast}</span>
+            <button
+              type="button"
+              onClick={() => setSaveToast(null)}
+              className="text-xs font-bold text-[#2E7D5B] cursor-pointer"
+            >
+              Kapat
+            </button>
+          </div>
+        )}
+
+        {activeSubTab === 'saved' ? (
+          <section className="space-y-5">
+            {savedDesigns.length === 0 ? (
+              <div className="rounded-2xl bg-[#F8F7F4] border border-[#222321]/10 p-12 text-center space-y-3">
+                <FolderHeart className="w-10 h-10 text-[#D69A4A] mx-auto" />
+                <h2 className="font-editorial text-2xl font-bold text-[#1E201D]">
+                  Henüz kayıtlı tasarımın yok
+                </h2>
+                <p className="text-sm text-[#555752] max-w-md mx-auto">
+                  Fotoğraftan ürettiğin mobilya planlarını kaydettiğinde burada saklanır; istediğin zaman 3B atölyede açabilir, yeniden üretim yapmadan tüm çizimlere dönebilir ve editör onayıyla toplulukta yayınlayıp puan kazanabilirsin.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setActiveSubTab('redesign')}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1C2A24] text-white text-sm font-bold cursor-pointer"
+                >
+                  <span>İlk Tasarımını Oluştur</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {savedDesigns.map((d) => {
+                  const statusLabel =
+                    d.publishStatus === 'yayinda'
+                      ? '✓ Toplulukta Yayında (+60 TP)'
+                      : d.publishStatus === 'incelemede'
+                        ? 'Editör Onayı Bekliyor (+25 TP)'
+                        : 'Kişisel Tasarım';
+                  const statusClass =
+                    d.publishStatus === 'yayinda'
+                      ? 'bg-[#2E7D5B] text-white'
+                      : d.publishStatus === 'incelemede'
+                        ? 'bg-[#E5B869] text-[#141D18]'
+                        : 'bg-[#F4F0E8] text-[#79543B]';
+                  return (
+                    <article
+                      key={d.id}
+                      className="rounded-2xl bg-white border border-[#222321]/12 overflow-hidden flex flex-col justify-between shadow-xs"
+                    >
+                      <div>
+                        <div className="h-44 bg-[#F8F7F4] relative flex items-center justify-center overflow-hidden border-b border-[#222321]/8">
+                          {d.thumbnailDataUrl ? (
+                            <img
+                              src={d.thumbnailDataUrl}
+                              alt={d.plan.title}
+                              className="w-full h-full object-contain p-2"
+                            />
+                          ) : (
+                            <Box className="w-10 h-10 text-[#C5BFA8]" />
+                          )}
+                          <span className={`absolute top-3 left-3 text-[11px] font-bold px-2.5 py-1 rounded-full ${statusClass}`}>
+                            {statusLabel}
+                          </span>
+                        </div>
+                        <div className="p-5 space-y-2">
+                          <div className="text-xs font-mono text-[#79543B]">
+                            {d.furnitureType} · {d.plan.dims.w} × {d.plan.dims.d} × {d.plan.dims.h} mm
+                          </div>
+                          <h3 className="font-editorial text-xl font-bold text-[#1E201D] leading-snug">
+                            {d.plan.title}
+                          </h3>
+                          <p className="text-xs text-[#555752] line-clamp-2">{d.plan.summary}</p>
+                          <div className="text-xs text-[#6B6E68]">
+                            {d.plan.parts.reduce((s, p) => s + p.adet, 0)} parça ·{' '}
+                            {new Date(d.createdAt).toLocaleDateString('tr-TR')}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="p-4 pt-0 space-y-2">
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => onOpenIn3DWorkshop?.(d.id)}
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#1C2A24] text-white text-xs font-bold hover:bg-[#263830] cursor-pointer"
+                          >
+                            <Box className="w-3.5 h-3.5 text-[#E5B869]" />
+                            <span>3B Atölyede Aç</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPlan(d.plan);
+                              setActiveDesignId(d.id);
+                              setFurnitureType(d.furnitureType);
+                              setWidthMm(d.plan.dims.w);
+                              setDepthMm(d.plan.dims.d);
+                              setHeightMm(d.plan.dims.h);
+                              setWoodId(d.plan.woodId);
+                              setPhotoPreview(d.thumbnailDataUrl);
+                              setPhotoThumb(d.thumbnailDataUrl);
+                              setDesignMode(d.designMode);
+                              setActiveSubTab(d.designMode);
+                            }}
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-[#222321]/18 bg-white text-xs font-semibold text-[#1E201D] hover:border-[#D69A4A] cursor-pointer"
+                          >
+                            <span>Planı Geri Aç</span>
+                          </button>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2 pt-1">
+                          {d.publishStatus === 'taslak' && (
+                            <button
+                              type="button"
+                              onClick={() => handleSubmitForReview(d.id, d.plan.title)}
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#79543B] hover:text-[#1C2A24] cursor-pointer"
+                            >
+                              <Send className="w-3.5 h-3.5" />
+                              <span>Editör Onayına Gönder (+25 TP)</span>
+                            </button>
+                          )}
+                          {d.publishStatus === 'incelemede' && (
+                            <button
+                              type="button"
+                              onClick={() => handleApproveCommunityDemo(d.id, d.plan.title)}
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#2E7D5B] hover:underline cursor-pointer"
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <span>Editör Onayı Ver ve Yayınla (+60 TP)</span>
+                            </button>
+                          )}
+                          {d.publishStatus === 'yayinda' && (
+                            <span className="text-xs font-semibold text-[#2E7D5B]">
+                              ✓ Ustanın Defteri'nde yayında
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              deleteCustomDesign(d.id);
+                              setSavedDesigns(loadCustomDesigns());
+                            }}
+                            aria-label="Tasarımı sil"
+                            className="p-1.5 rounded-md text-[#7A7D76] hover:text-[#C8232C] hover:bg-[#FDF2F0] cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
           {/* Left: Photo Upload + 3 Quick Guided Questions */}
           <form
@@ -511,6 +804,49 @@ export function AiRoomDesignerView({
                   )}
                 </div>
 
+                {/* Primary Action Bar: 3B Workshop + Save + Community Review */}
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {onOpenIn3DWorkshop && (
+                    <button
+                      type="button"
+                      onClick={handleOpenCurrentIn3D}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1C2A24] hover:bg-[#263830] text-white text-xs sm:text-sm font-bold cursor-pointer shadow-xs"
+                    >
+                      <Box className="w-4 h-4 text-[#E5B869]" />
+                      <span>3B Mobilya Atölyesinde Aç</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleSaveCurrentPlan}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#F4F0E8] hover:bg-[#EAE3D5] border border-[#D69A4A]/50 text-[#1C2A24] text-xs sm:text-sm font-bold cursor-pointer"
+                  >
+                    {activeDesignId ? (
+                      <>
+                        <Check className="w-4 h-4 text-[#2E7D5B]" />
+                        <span>Tasarımlarımda Kayıtlı</span>
+                      </>
+                    ) : (
+                      <>
+                        <Save className="w-4 h-4 text-[#79543B]" />
+                        <span>Tasarımlarıma Kaydet (+30 TP)</span>
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const saved = ensureCurrentPlanSaved();
+                      if (saved) handleSubmitForReview(saved.id, saved.plan.title);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#222321]/16 bg-white hover:border-[#D69A4A] text-[#353733] text-xs font-semibold cursor-pointer"
+                  >
+                    <Send className="w-3.5 h-3.5 text-[#79543B]" />
+                    <span>Editör Onayına Gönder (+25 TP)</span>
+                  </button>
+                </div>
+
                 <div className="rounded-xl bg-[#F8F7F4] p-4 text-sm text-[#353733]">
                   <strong>Mekân ve Tolerans Notu:</strong> {plan.fitNotes}
                 </div>
@@ -644,6 +980,7 @@ export function AiRoomDesignerView({
             )}
           </div>
         </div>
+        )}
       </div>
     </div>
   );

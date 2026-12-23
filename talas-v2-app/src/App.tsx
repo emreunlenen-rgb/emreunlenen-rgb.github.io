@@ -79,7 +79,7 @@ type ActiveRoute =
   | {view: 'landing'}
   | {view: 'home'}
   | {view: 'ogren'}
-  | {view: 'mobilya'}
+  | {view: 'mobilya'; customDesignId?: string | null}
   | {view: 'tasarla'}
   | {view: 'sozluk'}
   | {view: 'atolye'; tab?: 'maliyet' | 'pafta' | 'defter'; modelId?: string | null}
@@ -654,6 +654,9 @@ export default function App() {
               setEquipmentFirstTime(false);
               setEquipmentModalOpen(true);
             }}
+            onOpenIn3DWorkshop={(designId) =>
+              navigate({view: 'mobilya', customDesignId: designId})
+            }
             onSendCustomPartsToWorkbench={(parts, woodId) => {
               setCustomPlan({parts, woodId});
               navigate({view: 'atolye', tab: 'pafta'});
@@ -665,6 +668,7 @@ export default function App() {
           <FurnitureLibraryView
             ustalik={ustalik}
             experienceMode={experienceMode}
+            initialCustomDesignId={route.customDesignId ?? null}
             onChangeExperienceMode={handleSelectExperience}
             onSendToWorkbench={(modelId) =>
               navigate({view: 'atolye', tab: 'maliyet', modelId})
@@ -680,6 +684,9 @@ export default function App() {
             initialModelId={route.modelId ?? null}
             customParts={customPlan?.parts ?? null}
             customWoodId={customPlan?.woodId ?? null}
+            onOpenIn3DWorkshop={(designId) =>
+              navigate({view: 'mobilya', customDesignId: designId})
+            }
           />
         )}
 

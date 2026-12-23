@@ -29,6 +29,7 @@ export const TRACKED_LOCAL_KEYS = [
   'talas.exp_mode.v2',
   'talas.user_equipment.v1',
   'talas.user_equipment_onboarded.v1',
+  'talas.custom_designs.v1',
 ] as const;
 
 const ROLLBACK_KEY = 'talas.migration.rollback.v2';

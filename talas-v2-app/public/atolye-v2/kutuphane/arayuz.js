@@ -922,12 +922,87 @@ window.TALAS.kutuphaneUI = (function(){
   const topLift = (activeStep === 8 && !topSolid) ? 16 : exp;
   const frameExp = (activeStep === 6 && !frameSolid) ? 10 : exp;
 
-  const S = item.category === 'tezgah' ? (d.w > 2000 ? 0.078 : 0.092) : (item.category === 'kanepe' ? 0.088 : (item.category === 'masa' ? (d.w > 1800 ? 0.082 : 0.098) : 0.138));
+  const S = item.category === 'ozel'
+   ? Math.min(0.11, 145 / Math.max(800, d.w, d.h))
+   : (item.category === 'tezgah' ? (d.w > 2000 ? 0.078 : 0.092) : (item.category === 'kanepe' ? 0.088 : (item.category === 'masa' ? (d.w > 1800 ? 0.082 : 0.098) : 0.138)));
   const W = d.w * S, D = d.d * S, H = d.h * S;
   const callouts = [];
 
-  // Tezgahlar & Istasyonlar (MATRIX TZ-01..TZ-08) 3B gorunumu
-  if(item.category === 'tezgah' && window.TALAS.tezgahlar && window.TALAS.tezgahlar.modeller && typeof window.TALAS.tezgahlar.modeller.renderStation3D === 'function'){
+  // Fotoğraftan Tasarla / Kendi Tasarımlarım parametrik 3B oluşturucu
+  if(item.category === 'ozel'){
+   const ft = String(item.furnitureType || item.name || '').toLocaleLowerCase('tr-TR');
+   const t = Math.max(1.6, ((item.parts[0] && item.parts[0].kalinlik) || 18) * S);
+   const isTable = /masa|sehpa/.test(ft);
+   const isSofa = /kanepe|koltuk/.test(ft);
+   if(isTable){
+    const legT = Math.max(3.6, 58 * S);
+    const topT = Math.max(2.2, 28 * S);
+    const legH = Math.max(12, H - topT);
+    const lx = W / 2 - legT * 1.15, lz = D / 2 - legT * 1.15;
+    if(showFrame){
+     [[-lx, -lz], [lx, -lz], [-lx, lz], [lx, lz]].forEach(([x, z]) => {
+      activeScene.box(x + Math.sign(x) * frameExp * 0.4, benchY + legH / 2, z, legT, legH, legT, fMat, stage);
+     });
+    }
+    if(showBrace){
+     const apH = Math.max(4.5, 80 * S), apT = Math.max(1.5, 22 * S);
+     const apY = benchY + legH - apH / 2 - 0.6;
+     activeScene.box(0, apY, lz, lx * 2 - legT, apH, apT, bMat, stage);
+     activeScene.box(0, apY, -lz, lx * 2 - legT, apH, apT, bMat, stage);
+     activeScene.box(-lx, apY, 0, apT, apH, lz * 2 - legT, bMat, stage);
+     activeScene.box(lx, apY, 0, apT, apH, lz * 2 - legT, bMat, stage);
+    }
+    if(showTop){
+     activeScene.box(0, benchY + legH + topT / 2 + topLift, 0, W, topT, D, tMat, stage);
+    }
+   }else if(isSofa){
+    const legT = Math.max(3.4, 54 * S);
+    const seatH = H * 0.48;
+    const lx = W / 2 - legT, lz = D / 2 - legT;
+    if(showFrame){
+     [[-lx, -lz], [lx, -lz], [-lx, lz], [lx, lz]].forEach(([x, z]) => {
+      activeScene.box(x + Math.sign(x) * frameExp * 0.35, benchY + H * 0.42, z, legT, H * 0.84, legT, fMat, stage);
+     });
+     activeScene.box(-lx, benchY + H * 0.72, 0, legT * 0.9, legT * 0.7, D, fMat, stage);
+     activeScene.box(lx, benchY + H * 0.72, 0, legT * 0.9, legT * 0.7, D, fMat, stage);
+    }
+    if(showBrace){
+     activeScene.box(0, benchY + seatH * 0.72, lz, W - legT * 2, legT * 1.1, legT * 0.75, bMat, stage);
+     activeScene.box(0, benchY + seatH * 0.72, -lz, W - legT * 2, legT * 1.1, legT * 0.75, bMat, stage);
+     activeScene.box(0, benchY + H * 0.72, -lz, W - legT * 2, H * 0.44, t, bWoodMat, stage);
+    }
+    if(showTop){
+     const cushionMat = 0xe8e0d2;
+     activeScene.box(0, benchY + seatH + topLift, 1.5, W - legT * 2.2, Math.max(8, H * 0.19), D - legT * 2.2, cushionMat, stage);
+     activeScene.box(0, benchY + seatH + H * 0.24 + topLift, -lz + Math.max(6, D * 0.16), W - legT * 2.4, Math.max(12, H * 0.32), Math.max(6, D * 0.18), cushionMat, stage);
+    }
+   }else{
+    // Kitaplık, TV Ünitesi, Duvar Rafı, Portmanto, Komodin
+    const innerW = Math.max(10, W - 2 * t);
+    const isLow = H < 62;
+    if(showFrame){
+     activeScene.box(-W / 2 + t / 2 - frameExp * 0.4, benchY + H / 2, 0, t, H, D, fMat, stage);
+     activeScene.box(W / 2 - t / 2 + frameExp * 0.4, benchY + H / 2, 0, t, H, D, fMat, stage);
+     activeScene.box(0, benchY + t / 2, 0, innerW, t, D, fMat, stage);
+    }
+    if(showBrace){
+     const shelfPart = item.parts.find(p => /raf/i.test(p.ad));
+     const shelfCount = shelfPart ? Math.min(6, Math.max(1, shelfPart.adet)) : (isLow ? 1 : Math.max(2, Math.min(5, Math.round(d.h / 360))));
+     for(let si = 1; si <= shelfCount; si++){
+      const sy = benchY + (H - t) * (si / (shelfCount + 1));
+      activeScene.box(0, sy, 0, innerW, t, Math.max(4, D - 0.6), bWoodMat, stage);
+     }
+     if(isLow && d.w >= 900){
+      activeScene.box(0, benchY + H / 2, 0, t, Math.max(4, H - 2 * t), Math.max(4, D - 1), bMat, stage);
+     }
+     activeScene.box(0, benchY + H * 0.82, -D / 2 + t / 2, innerW, Math.max(4, 70 * S), t * 0.9, bMat, stage);
+    }
+    if(showTop){
+     activeScene.box(0, benchY + H - t / 2 + topLift, 0, W, t, D, tMat, stage);
+    }
+   }
+   callouts.push({ pos: [0, benchY + H + 8, 0], title: item.name, sub: d.w + ' × ' + d.d + ' × ' + d.h + ' mm', tone: 'info' });
+  }else if(item.category === 'tezgah' && window.TALAS.tezgahlar && window.TALAS.tezgahlar.modeller && typeof window.TALAS.tezgahlar.modeller.renderStation3D === 'function'){
    window.TALAS.tezgahlar.modeller.renderStation3D(activeScene, item, {
     showFrame, showBrace, showTop, fMat, bMat, tMat, topLift, frameExp, benchY, scale:.1
    });
@@ -2097,6 +2172,13 @@ window.TALAS.kutuphaneUI = (function(){
   hostEl = appElement;
   sheetEl = sheetElement;
   selectedId = null;
+  try{
+   const qCustom = new URLSearchParams(window.location.search).get('customDesign');
+   if(qCustom && window.TALAS.kutuphane && window.TALAS.kutuphane.getById(qCustom)){
+    selectedId = qCustom;
+    activeStep = 0; measuredPartIdx = 0; stepDone = {}; exploded = 0;
+   }
+  }catch(_){}
   render();
  }
 
