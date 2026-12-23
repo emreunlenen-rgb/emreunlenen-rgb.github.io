@@ -234,7 +234,10 @@ export function UniversalDeviceStudio({
       stopLiveMachineSimulation();
       setPracticeIndex(index);
       setPracticeFeedback(null);
-      setMachineState({...scenario.initialState});
+      setMachineState({
+        ...scenario.initialState,
+        explodedFactor: scenario.initialState.explodedFactor ?? 0,
+      });
       focusCamera(CAMERA_PRESETS[0].position, CAMERA_PRESETS[0].target);
     },
     [curriculum.practiceScenarios, focusCamera, stopLiveMachineSimulation]
@@ -390,6 +393,13 @@ export function UniversalDeviceStudio({
   const activePractice = curriculum.practiceScenarios[practiceIndex];
   const activeExam = curriculum.examQuestions[examIndex];
   const {paramLabels} = curriculum;
+
+  const practiceSetupCheck = useMemo(() => {
+    if (mode !== 'practice' || !activePractice || activePractice.kind !== 'simulation') {
+      return null;
+    }
+    return activePractice.validate(machineState);
+  }, [mode, activePractice, machineState]);
 
   return (
     <div
@@ -1099,6 +1109,17 @@ export function UniversalDeviceStudio({
                       {activePractice.title.replace(/^[^·]+·\s*/, '')}
                     </h3>
                     <p className="text-sm text-[#4E504B] leading-relaxed">{activePractice.brief}</p>
+                    {practiceSetupCheck && !practiceSetupCheck.passed && (
+                      <p className="text-xs text-[#6D4217] bg-[#F8EFE2] border border-[#D69A4A]/45 rounded-md px-3 py-2 leading-relaxed">
+                        Başlangıç ayarları kasıtlı olarak güvensiz. Slayderları görev metnine göre
+                        düzelt; üst şerit anlık değeri, hedef aralığı görevde yazar.
+                      </p>
+                    )}
+                    {practiceSetupCheck?.passed && (
+                      <p className="text-xs text-[#2E4627] bg-[#E9F0E6] border border-[#87917F]/45 rounded-md px-3 py-2">
+                        Kurulum hedeflere uygun — «Dene ve Çalıştır» ile simülasyonu başlatabilirsin.
+                      </p>
+                    )}
                   </div>
 
                   {activePractice.kind === 'simulation' ? (

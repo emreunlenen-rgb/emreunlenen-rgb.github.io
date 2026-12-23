@@ -34,15 +34,10 @@ window.TALAS.kutuphaneUI = (function(){
  function toggleLibraryVisualMode(){
   libraryVisualMode = libraryVisualMode === 'cartoon' ? 'realistic' : 'cartoon';
   saveLibraryVisualMode();
-  const flip = () => {
-   if(selectedId){
-    const item = window.TALAS.kutuphane.getById(selectedId);
-    if(item) renderDetail(item);
-   }else renderCatalog();
-  };
-  if(window.TALAS.catalogMedia && window.TALAS.catalogMedia.loadManifest){
-   window.TALAS.catalogMedia.loadManifest().then(flip).catch(flip);
-  }else flip();
+  if(selectedId){
+   const item = window.TALAS.kutuphane.getById(selectedId);
+   if(item) renderDetail(item);
+  }else renderCatalog();
  }
 
  function libraryVisualToggleBtnHtml(extraClass){
@@ -257,62 +252,7 @@ window.TALAS.kutuphaneUI = (function(){
   if(window.TALAS.catalogMedia && typeof window.TALAS.catalogMedia.renderStudioThumb === 'function'){
    return window.TALAS.catalogMedia.renderStudioThumb(item, { realistic: true });
   }
-  if(item && item.category === 'rig' && window.TALAS.rigRender){
-   return window.TALAS.rigRender.renderThumbnailSvg(item, { realistic: true });
-  }
   return modelThumbnailSvg(item, {realistic: true});
- }
-
- function rigStudioPhotoLayerHtml(item){
-  if(libraryVisualMode !== 'realistic' || !item || item.category !== 'rig') return '';
-  if(!window.TALAS.catalogMedia || !window.TALAS.catalogMedia.rigHasPhoto(item)) return '';
-  const thumb = window.TALAS.catalogMedia.renderStudioThumb(item, { realistic: true });
-  return '<div id="lib-rig-photo-layer" class="lib-rig-photo-layer" style="position:absolute;left:8px;right:8px;top:44px;bottom:8px;z-index:6;display:flex;align-items:center;justify-content:center;pointer-events:none">' +
-   '<div style="width:100%;max-width:640px">' + thumb + '</div></div>';
- }
-
- function renderRigRealisticPhoto3D(item){
-  const T = window.THREE;
-  const cm = window.TALAS.catalogMedia;
-  if(!activeScene || !cm || !T) return false;
-  const paths = cm.candidatePaths(item);
-  const url = paths[0];
-  if(!url) return false;
-  const stage = activeScene.stage;
-  const benchY = 78;
-  activeScene.clearStage();
-  if(activeScene.setBackdropMode) activeScene.setBackdropMode('studio');
-  if(activeScene.showBench) activeScene.showBench(false);
-  const floor = activeScene.box(0, benchY - 0.5, 0, 200, 1, 140, activeScene.mats.darkMetal, stage);
-  if(floor && floor.material) floor.material.color.setHex(0xe8e4dc);
-  const loader = new T.TextureLoader();
-  loader.load(url, tex => {
-   if(T.SRGBColorSpace) tex.colorSpace = T.SRGBColorSpace;
-   tex.anisotropy = Math.min(8, activeScene.renderer?.capabilities?.getMaxAnisotropy?.() || 4);
-   const mat = new T.MeshStandardMaterial({ map: tex, roughness: 0.62, metalness: 0.04 });
-   const planeW = 95;
-   const planeH = planeW * 0.75;
-   const mesh = new T.Mesh(new T.PlaneGeometry(planeW, planeH), mat);
-   mesh.position.set(0, benchY + planeH * 0.48, 0);
-   stage.add(mesh);
-   const shadow = activeScene.box(0, benchY + 0.2, 6, planeW * 0.82, 0.35, planeH * 0.22, activeScene.mats.cutLine, stage);
-   if(shadow && shadow.material){ shadow.material.transparent = true; shadow.material.opacity = 0.22; }
-   activeScene.setCallouts([{
-    pos: [0, benchY + planeH + 14, 0],
-    title: item.code + ' · ' + item.name,
-    sub: (item.rigSegmentLabel || 'Rig') + ' · Stüdyo fotoğrafı',
-    tone: 'info'
-   }]);
-   activeScene.focus({ x: 0, y: benchY + planeH * 0.45, z: 0, dist: 168, angle: 0.48, elev: 0.3 });
-   activeScene.render();
-  }, undefined, () => {
-   if(window.TALAS.rigRender) window.TALAS.rigRender.render3D(activeScene, item, {
-    stage, benchY, wood: activeScene.mats.pine, ghostMat: activeScene.mats.ghostTarget,
-    S: Math.min(0.26, 200 / Math.max(120, item.dims.w, item.dims.d, item.dims.h)), d: item.dims,
-    activeStep, topSolid: true, frameSolid: true
-   });
-  });
-  return true;
  }
 
  function modelThumbnailSvg(item, opts){
@@ -1109,82 +1049,145 @@ window.TALAS.kutuphaneUI = (function(){
   activeScene.render();
  }
 
+ function partUsesKavelaJoinery(p){
+  return /Ø8|kavela/i.test(p.baglanti || '') && !/^P/i.test(p.kod || '');
+ }
+ function partNeedsAngleCut(p){
+  const a = (p.aciSol || '').trim();
+  return a.length > 0 && !/^90°(\s|\(|$)/.test(a);
+ }
+ function partAppliesToBenchPrepStep(p, step){
+  if(step === 3 || step === 5) return partUsesKavelaJoinery(p);
+  if(step === 4) return partNeedsAngleCut(p);
+  return false;
+ }
+ function benchPrepPartIndices(item, step){
+  return item.parts.map((p, idx) => (partAppliesToBenchPrepStep(p, step) ? idx : -1)).filter(i => i >= 0);
+ }
+ function ensureBenchPrepPartIdx(item, step){
+  const eligible = benchPrepPartIndices(item, step);
+  if(!eligible.length) return;
+  if(!eligible.includes(measuredPartIdx)) measuredPartIdx = eligible[0];
+ }
+ function benchPrepDims(p, sc){
+  const bw = Math.max(14, p.boy * sc);
+  const bd = Math.max(5, Math.min(28, p.en * sc));
+  const bh = Math.max(2.0, Math.min(6.0, p.kalinlik * sc));
+  return { bw, bd, bh };
+ }
+ function drawBenchPrepPart(p, layout, stage, wood, braceWood, stackN, drawFn){
+  const { bw, bd, bh, ox, oz, benchY } = layout;
+  const y = benchY + bh / 2;
+  const xCenter = ox + bw / 2;
+  const mat = /^K/i.test(p.kod) ? braceWood : wood;
+  const n = Math.min(stackN, Math.max(1, p.adet));
+  for(let k = 0; k < n; k++){
+   activeScene.box(xCenter, y + k * (bh + 0.3), oz, bw, bh, bd, mat, stage);
+  }
+  drawFn({ bw, bd, bh, xCenter, y, oz, n });
+ }
+
  // ADIM 3 (Yatay Freze / Delikler), ADIM 4 (Aci / Verev Kesimi), ADIM 5 (Kavela Takma)
  function renderBenchPrep3D(item, wood, braceWood){
   const stage = activeScene.stage;
   const benchY = 80;
   const callouts = [];
   const isDone = !!stepDone[activeStep];
+  ensureBenchPrepPartIdx(item, activeStep);
+  const eligible = benchPrepPartIndices(item, activeStep);
+  const activeIdx = eligible.length
+   ? (eligible.includes(measuredPartIdx) ? measuredPartIdx : eligible[0])
+   : Math.max(0, Math.min(item.parts.length - 1, measuredPartIdx));
+  const curP = item.parts[activeIdx];
   const maxBoy = Math.max(...item.parts.map(p => p.boy));
-  const sc = Math.min(0.105, 180 / Math.max(400, maxBoy));
+  const rulerXMm = Math.ceil(Math.max(400, maxBoy + 40) / 100) * 100;
+  const sc = Math.min(0.105, 182 / Math.max(500, rulerXMm));
+  const ox = -104;
+  const oz = 34;
+  const activeLayout = { benchY, ox, oz, ...benchPrepDims(curP, sc) };
 
-  let curZ = -48;
-  item.parts.forEach((p, idx) => {
-   const bw = Math.max(14, p.boy * sc);
-   const bd = Math.max(5, Math.min(22, p.en * sc));
-   const bh = Math.max(2.0, Math.min(5.2, p.kalinlik * sc));
-   const y = benchY + bh / 2;
-   const xCenter = -102 + bw / 2;
-   const mat = /^K/i.test(p.kod) ? braceWood : wood;
-   const stackN = Math.min(3, p.adet);
-
-   for(let k = 0; k < stackN; k++){
-    activeScene.box(xCenter, y + k * (bh + 0.3), curZ, bw, bh, bd, mat, stage);
+  const addKavelaHoles = ({ bw, bd, bh, xCenter, y, oz: zPos, n }, doneVisual) => {
+   const holeZ = Math.max(0.28, bd * 0.32);
+   for(const sx of [-1, 1]){
+    const endX = xCenter + sx * (bw / 2 + 0.12);
+    for(const side of [-1, 1]){
+     const hole = activeScene.cyl(endX, y + bh * 0.12, zPos + side * holeZ, 0.65, 0.65, Math.min(0.75, bd * 0.35), doneVisual ? activeScene.mats.darkMetal : activeScene.mats.cutLine, stage, 14);
+     hole.rotation.z = Math.PI / 2;
+    }
    }
+   callouts.push({
+    pos: [xCenter + bw * 0.42, y + n * bh + 5, zPos],
+    title: doneVisual ? 'Ø8 Delikler Açıldı ✓' : 'Yatay Freze · Ø8×22 mm',
+    sub: curP.kod + ' · Karşılıklı kavela yuvaları',
+    tone: doneVisual ? 'ok' : 'warn'
+   });
+  };
 
+  if(partAppliesToBenchPrepStep(curP, activeStep)){
    if(activeStep === 3){
-    // Yatay freze / kavela delikleri
-    for(const sx of [-1, 1]){
-     const endX = xCenter + sx * (bw / 2 + 0.15);
-     for(const fz of [-0.24, 0.24]){
-      const hole = activeScene.cyl(endX, y + bh * 0.1, curZ + bd * fz, 0.65, 0.65, 0.6, isDone ? activeScene.mats.darkMetal : activeScene.mats.cutLine, stage, 14);
-      hole.rotation.z = Math.PI / 2;
-     }
-    }
-    if(idx === 0){
-     callouts.push({
-      pos: [xCenter + bw / 2, y + stackN * bh + 5, curZ],
-      title: isDone ? 'Ø8 Delikler Açıldı ✓' : 'Yatay Freze · Ø8×22 mm',
-      sub: 'Karşılıklı kavela yuvaları',
-      tone: isDone ? 'ok' : 'warn'
-     });
-    }
+    drawBenchPrepPart(curP, activeLayout, stage, wood, braceWood, 1, (geom) => addKavelaHoles(geom, isDone));
    }else if(activeStep === 4){
-    // Aci & verev kesimi (kavelalar takilmadan ONCE yapilir!)
-    const hasAng = p.aciSol && p.aciSol !== '90°';
-    const markerMat = isDone ? activeScene.mats.ok : activeScene.mats.warn;
-    for(const sx of [-1, 1]){
-     const guide = activeScene.box(xCenter + sx * (bw / 2 - 0.8), y + stackN * bh * 0.5 + 0.5, curZ, 0.7, bh * stackN + 2.2, bd + 3, markerMat, stage);
-     if(hasAng) guide.rotation.y = 0.22 * sx;
-    }
-    if((hasAng && callouts.length < 3) || idx === 0){
-     callouts.push({
-      pos: [xCenter + bw * 0.35, y + stackN * bh + 4.5, curZ],
-      title: p.kod + ' · ' + p.aciSol + (isDone ? ' ✓' : ''),
-      sub: p.egim,
-      tone: isDone ? 'ok' : 'warn'
-     });
-    }
-   }else if(activeStep === 5){
-    // Kavela takma (acilar kesildikten SONRA!)
-    const offset = isDone ? 1.3 : 5.5;
-    for(const sx of [-1, 1]){
-     const endX = xCenter + sx * (bw / 2 + offset);
-     for(const fz of [-0.24, 0.24]){
-      const pin = activeScene.cyl(endX, y + bh * 0.1, curZ + bd * fz, 0.58, 0.58, 3.8, isDone ? activeScene.mats.ok : activeScene.mats.warn, stage, 14);
-      pin.rotation.z = Math.PI / 2;
+    drawBenchPrepPart(curP, activeLayout, stage, wood, braceWood, 1, ({ bw, bd, bh, xCenter, y, oz: zPos, n }) => {
+     const markerMat = isDone ? activeScene.mats.ok : activeScene.mats.warn;
+     const tilt = /8°|verev/i.test(curP.aciSol || '') ? 0.2 : 0.35;
+     for(const sx of [-1, 1]){
+      const guide = activeScene.box(xCenter + sx * (bw / 2 - 0.9), y + n * bh * 0.45, zPos, 0.65, bh * n + 2, bd + 2.5, markerMat, stage);
+      guide.rotation.y = tilt * sx;
      }
-    }
-    if(idx === 0){
      callouts.push({
-      pos: [xCenter + bw / 2 + 3, y + stackN * bh + 5, curZ],
-      title: isDone ? 'Ø8×40 Kavelalar Oturdu ✓' : 'Kavelaları Yuvalara Tak',
-      sub: 'Yivli kayın kavela + D3 tutkal',
+      pos: [xCenter + bw * 0.35, y + n * bh + 4.5, zPos],
+      title: curP.kod + ' · ' + curP.aciSol + (isDone ? ' ✓' : ''),
+      sub: curP.egim,
       tone: isDone ? 'ok' : 'warn'
      });
-    }
+    });
+   }else if(activeStep === 5){
+    drawBenchPrepPart(curP, activeLayout, stage, wood, braceWood, 1, ({ bw, bd, bh, xCenter, y, oz: zPos, n }) => {
+     const holeZ = Math.max(0.28, bd * 0.32);
+     const offset = isDone ? 1.1 : 4.8;
+     for(const sx of [-1, 1]){
+      const endX = xCenter + sx * (bw / 2 + offset);
+      for(const side of [-1, 1]){
+       const pin = activeScene.cyl(endX, y + bh * 0.12, zPos + side * holeZ, 0.58, 0.58, 3.6, isDone ? activeScene.mats.ok : activeScene.mats.warn, stage, 14);
+       pin.rotation.z = Math.PI / 2;
+      }
+     }
+     callouts.push({
+      pos: [xCenter + bw * 0.42 + 2, y + n * bh + 5, zPos],
+      title: isDone ? 'Ø8×40 Kavelalar Oturdu ✓' : 'Kavelaları Yuvalara Tak',
+      sub: curP.kod + ' · Yivli kayın kavela + D3 tutkal',
+      tone: isDone ? 'ok' : 'warn'
+     });
+    });
    }
-   curZ += bd + 8.5;
+  }else{
+   activeScene.setCallouts([{
+    pos: [0, benchY + 18, 0],
+    title: 'Bu adımda işlem yok',
+    sub: 'Listeden kavela / verev gereken parçayı seç',
+    tone: 'warn'
+   }]);
+   activeScene.render();
+   return;
+  }
+
+  let parkZ = -46;
+  item.parts.forEach((p, idx) => {
+   if(idx === activeIdx || !partAppliesToBenchPrepStep(p, activeStep)) return;
+   const dims = benchPrepDims(p, sc * 0.62);
+   const px = 96;
+   const m = activeScene.box(px, benchY + dims.bh / 2, parkZ, dims.bw, dims.bh, dims.bd, /^K/i.test(p.kod) ? braceWood : wood, stage);
+   activeScene.makeDraggable(m, {
+    cursor: 'pointer',
+    onClick: () => {
+     measuredPartIdx = idx;
+     publishWorkshopContext(item);
+     if(window.TALAS.ses) window.TALAS.ses.play('pick');
+     updateLegoCardDom(item);
+     renderFurniture3D(item);
+    }
+   });
+   parkZ += dims.bd + 5;
   });
 
   activeScene.setCallouts(callouts.slice(0, 4));
@@ -1276,14 +1279,11 @@ window.TALAS.kutuphaneUI = (function(){
   const W = d.w * S, D = d.d * S, H = d.h * S;
   const callouts = [];
 
-  if(item.category === 'rig'){
-   if(libraryVisualMode === 'realistic' && renderRigRealisticPhoto3D(item)) return;
-   if(window.TALAS.rigRender){
-    window.TALAS.rigRender.render3D(activeScene, item, {
-     stage, benchY, wood, ghostMat: ghostMat, S, d, activeStep, topSolid, frameSolid
-    });
-    return;
-   }
+  if(item.category === 'rig' && window.TALAS.rigRender){
+   window.TALAS.rigRender.render3D(activeScene, item, {
+    stage, benchY, wood, ghostMat: ghostMat, S, d, activeStep, topSolid, frameSolid
+   });
+   return;
   }
 
   // Fotoğraftan Tasarla / Kendi Tasarımlarım parametrik 3B oluşturucu
@@ -1979,7 +1979,12 @@ window.TALAS.kutuphaneUI = (function(){
   const actionHost = document.getElementById('lego-action-bar');
   if(cardHost){
    const isRulerStep = activeStep === 2;
-   const curP = isRulerStep ? item.parts[Math.max(0, Math.min(item.parts.length - 1, measuredPartIdx))] : null;
+   const isBenchPrepStep = activeStep >= 3 && activeStep <= 5;
+   if(isBenchPrepStep) ensureBenchPrepPartIdx(item, activeStep);
+   const benchEligible = isBenchPrepStep ? benchPrepPartIndices(item, activeStep) : [];
+   const curP = (isRulerStep || isBenchPrepStep)
+    ? item.parts[Math.max(0, Math.min(item.parts.length - 1, measuredPartIdx))]
+    : null;
 
    cardHost.innerHTML =
     '<div class="line" style="justify-content:space-between;align-items:center">' +
@@ -1999,6 +2004,17 @@ window.TALAS.kutuphaneUI = (function(){
         item.parts.map((p, idx) =>
          '<button type="button" class="step-pill-btn' + (idx === measuredPartIdx ? ' active' : '') + '" data-measure-part="' + idx + '">' + esc(p.kod + ' · ' + p.ad) + '</button>'
         ).join('') +
+       '</div>'
+     : isBenchPrepStep && curP
+     ? '<div class="live-readout" style="margin:2px 0">' +
+        '🔧 Tezgâhta: <strong>' + esc(curP.kod + ' · ' + curP.ad) + '</strong> (' + curP.adet + ' adet)<br>' +
+        'Boy: <strong style="color:#6bf0a8">' + fmtCmMm(curP.boy) + '</strong> · En: <strong style="color:#ffd27d">' + fmtCmMm(curP.en) + '</strong> · ' + esc(curP.baglanti || '') +
+       '</div>' +
+       '<div class="lego-parts">' +
+        benchEligible.map(idx => {
+         const p = item.parts[idx];
+         return '<button type="button" class="step-pill-btn' + (idx === measuredPartIdx ? ' active' : '') + '" data-measure-part="' + idx + '">' + esc(p.kod + ' · ' + p.ad) + '</button>';
+        }).join('') +
        '</div>'
      : '<div class="lego-parts">' +
         cur.chips.map(c => '<span class="lego-chip"><b>' + esc(c.qty) + '</b> ' + esc(c.name) + ' <small style="color:#9fc4b2">(' + esc(c.size) + ')</small></span>').join('') +
@@ -2104,7 +2120,7 @@ window.TALAS.kutuphaneUI = (function(){
   activeStep = Math.max(0, Math.min(8, idx));
   if(window.TALAS.ses) window.TALAS.ses.play('tick');
   if(activeScene){
-   if(activeStep === 1 || activeStep === 2){
+   if(activeStep === 1 || activeStep === 2 || (activeStep >= 3 && activeStep <= 5)){
     // Plaka kesimi ve iki duzlemli cetvel olcumunde ust-egimli net tezgah acisina gec!
     activeScene.focus({ x: 0, y: 84, z: 0, dist: 235, angle: 0.08, elev: 1.02 });
    }else{
@@ -2163,7 +2179,6 @@ window.TALAS.kutuphaneUI = (function(){
     '</div>' +
     '<div class="ws-main">' +
      '<div class="ws-view" id="lib-3d-view">' +
-      rigStudioPhotoLayerHtml(item) +
       '<div class="ws-hud" id="lib-hud">' + esc(item.code) + ' · Tam Gösterim</div>' +
       '<div id="lib-equip-strip" style="position:absolute;left:10px;right:10px;top:40px;z-index:5;display:flex;flex-wrap:wrap;gap:5px;max-height:52px;overflow:hidden" aria-label="Bu adımdaki cihazlar"></div>' +
       '<div class="ws-tip">3D modeli 360° döndür · Adım 2’de herhangi bir parçaya tıklayıp iki düzlemli cm/mm cetvelinde ölç</div>' +
@@ -2216,18 +2231,14 @@ window.TALAS.kutuphaneUI = (function(){
          '<p class="box-alert" style="margin-top:8px"><strong>⚠ Güvenlik:</strong> ' + esc(item.safety) + '</p>' +
         '</div>' +
        '</details>' +
-       (function(){
-        let src = item.photoUrl || null;
-        if(!src && item.category === 'rig' && window.TALAS.catalogMedia){
-         src = window.TALAS.catalogMedia.primaryPhotoPath(item);
-        }
-        if(!src) return '';
-        return '<details class="lego-details" open>' +
-         '<summary>📷 Gerçek Görünüm Fotoğrafı</summary>' +
-         '<div style="margin-top:8px">' +
-          '<img src="' + esc(src) + '" alt="' + esc(item.name) + '" style="width:100%;border-radius:8px;display:block;border:1px solid #3c544a;background:#e8e4dc">' +
-         '</div></details>';
-       })() +
+       (item.photoUrl
+        ? '<details class="lego-details">' +
+           '<summary>📷 Referans Fotoğrafı Gör</summary>' +
+           '<div style="margin-top:8px">' +
+            '<img src="' + esc(item.photoUrl) + '" alt="' + esc(item.name) + '" style="width:100%;border-radius:8px;display:block;border:1px solid #3c544a">' +
+           '</div>' +
+          '</details>'
+        : '') +
       '</div>' +
       '<div class="ws-aside-actions">' +
        '<div id="lego-action-bar" style="display:flex;flex-direction:column;gap:6px"></div>' +
@@ -2550,10 +2561,7 @@ window.TALAS.kutuphaneUI = (function(){
     activeStep = 0; measuredPartIdx = 0; stepDone = {}; exploded = 0;
    }
   }catch(_){}
-  const done = () => render();
-  if(window.TALAS.catalogMedia && window.TALAS.catalogMedia.loadManifest){
-   window.TALAS.catalogMedia.loadManifest().then(done).catch(done);
-  }else done();
+  render();
  }
 
  function unmount(){

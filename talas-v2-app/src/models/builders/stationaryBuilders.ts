@@ -181,7 +181,7 @@ export function buildStationaryMachine(ctx: BuilderContext): CustomAnimator | nu
     return null;
   }
 
-  // 9. Sütunlu Matkap
+  // 9. Sütunlu Matkap — tabla eğimi kafayı değil guideGroup'u döndürür; mil quill yukarı-aşağı
   if (/sutunlu-matkap/.test(slug)) {
     place(motorGroup, beveledBox(0.36, 0.05, 0.46, mats.castIronMat, 0.024, 0.005), 0, 0.025, 0);
     place(motorGroup, new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.034, 0.84, 28), mats.chromeMat), 0, 0.46, -0.12);
@@ -194,7 +194,44 @@ export function buildStationaryMachine(ctx: BuilderContext): CustomAnimator | nu
     place(secondaryAdjustGroup, beveledBox(0.05, 0.04, 0.04, mats.secondaryCtrlMat, 0.01, 0.002), 0.12, 0.34, -0.06);
     place(powerGroup, beveledBox(0.085, 0.065, 0.04, mats.powerMat, 0.01, 0.003), -0.11, 0.74, 0.16);
     place(dustGroup, new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.09, 20), mats.dustMat), 0, 0.36, -0.09).rotation.x = Math.PI / 2;
-    return null;
+
+    const {activeHeadPivot, guardPivot: guard, guideGroup: tableGrp, primaryAdjustGroup: depthCrank, secondaryAdjustGroup: tiltKnob} = groups;
+    let spinAngle = 0;
+
+    return (state, dt, simFrame, workpieceGroup, boardOffcut) => {
+      const primaryNorm = THREE.MathUtils.clamp(state.primaryParam / 100, 0, 1);
+      const guideNorm = THREE.MathUtils.clamp(state.guideParam / 100, 0, 1);
+      const running = Boolean(simFrame?.running);
+      const speed = simFrame?.motorSpeedFactor ?? 0;
+
+      activeHeadPivot.rotation.set(0, 0, 0);
+      activeHeadPivot.position.set(0, -primaryNorm * 0.14, 0);
+
+      tableGrp.rotation.set(
+        THREE.MathUtils.degToRad(-state.secondaryParam),
+        0,
+        0
+      );
+      tableGrp.position.set((guideNorm - 0.5) * 0.08, 0.36, 0.06);
+
+      guard.rotation.x = -THREE.MathUtils.degToRad(state.guardRaisedDeg);
+      guard.position.y = THREE.MathUtils.clamp(state.guardRaisedDeg / 45, 0, 1) * 0.1;
+
+      depthCrank.rotation.z = primaryNorm * 0.75;
+      tiltKnob.rotation.x = THREE.MathUtils.degToRad(state.secondaryParam) * 0.35;
+
+      if (running && speed > 0.05) {
+        spinAngle += dt * 18 * speed;
+      }
+      activeSpinner.rotation.z = spinAngle;
+
+      if (running && simFrame && simFrame.particleIntensity > 0.08 && workpieceGroup) {
+        workpieceGroup.visible = true;
+        workpieceGroup.position.set(0, 0.38, 0.06);
+      } else if (workpieceGroup) {
+        workpieceGroup.visible = false;
+      }
+    };
   }
 
   // 9b. Tezgâh Tipi Freze (Spindle Moulder / Router Table — Bosch GTS 254 düzeyinde endüstriyel PBR detay!)
