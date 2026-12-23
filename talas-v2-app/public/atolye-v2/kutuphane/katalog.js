@@ -392,7 +392,7 @@ window.TALAS.kutuphane = (function(){
    subtitle: 'Fotoğraftan kurgulanan 5 ayaklı, çıkıntılı kolçaklı ve sırt panelli masif ceviz kanepe',
    wood: 'Masif ceviz + keten minder (görsel)',
    woodMat: 'dark',
-   photoUrl: 'kutuphane/ornek_kanepe.jpg',
+   photoUrl: 'kutuphane/fotograflar/TK-01.jpg',
    dims: { w: 2240, d: 880, h: 760, seatH: 420, legH: 620, splayDeg: 5 },
    keyAngle: 'Ayak alt konikliği 5° · Çıkıntılı kolçak ucu 15° pah · Gövde 90°',
    joinery: 'Ø10×50 kavela + 5. orta destek ayağı + çift arka ceviz panel',

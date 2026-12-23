@@ -238,20 +238,16 @@ window.TALAS.kutuphaneUI = (function(){
  }
 
  function modelThumbnailForCatalog(item){
-  if(item && item.category === 'rig' && window.TALAS.rigRender){
-   return window.TALAS.rigRender.renderThumbnailSvg(item, { realistic: libraryVisualMode === 'realistic' });
-  }
   if(libraryVisualMode === 'realistic') return modelThumbnailRealistic(item);
+  if(item && item.category === 'rig' && window.TALAS.rigRender){
+   return window.TALAS.rigRender.renderThumbnailSvg(item, { realistic: false });
+  }
   return modelThumbnailSvg(item);
  }
 
  function modelThumbnailRealistic(item){
-  const studioStyle = 'height:136px;border-radius:8px;margin:6px 0;background:linear-gradient(180deg,#eceae4 0%,#e8e6e1 55%,#ddd9d0 100%);display:flex;align-items:flex-end;justify-content:center;padding:10px 12px 14px;position:relative;overflow:hidden';
-  if(item && item.photoUrl){
-   return '<div class="lib-thumb-studio" style="' + studioStyle + '">' +
-    '<img src="' + esc(item.photoUrl) + '" alt="' + esc(item.name) + '" style="max-height:108px;max-width:100%;object-fit:contain;filter:contrast(1.03) saturate(0.96)">' +
-    '<div aria-hidden="true" style="position:absolute;left:12%;right:12%;bottom:10px;height:10px;background:radial-gradient(ellipse,rgba(0,0,0,.18),transparent 70%)"></div>' +
-   '</div>';
+  if(window.TALAS.catalogMedia && typeof window.TALAS.catalogMedia.renderStudioThumb === 'function'){
+   return window.TALAS.catalogMedia.renderStudioThumb(item, { realistic: true });
   }
   return modelThumbnailSvg(item, {realistic: true});
  }
@@ -2370,13 +2366,19 @@ window.TALAS.kutuphaneUI = (function(){
      ? '<section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">' +
        filtered.map(it => {
         const doneLib = window.TALAS.profil && window.TALAS.profil.isLibraryCompleted(it.id);
-        return '<div class="lib-card">' +
+        const realCard = libraryVisualMode === 'realistic';
+        const dimLine = realCard
+         ? '<p class="muted" style="margin:2px 0 0;font-size:11px">Ölçü: '+it.dims.w+'×'+it.dims.d+'×'+it.dims.h+' mm · '+it.parts.reduce((s,p)=>s+p.adet,0)+' parça</p>'
+         : '<p style="margin:0;font:bold 12.5px monospace">'+it.dims.w+' × '+it.dims.d+' × '+it.dims.h+' mm</p>';
+        return '<div class="lib-card'+(realCard ? ' lib-card--realistic' : '')+'">' +
          '<div class="line" style="justify-content:space-between"><span class="tag tag-doc">'+esc(it.category === 'rig' ? (it.rigSegmentLabel || it.categoryLabel) : it.categoryLabel)+'</span>' +
          (doneLib ? '<span class="tag tag-doc" style="background:#2d6f5a;color:#fff">✓ Üretildi (+150 TP)</span>' : '<small>'+esc(it.code)+'</small>') + '</div>' +
          modelThumbnailForCatalog(it) +
          '<h2>'+esc(it.name)+'</h2>' +
-         '<p style="margin:0;font:bold 12.5px monospace">'+it.dims.w+' × '+it.dims.d+' × '+it.dims.h+' mm</p>' +
-         '<p class="muted" style="margin:4px 0 10px">🪵 '+esc(it.wood)+' · '+it.parts.reduce((s,p)=>s+p.adet,0)+' parça</p>' +
+         dimLine +
+         (realCard
+          ? '<p class="muted" style="margin:4px 0 10px">🪵 '+esc(it.wood)+'</p>'
+          : '<p class="muted" style="margin:4px 0 10px">🪵 '+esc(it.wood)+' · '+it.parts.reduce((s,p)=>s+p.adet,0)+' parça</p>') +
          '<button type="button" class="go btn-sm" style="margin-top:auto" data-lib-open="'+esc(it.id)+'">'+(doneLib ? 'Tekrar İncele / Üret →' : 'Adım Adım Yapıma Başla →')+'</button>' +
         '</div>';
        }).join('') +
@@ -2471,6 +2473,7 @@ window.TALAS.kutuphaneUI = (function(){
    render();
    if(savedCatalogScroll > 0) setTimeout(() => window.scrollTo(0, savedCatalogScroll), 0);
   },
-  getSelectedId: () => selectedId
+  getSelectedId: () => selectedId,
+  refresh: () => render()
  };
 })();

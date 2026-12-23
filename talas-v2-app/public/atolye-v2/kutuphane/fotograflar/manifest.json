@@ -1,0 +1,606 @@
+{
+  "generatedAt": "2026-12-23T21:06:43.740Z",
+  "resolution": "2048x1536",
+  "items": [
+    {
+      "code": "TM-01",
+      "id": "kuzey_masa",
+      "name": "Kuzey Çalışma Masası",
+      "category": "mobilya",
+      "dimensions_mm": {
+        "w": 1200,
+        "d": 700,
+        "h": 740
+      },
+      "material": "Masif çam",
+      "file": "public/atolye-v2/kutuphane/fotograflar/TM-01.jpg",
+      "resolution": "2048x1536",
+      "source": "studio_photo"
+    },
+    {
+      "code": "TM-02",
+      "id": "acili_masa",
+      "name": "Açılı İskandinav Masa",
+      "category": "mobilya",
+      "dimensions_mm": {
+        "w": 1400,
+        "d": 780,
+        "h": 740
+      },
+      "material": "Masif huş / dişbudak",
+      "file": "public/atolye-v2/kutuphane/fotograflar/TM-02.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "TM-03",
+      "id": "atolye_masa",
+      "name": "Atölye Yemek Masası",
+      "category": "mobilya",
+      "dimensions_mm": {
+        "w": 1300,
+        "d": 760,
+        "h": 740
+      },
+      "material": "Masif meşe",
+      "file": "public/atolye-v2/kutuphane/fotograflar/TM-03.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "TM-04",
+      "id": "banket_masa",
+      "name": "A-Kirişli Banket Masası",
+      "category": "mobilya",
+      "dimensions_mm": {
+        "w": 2000,
+        "d": 900,
+        "h": 750
+      },
+      "material": "Masif ceviz / akasya",
+      "file": "public/atolye-v2/kutuphane/fotograflar/TM-04.jpg",
+      "resolution": "2048x1536",
+      "source": "studio_photo"
+    },
+    {
+      "code": "TS-01",
+      "id": "citali_sandalye",
+      "name": "Çıtalı Sırtlı Sandalye",
+      "category": "mobilya",
+      "dimensions_mm": {
+        "w": 430,
+        "d": 490,
+        "h": 890
+      },
+      "material": "Masif kayın",
+      "file": "public/atolye-v2/kutuphane/fotograflar/TS-01.jpg",
+      "resolution": "2048x1536",
+      "source": "studio_photo"
+    },
+    {
+      "code": "TS-02",
+      "id": "capraz_sandalye",
+      "name": "Çapraz Sırtlı Sandalye",
+      "category": "mobilya",
+      "dimensions_mm": {
+        "w": 440,
+        "d": 500,
+        "h": 900
+      },
+      "material": "Masif çam",
+      "file": "public/atolye-v2/kutuphane/fotograflar/TS-02.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "TS-03",
+      "id": "hafif_sandalye",
+      "name": "Hafif Atölye Sandalyesi",
+      "category": "mobilya",
+      "dimensions_mm": {
+        "w": 420,
+        "d": 470,
+        "h": 860
+      },
+      "material": "Masif çam",
+      "file": "public/atolye-v2/kutuphane/fotograflar/TS-03.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "TS-04",
+      "id": "yuksek_sandalye",
+      "name": "Yüksek Sırtlı Yemek Sandalyesi",
+      "category": "mobilya",
+      "dimensions_mm": {
+        "w": 430,
+        "d": 495,
+        "h": 930
+      },
+      "material": "Masif meşe",
+      "file": "public/atolye-v2/kutuphane/fotograflar/TS-04.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "TT-01",
+      "id": "basamakli_tabure",
+      "name": "İki Basamaklı Mutfak Taburesi",
+      "category": "mobilya",
+      "dimensions_mm": {
+        "w": 430,
+        "d": 390,
+        "h": 500
+      },
+      "material": "Masif kayın",
+      "file": "public/atolye-v2/kutuphane/fotograflar/TT-01.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "TT-02",
+      "id": "ucgen_tabure",
+      "name": "Üç Ayaklı Üçgen Tabure",
+      "category": "mobilya",
+      "dimensions_mm": {
+        "w": 380,
+        "d": 380,
+        "h": 450
+      },
+      "material": "Masif huş",
+      "file": "public/atolye-v2/kutuphane/fotograflar/TT-02.jpg",
+      "resolution": "2048x1536",
+      "source": "studio_photo"
+    },
+    {
+      "code": "TT-03",
+      "id": "atolye_tabure",
+      "name": "Dört Ayaklı Atölye Taburesi",
+      "category": "mobilya",
+      "dimensions_mm": {
+        "w": 340,
+        "d": 340,
+        "h": 450
+      },
+      "material": "Masif çam",
+      "file": "public/atolye-v2/kutuphane/fotograflar/TT-03.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "TT-04",
+      "id": "bar_tabure",
+      "name": "Yüksek Bar Taburesi",
+      "category": "mobilya",
+      "dimensions_mm": {
+        "w": 410,
+        "d": 440,
+        "h": 910
+      },
+      "material": "Masif meşe",
+      "file": "public/atolye-v2/kutuphane/fotograflar/TT-04.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "TK-01",
+      "id": "ceviz_kanepe",
+      "name": "Ceviz İskeletli Modern Kanepe",
+      "category": "mobilya",
+      "dimensions_mm": {
+        "w": 2240,
+        "d": 880,
+        "h": 760
+      },
+      "material": "Masif ceviz + keten minder (görsel)",
+      "file": "public/atolye-v2/kutuphane/fotograflar/TK-01.jpg",
+      "resolution": "2048x1536",
+      "source": "studio_photo"
+    },
+    {
+      "code": "TZ-01",
+      "id": "tz01_gonye_istasyonu",
+      "name": "Gönye Kesim İstasyonu",
+      "category": "tezgah",
+      "dimensions_mm": {
+        "w": 2400,
+        "d": 700,
+        "h": 900
+      },
+      "material": "18 mm huş kontrplak + 60×60 çam karkas",
+      "file": "public/atolye-v2/kutuphane/fotograflar/TZ-01.jpg",
+      "resolution": "2048x1536",
+      "source": "studio_photo"
+    },
+    {
+      "code": "TZ-02",
+      "id": "tz02_moduler_raf",
+      "name": "Modüler Arka Raf",
+      "category": "tezgah",
+      "dimensions_mm": {
+        "w": 2000,
+        "d": 500,
+        "h": 2000
+      },
+      "material": "18 mm huş kontrplak + 45×70 çam dikme",
+      "file": "public/atolye-v2/kutuphane/fotograflar/TZ-02.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "TZ-03",
+      "id": "tz03_elektronik_tezgahi",
+      "name": "İ03 Elektronik Tezgâhı",
+      "category": "tezgah",
+      "dimensions_mm": {
+        "w": 1400,
+        "d": 700,
+        "h": 900
+      },
+      "material": "18 mm çam + 18 mm huş üst tabla · 80×80 ayak · 50×100 kayıt · 18 mm çam alt tabla",
+      "file": "public/atolye-v2/kutuphane/fotograflar/TZ-03.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "TZ-04",
+      "id": "tz04_testere_sehpasi",
+      "name": "Mobil Tezgâh Testere Sehpası",
+      "category": "tezgah",
+      "dimensions_mm": {
+        "w": 800,
+        "d": 1200,
+        "h": 860
+      },
+      "material": "18 mm huş kontrplak + 60×60 çam iskelet",
+      "file": "public/atolye-v2/kutuphane/fotograflar/TZ-04.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "TZ-05",
+      "id": "tz05_planya_sehpasi",
+      "name": "Planya Sehpası",
+      "category": "tezgah",
+      "dimensions_mm": {
+        "w": 800,
+        "d": 1050,
+        "h": 850
+      },
+      "material": "18 mm huş kontrplak + 60×60 masif çam iskelet",
+      "file": "public/atolye-v2/kutuphane/fotograflar/TZ-05.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "TZ-06",
+      "id": "tz06_toz_emis",
+      "name": "Toz Emiş İstasyonu",
+      "category": "tezgah",
+      "dimensions_mm": {
+        "w": 650,
+        "d": 650,
+        "h": 900
+      },
+      "material": "18 mm huş kontrplak + 45×60 çam dikme",
+      "file": "public/atolye-v2/kutuphane/fotograflar/TZ-06.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "TZ-07",
+      "id": "tz07_freze_el_aletleri",
+      "name": "Freze ve El Aletleri Tezgâhı",
+      "category": "tezgah",
+      "dimensions_mm": {
+        "w": 1450,
+        "d": 650,
+        "h": 900
+      },
+      "material": "24 mm huş kontrplak üst tabla + 60×60 çam karkas",
+      "file": "public/atolye-v2/kutuphane/fotograflar/TZ-07.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "TZ-08",
+      "id": "tz08_merkez_ada",
+      "name": "Merkez Montaj Adası",
+      "category": "tezgah",
+      "dimensions_mm": {
+        "w": 1800,
+        "d": 850,
+        "h": 880
+      },
+      "material": "36 mm (2×18) huş kontrplak üst tabla + 80×80 çam ayak + 50×100 kayıt",
+      "file": "public/atolye-v2/kutuphane/fotograflar/TZ-08.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "RG-K01",
+      "id": "crosscut_fence",
+      "name": "Gönye Yardımcı Siperi",
+      "category": "rig",
+      "dimensions_mm": {
+        "w": 700,
+        "d": 110,
+        "h": 95
+      },
+      "material": "18 mm MDF + T-kanal + kelebek somun",
+      "file": "public/atolye-v2/kutuphane/fotograflar/RG-K01.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "RG-K02",
+      "id": "rip_sled",
+      "name": "Enine Kesim Kızağı (Crosscut Sled)",
+      "category": "rig",
+      "dimensions_mm": {
+        "w": 680,
+        "d": 520,
+        "h": 110
+      },
+      "material": "18 mm huş kontrplak + sert ağaç kızak çıtası",
+      "file": "public/atolye-v2/kutuphane/fotograflar/RG-K02.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "RG-K03",
+      "id": "miter_jig",
+      "name": "45° Gönye Kesim Kutusu & Aparatı",
+      "category": "rig",
+      "dimensions_mm": {
+        "w": 460,
+        "d": 240,
+        "h": 90
+      },
+      "material": "18 mm huş kontrplak + kayın dayama",
+      "file": "public/atolye-v2/kutuphane/fotograflar/RG-K03.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "RG-D01",
+      "id": "dowel_jig",
+      "name": "Kavela Delme Kılavuz Bloğu",
+      "category": "rig",
+      "dimensions_mm": {
+        "w": 180,
+        "d": 65,
+        "h": 75
+      },
+      "material": "Masif huş / kayın blok + çelik burç (6/8/10 mm)",
+      "file": "public/atolye-v2/kutuphane/fotograflar/RG-D01.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "RG-M01",
+      "id": "assembly_square",
+      "name": "90° L-Gönye Montaj Çerçevesi",
+      "category": "rig",
+      "dimensions_mm": {
+        "w": 300,
+        "d": 300,
+        "h": 36
+      },
+      "material": "2×18 mm MDF / huş kontrplak lamine",
+      "file": "public/atolye-v2/kutuphane/fotograflar/RG-M01.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "RG-G01",
+      "id": "push_block",
+      "name": "Güvenli İtme Takozu & Çubuğu",
+      "category": "rig",
+      "dimensions_mm": {
+        "w": 340,
+        "d": 45,
+        "h": 135
+      },
+      "material": "18 mm huş kontrplak + kaymaz taban pedi",
+      "file": "public/atolye-v2/kutuphane/fotograflar/RG-G01.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "RG-K04",
+      "id": "taper_jig",
+      "name": "Konik Ayak Kesim Aparatı (Taper Jig)",
+      "category": "rig",
+      "dimensions_mm": {
+        "w": 780,
+        "d": 220,
+        "h": 85
+      },
+      "material": "18 mm huş kontrplak + 2 adet mandallı işkence",
+      "file": "public/atolye-v2/kutuphane/fotograflar/RG-K04.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "RG-K05",
+      "id": "tenon_jig",
+      "name": "Zıvana Dik Kesim Kızağı (Tenon Jig)",
+      "category": "rig",
+      "dimensions_mm": {
+        "w": 320,
+        "d": 280,
+        "h": 310
+      },
+      "material": "18 mm huş kontrplak + destek üçgeni + dikey işkence",
+      "file": "public/atolye-v2/kutuphane/fotograflar/RG-K05.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "RG-F01",
+      "id": "router_circle_jig",
+      "name": "Freze Daire & Kavis Pergeli",
+      "category": "rig",
+      "dimensions_mm": {
+        "w": 560,
+        "d": 180,
+        "h": 18
+      },
+      "material": "12 mm huş kontrplak + pirinç merkez pimi",
+      "file": "public/atolye-v2/kutuphane/fotograflar/RG-F01.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "RG-F02",
+      "id": "dado_jig",
+      "name": "Ayarlı Kanal (Dado) Freze Şablonu",
+      "category": "rig",
+      "dimensions_mm": {
+        "w": 820,
+        "d": 240,
+        "h": 36
+      },
+      "material": "18 mm huş kontrplak + paralel kayıt kılavuzları",
+      "file": "public/atolye-v2/kutuphane/fotograflar/RG-F02.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "RG-G02",
+      "id": "featherboard",
+      "name": "Tarak Baskı Aparatı (Featherboard)",
+      "category": "rig",
+      "dimensions_mm": {
+        "w": 260,
+        "d": 140,
+        "h": 24
+      },
+      "material": "Masif kayın / dişbudak + T-cıvata",
+      "file": "public/atolye-v2/kutuphane/fotograflar/RG-G02.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "RG-M02",
+      "id": "clamping_caul",
+      "name": "Kavisli Tutkal Baskı Çıtası (Clamping Caul)",
+      "category": "rig",
+      "dimensions_mm": {
+        "w": 920,
+        "d": 65,
+        "h": 55
+      },
+      "material": "Masif meşe / kayın + düşük sürtünmeli bant",
+      "file": "public/atolye-v2/kutuphane/fotograflar/RG-M02.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "RG-M03",
+      "id": "bench_hook",
+      "name": "El Testeresi Tezgâh Kancası (Bench Hook)",
+      "category": "rig",
+      "dimensions_mm": {
+        "w": 320,
+        "d": 240,
+        "h": 48
+      },
+      "material": "18 mm huş kontrplak + masif kayın dayama çıtası",
+      "file": "public/atolye-v2/kutuphane/fotograflar/RG-M03.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "RG-M04",
+      "id": "shooting_board",
+      "name": "El Planyası Alın Düzeltme Tablası",
+      "category": "rig",
+      "dimensions_mm": {
+        "w": 540,
+        "d": 310,
+        "h": 54
+      },
+      "material": "18 mm huş kontrplak + masif meşe 90° dayama",
+      "file": "public/atolye-v2/kutuphane/fotograflar/RG-M04.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "RG-K06",
+      "id": "spline_jig",
+      "name": "45° Köşe Kama (Spline) Kesim Kızağı",
+      "category": "rig",
+      "dimensions_mm": {
+        "w": 420,
+        "d": 280,
+        "h": 240
+      },
+      "material": "18 mm huş kontrplak + V-beşik destek",
+      "file": "public/atolye-v2/kutuphane/fotograflar/RG-K06.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "RG-D02",
+      "id": "drill_press_table",
+      "name": "Sütunlu Matkap Yardımcı Tablası",
+      "category": "rig",
+      "dimensions_mm": {
+        "w": 520,
+        "d": 340,
+        "h": 72
+      },
+      "material": "24 mm huş kontrplak + T-kanal + değiştirilebilir göbek",
+      "file": "public/atolye-v2/kutuphane/fotograflar/RG-D02.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "RG-K07",
+      "id": "box_joint_jig",
+      "name": "Parmak Geçme (Box Joint) Kızağı",
+      "category": "rig",
+      "dimensions_mm": {
+        "w": 480,
+        "d": 260,
+        "h": 145
+      },
+      "material": "18 mm huş kontrplak + kayın indeks dişi",
+      "file": "public/atolye-v2/kutuphane/fotograflar/RG-K07.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "RG-F03",
+      "id": "mortise_guide",
+      "name": "Zıvana Yuvası (Mortise) Freze Şablonu",
+      "category": "rig",
+      "dimensions_mm": {
+        "w": 360,
+        "d": 140,
+        "h": 85
+      },
+      "material": "18 mm huş kontrplak + merkezleme pimleri",
+      "file": "public/atolye-v2/kutuphane/fotograflar/RG-F03.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    },
+    {
+      "code": "RG-G03",
+      "id": "outfeed_roller",
+      "name": "Ayarlanabilir Çıkış Destek Sehpası",
+      "category": "rig",
+      "dimensions_mm": {
+        "w": 540,
+        "d": 420,
+        "h": 860
+      },
+      "material": "60×60 çam ayak + 18 mm huş teleskopik başlık",
+      "file": "public/atolye-v2/kutuphane/fotograflar/RG-G03.jpg",
+      "resolution": "2048x1536",
+      "source": "parametric_render"
+    }
+  ]
+}
