@@ -1,0 +1,25 @@
+{
+  "title": "Site açılış görselleri",
+  "aspectRatio": "16:9",
+  "resolution": "1920x1080",
+  "items": [
+    {
+      "id": "01",
+      "file": "SITE-ACILIS-01.jpg",
+      "theme": "physical_workshop",
+      "caption": "Gerçek mobilya atölyesi"
+    },
+    {
+      "id": "02",
+      "file": "SITE-ACILIS-02.jpg",
+      "theme": "workshop_to_digital",
+      "caption": "Atölyeden dijitale geçiş"
+    },
+    {
+      "id": "03",
+      "file": "SITE-ACILIS-03.jpg",
+      "theme": "digital_cad_studio",
+      "caption": "Dijital CAD atölye"
+    }
+  ]
+}

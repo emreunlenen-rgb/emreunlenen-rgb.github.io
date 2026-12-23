@@ -16,7 +16,6 @@ import {
   ALL_PRODUCTS,
   ALL_TYPES,
   CATALOG_CATEGORIES,
-  HERO_WORKSHOP_IMAGE,
   getCategoryBySlug,
   getProductBySlug,
   type CategoryEntry,
@@ -54,6 +53,7 @@ import {CategoryBlueprintVisual} from './components/CategoryBlueprintVisual';
 import {FurnitureLibraryView} from './components/FurnitureLibraryView';
 import {GlossaryView} from './components/GlossaryView';
 import {LandingPageView} from './components/LandingPageView';
+import {SiteAcilisHero} from './components/SiteAcilisHero';
 import {OgrenMasteryView} from './components/OgrenMasteryView';
 import {ProductThumbnail} from './components/ProductThumbnail';
 import {UniversalDeviceStudio} from './components/UniversalDeviceStudio';
@@ -978,16 +978,10 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Right Studio Photograph Showcase */}
-                <div className="lg:col-span-6 relative rounded-lg overflow-hidden border border-[#222321]/12 bg-[#2B2C29] min-h-[300px]">
-                  <img
-                    src={toRelativeAsset(HERO_WORKSHOP_IMAGE)}
-                    alt="TALAŞ modern İskandinav ahşap işleme atölyesi"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover lg:h-full"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#222321]/80 via-[#222321]/15 to-transparent" />
-                  <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4 text-[#F4F0E8]">
+                {/* Right: 16:9 açılış görselleri (atölye → dijital CAD) */}
+                <div className="lg:col-span-6 relative min-h-[300px]">
+                  <SiteAcilisHero variant="card" className="h-full min-h-[300px] lg:min-h-[420px]" />
+                  <div className="absolute bottom-5 left-5 right-5 z-10 flex items-end justify-between gap-4 text-[#F4F0E8] pointer-events-none">
                     <div>
                       <div className="text-[11px] font-mono text-[#D8BE98]">
                         01 · REFERANS DİJİTAL KILAVUZ
@@ -999,7 +993,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => navigate({view: 'product', productSlug: 'bosch-gts-254'})}
-                      className="px-3.5 py-2 rounded bg-[#D69A4A] text-[#222321] text-xs font-semibold hover:bg-[#E2AA5E] whitespace-nowrap shrink-0 cursor-pointer"
+                      className="pointer-events-auto px-3.5 py-2 rounded bg-[#D69A4A] text-[#222321] text-xs font-semibold hover:bg-[#E2AA5E] whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       3B İncele
                     </button>

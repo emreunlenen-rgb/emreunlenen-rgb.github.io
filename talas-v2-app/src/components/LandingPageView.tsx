@@ -1,4 +1,5 @@
 import {ArrowRight, BookOpen, Box, Camera, Compass, Layers, Smartphone, Sparkles} from 'lucide-react';
+import {SiteAcilisHero} from './SiteAcilisHero';
 import {EXPERIENCE_MODES, type ExperienceMode} from '../engine/experienceStore';
 
 interface LandingPageViewProps {
@@ -14,6 +15,8 @@ export function LandingPageView({
 }: LandingPageViewProps) {
   return (
     <div className="w-full bg-white text-[#1E201D]">
+      <SiteAcilisHero variant="band" className="border-b border-[#1C2A24]/20" />
+
       {/* 1. VISUAL HERO — Full-Width, Airy, High-Impact, Minimal Text */}
       <section className="w-full bg-[#1C2A24] text-white overflow-hidden">
         <div
