@@ -34,10 +34,15 @@ window.TALAS.kutuphaneUI = (function(){
  function toggleLibraryVisualMode(){
   libraryVisualMode = libraryVisualMode === 'cartoon' ? 'realistic' : 'cartoon';
   saveLibraryVisualMode();
-  if(selectedId){
-   const item = window.TALAS.kutuphane.getById(selectedId);
-   if(item) renderDetail(item);
-  }else renderCatalog();
+  const flip = () => {
+   if(selectedId){
+    const item = window.TALAS.kutuphane.getById(selectedId);
+    if(item) renderDetail(item);
+   }else renderCatalog();
+  };
+  if(window.TALAS.catalogMedia && window.TALAS.catalogMedia.loadManifest){
+   window.TALAS.catalogMedia.loadManifest().then(flip).catch(flip);
+  }else flip();
  }
 
  function libraryVisualToggleBtnHtml(extraClass){
@@ -252,7 +257,62 @@ window.TALAS.kutuphaneUI = (function(){
   if(window.TALAS.catalogMedia && typeof window.TALAS.catalogMedia.renderStudioThumb === 'function'){
    return window.TALAS.catalogMedia.renderStudioThumb(item, { realistic: true });
   }
+  if(item && item.category === 'rig' && window.TALAS.rigRender){
+   return window.TALAS.rigRender.renderThumbnailSvg(item, { realistic: true });
+  }
   return modelThumbnailSvg(item, {realistic: true});
+ }
+
+ function rigStudioPhotoLayerHtml(item){
+  if(libraryVisualMode !== 'realistic' || !item || item.category !== 'rig') return '';
+  if(!window.TALAS.catalogMedia || !window.TALAS.catalogMedia.rigHasPhoto(item)) return '';
+  const thumb = window.TALAS.catalogMedia.renderStudioThumb(item, { realistic: true });
+  return '<div id="lib-rig-photo-layer" class="lib-rig-photo-layer" style="position:absolute;left:8px;right:8px;top:44px;bottom:8px;z-index:6;display:flex;align-items:center;justify-content:center;pointer-events:none">' +
+   '<div style="width:100%;max-width:640px">' + thumb + '</div></div>';
+ }
+
+ function renderRigRealisticPhoto3D(item){
+  const T = window.THREE;
+  const cm = window.TALAS.catalogMedia;
+  if(!activeScene || !cm || !T) return false;
+  const paths = cm.candidatePaths(item);
+  const url = paths[0];
+  if(!url) return false;
+  const stage = activeScene.stage;
+  const benchY = 78;
+  activeScene.clearStage();
+  if(activeScene.setBackdropMode) activeScene.setBackdropMode('studio');
+  if(activeScene.showBench) activeScene.showBench(false);
+  const floor = activeScene.box(0, benchY - 0.5, 0, 200, 1, 140, activeScene.mats.darkMetal, stage);
+  if(floor && floor.material) floor.material.color.setHex(0xe8e4dc);
+  const loader = new T.TextureLoader();
+  loader.load(url, tex => {
+   if(T.SRGBColorSpace) tex.colorSpace = T.SRGBColorSpace;
+   tex.anisotropy = Math.min(8, activeScene.renderer?.capabilities?.getMaxAnisotropy?.() || 4);
+   const mat = new T.MeshStandardMaterial({ map: tex, roughness: 0.62, metalness: 0.04 });
+   const planeW = 95;
+   const planeH = planeW * 0.75;
+   const mesh = new T.Mesh(new T.PlaneGeometry(planeW, planeH), mat);
+   mesh.position.set(0, benchY + planeH * 0.48, 0);
+   stage.add(mesh);
+   const shadow = activeScene.box(0, benchY + 0.2, 6, planeW * 0.82, 0.35, planeH * 0.22, activeScene.mats.cutLine, stage);
+   if(shadow && shadow.material){ shadow.material.transparent = true; shadow.material.opacity = 0.22; }
+   activeScene.setCallouts([{
+    pos: [0, benchY + planeH + 14, 0],
+    title: item.code + ' · ' + item.name,
+    sub: (item.rigSegmentLabel || 'Rig') + ' · Stüdyo fotoğrafı',
+    tone: 'info'
+   }]);
+   activeScene.focus({ x: 0, y: benchY + planeH * 0.45, z: 0, dist: 168, angle: 0.48, elev: 0.3 });
+   activeScene.render();
+  }, undefined, () => {
+   if(window.TALAS.rigRender) window.TALAS.rigRender.render3D(activeScene, item, {
+    stage, benchY, wood: activeScene.mats.pine, ghostMat: activeScene.mats.ghostTarget,
+    S: Math.min(0.26, 200 / Math.max(120, item.dims.w, item.dims.d, item.dims.h)), d: item.dims,
+    activeStep, topSolid: true, frameSolid: true
+   });
+  });
+  return true;
  }
 
  function modelThumbnailSvg(item, opts){
@@ -1216,11 +1276,14 @@ window.TALAS.kutuphaneUI = (function(){
   const W = d.w * S, D = d.d * S, H = d.h * S;
   const callouts = [];
 
-  if(item.category === 'rig' && window.TALAS.rigRender){
-   window.TALAS.rigRender.render3D(activeScene, item, {
-    stage, benchY, wood, ghostMat: ghostMat, S, d, activeStep, topSolid, frameSolid
-   });
-   return;
+  if(item.category === 'rig'){
+   if(libraryVisualMode === 'realistic' && renderRigRealisticPhoto3D(item)) return;
+   if(window.TALAS.rigRender){
+    window.TALAS.rigRender.render3D(activeScene, item, {
+     stage, benchY, wood, ghostMat: ghostMat, S, d, activeStep, topSolid, frameSolid
+    });
+    return;
+   }
   }
 
   // Fotoğraftan Tasarla / Kendi Tasarımlarım parametrik 3B oluşturucu
@@ -2100,6 +2163,7 @@ window.TALAS.kutuphaneUI = (function(){
     '</div>' +
     '<div class="ws-main">' +
      '<div class="ws-view" id="lib-3d-view">' +
+      rigStudioPhotoLayerHtml(item) +
       '<div class="ws-hud" id="lib-hud">' + esc(item.code) + ' · Tam Gösterim</div>' +
       '<div id="lib-equip-strip" style="position:absolute;left:10px;right:10px;top:40px;z-index:5;display:flex;flex-wrap:wrap;gap:5px;max-height:52px;overflow:hidden" aria-label="Bu adımdaki cihazlar"></div>' +
       '<div class="ws-tip">3D modeli 360° döndür · Adım 2’de herhangi bir parçaya tıklayıp iki düzlemli cm/mm cetvelinde ölç</div>' +
@@ -2152,14 +2216,18 @@ window.TALAS.kutuphaneUI = (function(){
          '<p class="box-alert" style="margin-top:8px"><strong>⚠ Güvenlik:</strong> ' + esc(item.safety) + '</p>' +
         '</div>' +
        '</details>' +
-       (item.photoUrl
-        ? '<details class="lego-details">' +
-           '<summary>📷 Referans Fotoğrafı Gör</summary>' +
-           '<div style="margin-top:8px">' +
-            '<img src="' + esc(item.photoUrl) + '" alt="' + esc(item.name) + '" style="width:100%;border-radius:8px;display:block;border:1px solid #3c544a">' +
-           '</div>' +
-          '</details>'
-        : '') +
+       (function(){
+        let src = item.photoUrl || null;
+        if(!src && item.category === 'rig' && window.TALAS.catalogMedia){
+         src = window.TALAS.catalogMedia.primaryPhotoPath(item);
+        }
+        if(!src) return '';
+        return '<details class="lego-details" open>' +
+         '<summary>📷 Gerçek Görünüm Fotoğrafı</summary>' +
+         '<div style="margin-top:8px">' +
+          '<img src="' + esc(src) + '" alt="' + esc(item.name) + '" style="width:100%;border-radius:8px;display:block;border:1px solid #3c544a;background:#e8e4dc">' +
+         '</div></details>';
+       })() +
       '</div>' +
       '<div class="ws-aside-actions">' +
        '<div id="lego-action-bar" style="display:flex;flex-direction:column;gap:6px"></div>' +
@@ -2482,7 +2550,10 @@ window.TALAS.kutuphaneUI = (function(){
     activeStep = 0; measuredPartIdx = 0; stepDone = {}; exploded = 0;
    }
   }catch(_){}
-  render();
+  const done = () => render();
+  if(window.TALAS.catalogMedia && window.TALAS.catalogMedia.loadManifest){
+   window.TALAS.catalogMedia.loadManifest().then(done).catch(done);
+  }else done();
  }
 
  function unmount(){

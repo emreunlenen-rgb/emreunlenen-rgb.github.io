@@ -85,12 +85,12 @@ window.TALAS.catalogMedia = (function(){
  function candidatePaths(item){
   if(!item) return [];
   const out = [];
+  if(item.category === 'rig' && item.code){
+   EXT_ORDER.forEach(ext => out.push(BASE + item.code + ext));
+  }
   out.push(...pathsFromMaps(item));
   if(item.photoUrl) out.push(item.photoUrl);
   if(item.catalogPhoto) out.push(BASE + item.catalogPhoto);
-  if(item.code && item.category === 'rig'){
-   EXT_ORDER.forEach(ext => out.push(BASE + item.code + ext));
-  }
   const alias = rigPhotoAliasCode(item);
   if(alias){
    EXT_ORDER.forEach(ext => out.push(BASE + alias + ext));
@@ -187,13 +187,19 @@ window.TALAS.catalogMedia = (function(){
 
  loadManifest().then(() => refreshCatalogAfterManifest());
 
+ function rigHasPhoto(item){
+  return !!(item && item.category === 'rig' && candidatePaths(item).length);
+ }
+
  return {
   BASE,
   MANIFEST_URL,
+  RIG_PHOTO_MAP_URL,
   loadManifest,
   candidatePaths,
   primaryPhotoPath,
   rigPhotoAliasCode,
+  rigHasPhoto,
   renderStudioThumb,
   _imgFallback
  };
