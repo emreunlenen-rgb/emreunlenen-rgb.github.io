@@ -1992,6 +1992,7 @@ window.TALAS.kutuphaneUI = (function(){
        '<div id="lego-action-bar" style="display:flex;flex-direction:column;gap:6px"></div>' +
        '<div class="ws-footer-actions">' +
         '<button type="button" class="btn-sm" id="lib-send-pafta" style="flex:1">📐 2D Pafta</button>' +
+        '<button type="button" class="btn-sm" id="lib-open-assembly" style="flex:1">📦 Üretim Kılavuzu</button>' +
         '<button type="button" class="btn-sm" id="lib-print">🖨 Yazdır</button>' +
        '</div>' +
       '</div>' +
@@ -2036,6 +2037,16 @@ window.TALAS.kutuphaneUI = (function(){
    if(window.TALAS.ses) window.TALAS.ses.play('ok');
    window.TALAS.uygulama.openHub('pafta');
   });
+
+  const libAsmBtn = document.getElementById('lib-open-assembly');
+  if(libAsmBtn){
+   libAsmBtn.addEventListener('click', () => {
+    try {
+     window.parent.postMessage({ type: 'talas-open-assembly', furnitureId: item.id, code: item.code }, '*');
+    } catch (e) {}
+    if(window.TALAS.ses) window.TALAS.ses.play('pick');
+   });
+  }
 
   const tzConfBtn = document.getElementById('lib-tz-confirm');
   if(tzConfBtn && window.TALAS.tezgahlar && window.TALAS.tezgahlar.motor){

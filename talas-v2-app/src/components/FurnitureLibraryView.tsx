@@ -17,6 +17,7 @@ interface FurnitureLibraryViewProps {
   onChangeExperienceMode?: (mode: ExperienceMode) => void;
   onSendToWorkbench: (modelId: string) => void;
   onOpenTool: (productSlug: string) => void;
+  onOpenAssemblyGuide?: (furnitureId: string) => void;
 }
 
 function atolyeEmbedUrl(query: string): string {
@@ -29,6 +30,7 @@ export function FurnitureLibraryView({
   a11ySettings,
   initialCustomDesignId = null,
   onOpenTool,
+  onOpenAssemblyGuide,
 }: FurnitureLibraryViewProps) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const iframeSrc = atolyeEmbedUrl(
@@ -62,6 +64,15 @@ export function FurnitureLibraryView({
     const onMsg = (e: MessageEvent) => {
       if (e.data && e.data.type === 'talas-open-device' && typeof e.data.slug === 'string') {
         onOpenTool(e.data.slug);
+        return;
+      }
+      if (
+        e.data &&
+        e.data.type === 'talas-open-assembly' &&
+        typeof e.data.furnitureId === 'string' &&
+        onOpenAssemblyGuide
+      ) {
+        onOpenAssemblyGuide(e.data.furnitureId);
         return;
       }
       if (e.data && e.data.type === TALAS_WORKSHOP_MESSAGE) {

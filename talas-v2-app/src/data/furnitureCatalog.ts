@@ -82,6 +82,8 @@ export interface FurnitureModel {
   parts: FurniturePart[];
   hardware: string[];
   steps: string[];
+  safety?: string;
+  manualFile?: string;
 }
 
 export const FURNITURE_CATALOG: FurnitureModel[] = rawFurnitureItems as FurnitureModel[];

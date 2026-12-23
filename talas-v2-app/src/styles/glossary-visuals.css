@@ -20,6 +20,14 @@
   display: block;
 }
 
+.glossary-visual--video video,
+.glossary-visual--video img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 @keyframes gloss-kerf-cut {
   0%,
   100% {

@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "aspectRatio": "16:10",
+  "clipDurationSec": 4,
+  "generatedAt": "2026-12-23T23:40:42.950Z",
+  "items": [
+    {
+      "id": "kerf",
+      "term": "Kerf (Testere İzi)",
+      "category": "Kesim",
+      "poster": "poster/kerf.jpg",
+      "video": "kerf.mp4",
+      "source": "macro_studio_loop"
+    },
+    {
+      "id": "lif-yonu",
+      "term": "Lif Yönü (Damar)",
+      "category": "Ahşap",
+      "poster": "poster/lif-yonu.jpg",
+      "video": "lif-yonu.mp4",
+      "source": "macro_studio_loop"
+    },
+    {
+      "id": "kavela",
+      "term": "Kavela",
+      "category": "Birleştirme",
+      "poster": "poster/kavela.jpg",
+      "video": "kavela.mp4",
+      "source": "macro_studio_loop"
+    },
+    {
+      "id": "kor-delik",
+      "term": "Kör Delik",
+      "category": "Birleştirme",
+      "poster": "poster/kor-delik.jpg",
+      "video": "kor-delik.mp4",
+      "source": "macro_studio_loop"
+    },
+    {
+      "id": "gonye",
+      "term": "Gönye (90°)",
+      "category": "Ölçü",
+      "poster": "poster/gonye.jpg",
+      "video": "gonye.mp4",
+      "source": "macro_studio_loop"
+    },
+    {
+      "id": "verev",
+      "term": "Verev Kesim (45°)",
+      "category": "Kesim",
+      "poster": "poster/verev.jpg",
+      "video": "verev.mp4",
+      "source": "macro_studio_loop"
+    },
+    {
+      "id": "capraz-kontrol",
+      "term": "Çapraz Kontrol (Köşegen)",
+      "category": "Ölçü",
+      "poster": "poster/capraz-kontrol.jpg",
+      "video": "capraz-kontrol.mp4",
+      "source": "macro_studio_loop"
+    },
+    {
+      "id": "yarma-kamasi",
+      "term": "Yarma Kaması",
+      "category": "Güvenlik",
+      "poster": "poster/yarma-kamasi.jpg",
+      "video": "yarma-kamasi.mp4",
+      "source": "macro_studio_loop"
+    },
+    {
+      "id": "paralel-dayama",
+      "term": "Paralel Dayama",
+      "category": "Kesim",
+      "poster": "poster/paralel-dayama.jpg",
+      "video": "paralel-dayama.mp4",
+      "source": "macro_studio_loop"
+    },
+    {
+      "id": "itme-cubugu",
+      "term": "İtme Çubuğu",
+      "category": "Güvenlik",
+      "poster": "poster/itme-cubugu.jpg",
+      "video": "itme-cubugu.mp4",
+      "source": "macro_studio_loop"
+    },
+    {
+      "id": "kuru-prova",
+      "term": "Kuru Prova",
+      "category": "Birleştirme",
+      "poster": "poster/kuru-prova.jpg",
+      "video": "kuru-prova.mp4",
+      "source": "macro_studio_loop"
+    },
+    {
+      "id": "pafta",
+      "term": "Levha Paftası (Kesim Planı)",
+      "category": "Ölçü",
+      "poster": "poster/pafta.jpg",
+      "video": "pafta.mp4",
+      "source": "macro_studio_loop"
+    },
+    {
+      "id": "ray-payi",
+      "term": "Ray Payı (Çekmece Boşluğu)",
+      "category": "Ölçü",
+      "poster": "poster/ray-payi.jpg",
+      "video": "ray-payi.mp4",
+      "source": "macro_studio_loop"
+    },
+    {
+      "id": "zivana",
+      "term": "Zıvana (Mortise & Tenon)",
+      "category": "Birleştirme",
+      "poster": "poster/zivana.jpg",
+      "video": "zivana.mp4",
+      "source": "macro_studio_loop"
+    },
+    {
+      "id": "lamba-kanal",
+      "term": "Lamba ve Kanal",
+      "category": "Birleştirme",
+      "poster": "poster/lamba-kanal.jpg",
+      "video": "lamba-kanal.mp4",
+      "source": "macro_studio_loop"
+    },
+    {
+      "id": "pah",
+      "term": "Pah Kırma",
+      "category": "Yüzey",
+      "poster": "poster/pah.jpg",
+      "video": "pah.mp4",
+      "source": "macro_studio_loop"
+    },
+    {
+      "id": "kum-grit",
+      "term": "Zımpara Kumu (Grit)",
+      "category": "Yüzey",
+      "poster": "poster/kum-grit.jpg",
+      "video": "kum-grit.mp4",
+      "source": "macro_studio_loop"
+    },
+    {
+      "id": "planya-kalinlik",
+      "term": "Planya ve Kalınlık",
+      "category": "Ahşap",
+      "poster": "poster/planya-kalinlik.jpg",
+      "video": "planya-kalinlik.mp4",
+      "source": "macro_studio_loop"
+    },
+    {
+      "id": "kur-suresi",
+      "term": "Kür Süresi",
+      "category": "Yüzey",
+      "poster": "poster/kur-suresi.jpg",
+      "video": "kur-suresi.mp4",
+      "source": "macro_studio_loop"
+    },
+    {
+      "id": "masif-kontrplak",
+      "term": "Masif · Kontrplak · MDF",
+      "category": "Ahşap",
+      "poster": "poster/masif-kontrplak.jpg",
+      "video": "masif-kontrplak.mp4",
+      "source": "macro_studio_loop"
+    }
+  ]
+}

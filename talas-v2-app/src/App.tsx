@@ -50,6 +50,7 @@ import {AiRoomDesignerView} from './components/AiRoomDesignerView';
 import {AtolyeHubView} from './components/AtolyeHubView';
 import {BoschGts254Studio} from './components/BoschGts254Studio';
 import {CategoryBlueprintVisual} from './components/CategoryBlueprintVisual';
+import {AssemblyInstructionStudio} from './components/assembly/AssemblyInstructionStudio';
 import {FurnitureLibraryView} from './components/FurnitureLibraryView';
 import {GlossaryView} from './components/GlossaryView';
 import {LandingPageView} from './components/LandingPageView';
@@ -88,6 +89,7 @@ type ActiveRoute =
   | {view: 'home'}
   | {view: 'ogren'}
   | {view: 'mobilya'; customDesignId?: string | null}
+  | {view: 'montaj'; furnitureId: string}
   | {view: 'tasarla'}
   | {view: 'sozluk'}
   | {view: 'atolye'; tab?: 'maliyet' | 'pafta' | 'defter'; modelId?: string | null}
@@ -108,6 +110,10 @@ function readInitialRoute(): ActiveRoute {
   const section = params.get('bolum');
   if (section === 'ogren') return {view: 'ogren'};
   if (section === 'mobilya') return {view: 'mobilya'};
+  if (section === 'montaj') {
+    const fid = params.get('model') || params.get('id') || 'kuzey_masa';
+    return {view: 'montaj', furnitureId: fid};
+  }
   if (section === 'tasarla') return {view: 'tasarla'};
   if (section === 'sozluk') return {view: 'sozluk'};
   if (section === 'cihazlar' || section === 'kilavuzlar') return {view: 'home'};
@@ -242,10 +248,15 @@ export default function App() {
       url.searchParams.delete('product');
       url.searchParams.delete('category');
       url.searchParams.delete('bolum');
+      url.searchParams.delete('model');
       if (next.view === 'product') url.searchParams.set('product', next.productSlug);
       if (next.view === 'category') url.searchParams.set('category', next.categorySlug);
       if (next.view === 'ogren') url.searchParams.set('bolum', 'ogren');
       if (next.view === 'mobilya') url.searchParams.set('bolum', 'mobilya');
+      if (next.view === 'montaj') {
+        url.searchParams.set('bolum', 'montaj');
+        url.searchParams.set('model', next.furnitureId);
+      }
       if (next.view === 'tasarla') url.searchParams.set('bolum', 'tasarla');
       if (next.view === 'sozluk') url.searchParams.set('bolum', 'sozluk');
       if (next.view === 'atolye') {
@@ -823,7 +834,9 @@ export default function App() {
           </>
         )}
 
-        {route.view === 'sozluk' && <GlossaryView initialQuery={glossaryInitialQuery} />}
+        {route.view === 'sozluk' && (
+          <GlossaryView initialQuery={glossaryInitialQuery} reduceMotion={a11y.reducedMotion} />
+        )}
 
         {route.view === 'tasarla' && (
           <AiRoomDesignerView
@@ -842,6 +855,14 @@ export default function App() {
           />
         )}
 
+        {route.view === 'montaj' && (
+          <AssemblyInstructionStudio
+            furnitureId={route.furnitureId}
+            a11y={a11y}
+            onBack={() => navigate({view: 'mobilya'})}
+          />
+        )}
+
         {route.view === 'mobilya' && (
           <FurnitureLibraryView
             ustalik={ustalik}
@@ -853,6 +874,7 @@ export default function App() {
               navigate({view: 'atolye', tab: 'maliyet', modelId})
             }
             onOpenTool={(slug) => navigate({view: 'product', productSlug: slug})}
+            onOpenAssemblyGuide={(furnitureId) => navigate({view: 'montaj', furnitureId})}
           />
         )}
 
