@@ -1,19 +1,37 @@
-# TALAŞ v2 — Ustalık Defteri & İnteraktif 3B Atölye Akademisi
+# TALAŞ — 3B Marangozluk ve Mobilya Stüdyosu (Taşınabilir Proje Paketi)
 
-**TALAŞ v2 (`talas-v2`)**, mevcut `emreunlenen.com/talas` ("TALAŞ · Ustalık defteri — İlk kesimden önce") platformunun tüm pedagojik içeriklerini ve marka değerlerini koruyarak yeni İskandinav endüstriyel tasarım sisteminde birleştirir:
+Bu klasör, TALAŞ uygulamasının en güncel ve eksiksiz kaynak kodlarını içerir; **VS Code, Cursor, Windsurf, WebStorm** veya başka herhangi bir IDE ile doğrudan açılıp çalıştırılabilir.
 
-- **Öğren (5 Ustalık Parkuru · 25 Görev):** Duvar Rafı (Kerf), Kalem Kutusu (Kavela & Kör Delik), Resim Çerçevesi (45° Gönye & Çapraz), Çekmece Modülü (Ray Payı) ve Çalışma Masası (Kayıt & Ayak Montajı) — 5 zorluk kademesi (`Başlangıç` → `Profesyonel`).
-- **3B Kılavuzlar (9 Kategori · 54 Cihaz Türü · 108 Model):** Her cihaz türü için özgün 3B PBR model, canlı çalışma animasyonu, ses sentezi, 20 oyunlaştırılmış görev ve `kilavuzlar/` altında 172 bağımsız HTML sayfası.
-- **Mobilya Kütüphanesi (13 Mimari İmalat Planı):** Masa, sandalye, tabure ve masif kanepe modelleri için gerçek zamanlı 3B önizleme, milimetrik kesim listesi, gönye açıları, donanım ve montaj adımları.
-- **Atölye Çalışma Masası:** Gerçek m³ kereste & bütçe motoru, 2D levha pafta kesim optimizasyonu, birleşik 5 rütbeli Ustalık Defteri (`Çırak` → `Profesyonel Tasarımcı`) ve JSON yedekleme.
+## Hızlı Başlangıç (Herhangi Bir IDE)
 
-## `emreunlenen.com/talas/` Alt Klasöründe Yayınlama
+1. Bu klasörü (`TALAS-Portable`) istediğiniz IDE ile açın.
+2. Terminalde bağımlılıkları kurun:
+   ```bash
+   npm install
+   ```
+3. Yerel geliştirme sunucusunu başlatın:
+   ```bash
+   npm run dev
+   ```
+4. Üretim derlemesi (build) almak için:
+   ```bash
+   npm run build
+   ```
 
-Proje `vite.config.ts` içinde `base: './'` ile yapılandırılmıştır; `npm run build` çalıştırıldığında `dist/` klasörüne tüm görseller ve 172 bağımsız HTML sayfası (`dist/kilavuzlar/`) otomatik kopyalanır:
+## Önemli Klasör ve Dosyalar
 
-```bash
-npm install
-npm run build
-```
+- `src/App.tsx` — Ana uygulama kabuğu, üst menü, küresel arama, Erişilebilirlik Merkezi ve Ekipmanlarım bağlantıları.
+- `src/components/LandingPageView.tsx` — Ana sayfa.
+- `src/components/OgrenMasteryView.tsx` — 6 temel disiplin × 5 zorluk kademesi etkileşimli eğitimler.
+- `src/components/FurnitureLibraryView.tsx` & `public/atolye-v2/` — 3B İskandinav Atölye, 0–0 mm kerf kesim paftası, 1:1 AR yerleştirme ve özel tasarım 3B köprüsü.
+- `src/components/AiRoomDesignerView.tsx` — Fotoğraftan Tasarla (Yeniden Ölçekle, Boşluğa Özel Tasarla, Kendi Tasarımlarım) ve Hazır Malzeme Listesi.
+- `src/components/DigitalTutorWidget.tsx` & `src/engine/geminiAi.ts` — Ekipmanlarım listesine duyarlı, Türkçe seslendirmeli Dijital Usta.
+- `src/components/AccessibilityPanel.tsx` & `src/index.css` — Yüksek kontrast, renk körlüğü filtreleri, disleksi dostu okuma ve okuma kılavuzu.
+- `src/components/EquipmentOnboardingModal.tsx` & `src/data/userEquipment.ts` — Ekipmanlarım seçim sistemi.
+- `src/data/customDesignsStore.ts` & `src/engine/ustalikStore.ts` — Kendi Tasarımlarım arşivi, topluluk onayı ve Ustalık Puanı (TP) sistemi.
+- `src/engine/cloudAuth.ts` — Google ile Giriş ve yerel kayıt senkronizasyonu.
 
-Üretilen `dist/` klasörünün içeriğini `emreunlenen.com/talas/` altına (veya GitHub Pages `talas-v2` reposuna) doğrudan yayınlayabilirsiniz.
+## Notlar
+
+- `node_modules`, `dist` ve `.git` klasörleri taşınabilirlik için hariç tutulmuştur; başka bir bilgisayara veya IDE'ye kopyaladığınızda sadece `npm install` çalıştırmanız yeterlidir.
+- Gemini API anahtarı güvenlik nedeniyle koda gömülmemiştir; arayüzdeki **🔑 Anahtar** simgesinden tarayıcıya girilir.

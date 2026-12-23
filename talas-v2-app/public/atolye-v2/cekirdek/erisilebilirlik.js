@@ -174,6 +174,22 @@ window.TALAS.erisilebilirlik = (function(){
   });
  }
 
+ // Ana React uygulamasından gelen erişilebilirlik ayarlarını canlı senkronize et
+ if(typeof window !== 'undefined'){
+  window.addEventListener('message', (e) => {
+   if(!e.data || e.data.type !== 'talas-a11y-sync' || !e.data.settings) return;
+   const s = e.data.settings;
+   const fontScale = s.fontScale === 'xlarge' ? 125 : s.fontScale === 'large' ? 115 : 100;
+   update({
+    fontScale,
+    highContrast: !!s.highContrast,
+    readableSpacing: !!s.dyslexiaMode,
+    reducedMotion: !!s.reducedMotion,
+    strongFocus: !!s.highlightLinks
+   });
+  });
+ }
+
  return {
   KEY,
   load,

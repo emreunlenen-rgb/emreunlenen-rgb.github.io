@@ -83,6 +83,7 @@ export function AtolyeHubView({
   // Sheet nester settings
   const [sheetPresetIdx, setSheetPresetIdx] = useState<number>(0);
   const [kerfMm, setKerfMm] = useState<number>(3);
+  const [hoveredPartInfo, setHoveredPartInfo] = useState<string | null>(null);
 
   // Profile fields
   const [displayName, setDisplayName] = useState(ustalik.displayName);
@@ -272,7 +273,14 @@ export function AtolyeHubView({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#222321]/8">
-                  {parts.map((row, idx) => (
+                  {parts.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="py-8 text-center text-xs text-[#595B55]">
+                        Henüz parça yok. Üstten <strong>Parça Ekle</strong> butonuna basarak veya hazır proje seçerek başlayabilirsin.
+                      </td>
+                    </tr>
+                  ) : (
+                    parts.map((row, idx) => (
                     <tr key={`${row.kod}-${idx}`}>
                       <td className="py-2 pr-2">
                         <input
@@ -309,12 +317,13 @@ export function AtolyeHubView({
                           onClick={() => setParts((prev) => prev.filter((_, i) => i !== idx))}
                           className="p-1.5 text-[#595B55] hover:text-[#A8382B] cursor-pointer"
                           title="Satırı sil"
+                          aria-label={`${row.ad} satırını sil`}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </td>
                     </tr>
-                  ))}
+                  )))}
                 </tbody>
               </table>
             </div>
@@ -474,11 +483,20 @@ export function AtolyeHubView({
                   key={sIdx}
                   className="bg-[#FAF8F3] border border-[#222321]/12 rounded-xl p-5 space-y-3"
                 >
-                  <div className="flex items-center justify-between text-xs font-mono">
+                  <div className="flex items-center justify-between gap-2 text-xs font-mono">
                     <span className="text-[#222321] font-semibold">
                       LEVHA #{sIdx + 1} ({nesting.sheetW} × {nesting.sheetH} mm)
                     </span>
-                    <span className="text-[#595B55]">{sheetItems.length} parça yerleşti</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[#595B55]">{sheetItems.length} parça</span>
+                      <button
+                        type="button"
+                        onClick={() => window.print()}
+                        className="px-2 py-1 rounded border border-[#222321]/18 bg-white text-[11px] font-sans font-semibold text-[#222321] hover:border-[#D69A4A] cursor-pointer"
+                      >
+                        Yazdır
+                      </button>
+                    </div>
                   </div>
                   <svg
                     viewBox={`0 0 ${nesting.sheetW} ${nesting.sheetH}`}
@@ -494,8 +512,15 @@ export function AtolyeHubView({
                     {sheetItems.map((pl, idx) => {
                       const fill = PART_COLORS[idx % PART_COLORS.length];
                       const fontSize = Math.max(38, Math.min(82, Math.min(pl.w, pl.h) * 0.24));
+                      const labelText = `${pl.kod} — ${pl.w}×${pl.h} mm (X:${pl.x}, Y:${pl.y})`;
                       return (
-                        <g key={`${pl.kod}-${idx}`}>
+                        <g
+                          key={`${pl.kod}-${idx}`}
+                          onMouseEnter={() => setHoveredPartInfo(labelText)}
+                          onMouseLeave={() => setHoveredPartInfo(null)}
+                          className="cursor-pointer"
+                        >
+                          <title>{labelText}</title>
                           <rect
                             x={pl.x}
                             y={pl.y}
@@ -523,6 +548,11 @@ export function AtolyeHubView({
                       );
                     })}
                   </svg>
+                  <div className="text-[11px] font-mono text-[#595B55] min-h-[1.25rem]">
+                    {hoveredPartInfo
+                      ? `Seçili parça: ${hoveredPartInfo}`
+                      : 'Küçük parçalar dahil tüm ölçüleri görmek için parçanın üzerine gel.'}
+                  </div>
                 </div>
               );
             })}

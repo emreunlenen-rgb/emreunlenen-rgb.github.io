@@ -468,7 +468,7 @@ export function OgrenMasteryView({
                       onChange={(e) =>
                         setInputs((prev) => ({...prev, [`${taskKey}:${idx}`]: e.target.value}))
                       }
-                      placeholder={`Örn: ${field.answer}`}
+                      placeholder={`Değer girin (${field.unit})`}
                       className={`w-full px-3 py-2.5 rounded-md bg-white border text-sm font-mono ${
                         status === true
                           ? 'border-[#2E7D5B] bg-[#EEF7F2]'

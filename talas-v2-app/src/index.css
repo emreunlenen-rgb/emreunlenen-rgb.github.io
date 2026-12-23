@@ -18,11 +18,29 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    font-size: 18px;
+    font-size: 16px;
     background-color: #FFFFFF;
     color: #1E201D;
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
+  }
+
+  .skip-link {
+    position: fixed;
+    top: -120px;
+    left: 16px;
+    z-index: 100;
+    background: #1C2A24;
+    color: #FFFFFF;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.875rem;
+    border: 2px solid #E5B869;
+    text-decoration: none;
+  }
+  .skip-link:focus {
+    top: 12px;
   }
 
   h1, h2, h3, .font-editorial {
@@ -110,17 +128,17 @@ html.a11y-dyslexia h3 {
   letter-spacing: 0.03em !important;
 }
 
-/* Color Vision Deficiency SVG Filters */
-html[data-color-vision="protanopia"] #root {
+/* Color Vision Deficiency SVG Filters (scoped to content shell so fixed overlays stay anchored) */
+html[data-color-vision="protanopia"] .talas-color-filter-target {
   filter: url(#a11y-protanopia);
 }
-html[data-color-vision="deuteranopia"] #root {
+html[data-color-vision="deuteranopia"] .talas-color-filter-target {
   filter: url(#a11y-deuteranopia);
 }
-html[data-color-vision="tritanopia"] #root {
+html[data-color-vision="tritanopia"] .talas-color-filter-target {
   filter: url(#a11y-tritanopia);
 }
-html[data-color-vision="achromatopsia"] #root {
+html[data-color-vision="achromatopsia"] .talas-color-filter-target {
   filter: url(#a11y-achromatopsia);
 }
 
@@ -147,10 +165,10 @@ html.a11y-reduced-motion *::after {
 
 /* Adjustable typography scale */
 html[data-font-scale="large"] {
-  font-size: 20px;
+  font-size: 18px;
 }
 html[data-font-scale="xlarge"] {
-  font-size: 22px;
+  font-size: 20px;
 }
 
 /* Reduce motion compliance */

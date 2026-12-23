@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   Accessibility,
   ArrowLeft,
@@ -23,6 +23,7 @@ import {
   type LearningLevel,
   type ProductEntry,
 } from './data/catalog';
+import {GLOSSARY_TERMS} from './data/glossaryTerms';
 import {
   computeToolScore,
   getToolProgress,
@@ -55,10 +56,10 @@ import {GlossaryView} from './components/GlossaryView';
 import {LandingPageView} from './components/LandingPageView';
 import {OgrenMasteryView} from './components/OgrenMasteryView';
 import {ProductThumbnail} from './components/ProductThumbnail';
-import {TalasExportModal} from './components/TalasExportModal';
 import {UniversalDeviceStudio} from './components/UniversalDeviceStudio';
 import {DigitalTutorWidget} from './components/DigitalTutorWidget';
 import {EquipmentOnboardingModal} from './components/EquipmentOnboardingModal';
+import {useModalA11y} from './hooks/useModalA11y';
 import {
   USER_EQUIPMENT_UPDATED_EVENT,
   isEquipmentOnboarded,
@@ -120,17 +121,24 @@ export default function App() {
   const [a11y, setA11y] = useState<AccessibilitySettings>(() => loadA11ySettings());
   const [a11yOpen, setA11yOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [equipmentModalOpen, setEquipmentModalOpen] = useState(() => !isEquipmentOnboarded());
+  const [equipmentModalOpen, setEquipmentModalOpen] = useState(false);
   const [equipmentFirstTime, setEquipmentFirstTime] = useState(() => !isEquipmentOnboarded());
   const [ownedEquipmentCount, setOwnedEquipmentCount] = useState(() => loadUserEquipmentIds().length);
-  const [exportOpen, setExportOpen] = useState(false);
   const [ustalik, setUstalik] = useState<UstalikState>(() => loadUstalikState());
   const [experienceMode, setExperienceMode] = useState<ExperienceMode>(() => loadExperienceMode());
   const [cloudUser, setCloudUser] = useState<CloudUserInfo | null>(null);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
   const [globalQuery, setGlobalQuery] = useState('');
+  const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [activeResultIdx, setActiveResultIdx] = useState(-1);
+  const [glossaryInitialQuery, setGlossaryInitialQuery] = useState('');
+  const searchContainerRef = useRef<HTMLDivElement | null>(null);
   const [customPlan, setCustomPlan] = useState<{parts: LumberPartInput[]; woodId: WoodSpeciesId} | null>(null);
+
+  const closeHelp = useCallback(() => setHelpOpen(false), []);
+  const helpModalRef = useModalA11y(helpOpen, closeHelp);
 
   const handleSelectExperience = (mode: ExperienceMode) => {
     setExperienceMode(mode);
@@ -142,13 +150,24 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!helpOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setHelpOpen(false);
+    const onPopState = () => {
+      setRoute(readInitialRoute());
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [helpOpen]);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    if (!globalSearchOpen) return;
+    const onMouseDown = (e: MouseEvent) => {
+      if (searchContainerRef.current && !searchContainerRef.current.contains(e.target as Node)) {
+        setGlobalSearchOpen(false);
+        setActiveResultIdx(-1);
+      }
+    };
+    document.addEventListener('mousedown', onMouseDown);
+    return () => document.removeEventListener('mousedown', onMouseDown);
+  }, [globalSearchOpen]);
 
   useEffect(() => {
     const syncEq = () => setOwnedEquipmentCount(loadUserEquipmentIds().length);
@@ -232,11 +251,16 @@ export default function App() {
       if (next.view === 'atolye') {
         url.searchParams.set('bolum', next.tab === 'defter' ? 'defter' : 'atolye');
       }
-      window.history.replaceState({}, '', url.toString());
+      window.history.pushState({}, '', url.toString());
     } catch {
       // Ignore history errors in restricted iframes
     }
   };
+
+  const allBrands = useMemo(
+    () => Array.from(new Set(ALL_PRODUCTS.map((p) => p.brand))).sort((a, b) => a.localeCompare(b, 'tr')),
+    []
+  );
 
   const hasActiveSearch =
     searchQuery.trim().length > 0 ||
@@ -268,53 +292,7 @@ export default function App() {
     });
   }, [searchQuery, selectedCategory, selectedBrand, selectedLevel, selectedOperation]);
 
-  // =========================================================================
-  // FULL-SCREEN 3D INTERACTIVE MACHINE STUDIOS (BOSCH GTS 254 + 107 DEVICES)
-  // =========================================================================
-  if (route.view === 'product') {
-    if (route.productSlug === 'bosch-gts-254') {
-      return (
-        <BoschGts254Studio
-          onBack={() => navigate({view: 'home'})}
-          highContrast={a11y.highContrast}
-          onToggleHighContrast={toggleHighContrast}
-          fontScale={a11y.fontScale}
-          onCycleFontScale={cycleFontScale}
-        />
-      );
-    }
-    const product = getProductBySlug(route.productSlug);
-    if (product) {
-      return (
-        <UniversalDeviceStudio
-          product={product}
-          onBack={() => navigate({view: 'category', categorySlug: product.categorySlug})}
-          highContrast={a11y.highContrast}
-          onToggleHighContrast={toggleHighContrast}
-          fontScale={a11y.fontScale}
-          onCycleFontScale={cycleFontScale}
-        />
-      );
-    }
-  }
-
-  // =========================================================================
-  // CATEGORY DETAIL VIEW (WITHIN 3B KILAVUZLAR)
-  // =========================================================================
-  if (route.view === 'category') {
-    const category = getCategoryBySlug(route.categorySlug);
-    if (category) {
-      return (
-        <CategoryDetailView
-          category={category}
-          onBack={() => navigate({view: 'home'})}
-          onOpenProduct={(slug) => navigate({view: 'product', productSlug: slug})}
-        />
-      );
-    }
-  }
-
-  // Global instant search results across 108 devices + 21 furniture models + glossary
+  // Global instant search results across 108 devices + furniture models + full glossary
   const globalResults = useMemo(() => {
     const q = globalQuery.trim().toLocaleLowerCase('tr-TR');
     if (q.length < 2) return [];
@@ -330,6 +308,8 @@ export default function App() {
           sub: p.typeName,
           onClick: () => {
             setGlobalQuery('');
+            setGlobalSearchOpen(false);
+            setMobileSearchOpen(false);
             navigate({view: 'product', productSlug: p.slug});
           },
         });
@@ -344,25 +324,133 @@ export default function App() {
           sub: `${f.dims.w}×${f.dims.d}×${f.dims.h} mm`,
           onClick: () => {
             setGlobalQuery('');
+            setGlobalSearchOpen(false);
+            setMobileSearchOpen(false);
             navigate({view: 'mobilya'});
           },
         });
         if (out.length >= 8) break;
       }
     }
-    if (/kerf|kavela|gönye|verev|lif|zıvana|pafta|ray|lamba|pah|kür/.test(q)) {
-      out.push({
-        kind: 'Sözlük',
-        title: `"${globalQuery.trim()}" — Terimler Sözlüğü'nde gör`,
-        sub: 'Marangozluk terimleri',
-        onClick: () => {
-          setGlobalQuery('');
-          navigate({view: 'sozluk'});
-        },
-      });
+    for (const g of GLOSSARY_TERMS) {
+      if (
+        g.term.toLocaleLowerCase('tr-TR').includes(q) ||
+        (g.english && g.english.toLowerCase().includes(q)) ||
+        g.short.toLocaleLowerCase('tr-TR').includes(q)
+      ) {
+        out.push({
+          kind: 'Sözlük',
+          title: g.term,
+          sub: g.category,
+          onClick: () => {
+            const qCopy = g.term.split('(')[0].trim();
+            setGlobalQuery('');
+            setGlobalSearchOpen(false);
+            setMobileSearchOpen(false);
+            setGlossaryInitialQuery(qCopy);
+            navigate({view: 'sozluk'});
+          },
+        });
+        if (out.length >= 11) break;
+      }
     }
     return out;
   }, [globalQuery]);
+
+  const sharedOverlays = (
+    <>
+      <AccessibilityRuntime settings={a11y} />
+      <AccessibilityPanel
+        open={a11yOpen}
+        settings={a11y}
+        onChange={setA11y}
+        onClose={() => setA11yOpen(false)}
+      />
+      <EquipmentOnboardingModal
+        open={equipmentModalOpen}
+        isFirstTime={equipmentFirstTime}
+        onClose={() => setEquipmentModalOpen(false)}
+      />
+      <DigitalTutorWidget
+        experienceMode={experienceMode}
+        placement={route.view === 'mobilya' ? 'left' : 'right'}
+        onOpenEquipment={() => {
+          setEquipmentFirstTime(false);
+          setEquipmentModalOpen(true);
+        }}
+        activeContextLabel={
+          route.view === 'home' || route.view === 'product' || route.view === 'category'
+            ? 'Makine ve Alet Rehberi'
+            : route.view === 'ogren'
+              ? 'Öğren'
+              : route.view === 'mobilya'
+                ? 'Mobilya Kütüphanesi'
+                : 'Atölye'
+        }
+      />
+    </>
+  );
+
+  // =========================================================================
+  // FULL-SCREEN 3D INTERACTIVE MACHINE STUDIOS (BOSCH GTS 254 + 107 DEVICES)
+  // =========================================================================
+  if (route.view === 'product') {
+    if (route.productSlug === 'bosch-gts-254') {
+      return (
+        <>
+          <div className="talas-color-filter-target">
+            <BoschGts254Studio
+              onBack={() => navigate({view: 'home'})}
+              highContrast={a11y.highContrast}
+              onToggleHighContrast={toggleHighContrast}
+              fontScale={a11y.fontScale}
+              onCycleFontScale={cycleFontScale}
+            />
+          </div>
+          {sharedOverlays}
+        </>
+      );
+    }
+    const product = getProductBySlug(route.productSlug);
+    if (product) {
+      return (
+        <>
+          <div className="talas-color-filter-target">
+            <UniversalDeviceStudio
+              product={product}
+              onBack={() => navigate({view: 'category', categorySlug: product.categorySlug})}
+              highContrast={a11y.highContrast}
+              onToggleHighContrast={toggleHighContrast}
+              fontScale={a11y.fontScale}
+              onCycleFontScale={cycleFontScale}
+            />
+          </div>
+          {sharedOverlays}
+        </>
+      );
+    }
+  }
+
+  // =========================================================================
+  // CATEGORY DETAIL VIEW (WITHIN 3B KILAVUZLAR)
+  // =========================================================================
+  if (route.view === 'category') {
+    const category = getCategoryBySlug(route.categorySlug);
+    if (category) {
+      return (
+        <>
+          <div className="talas-color-filter-target">
+            <CategoryDetailView
+              category={category}
+              onBack={() => navigate({view: 'home'})}
+              onOpenProduct={(slug) => navigate({view: 'product', productSlug: slug})}
+            />
+          </div>
+          {sharedOverlays}
+        </>
+      );
+    }
+  }
 
   // =========================================================================
   // UNIFIED TALAŞ v2 SHELL (Two-Tier Centered Brand Header · Bright Full-Width)
@@ -378,6 +466,10 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#FFFFFF] text-[#1E201D] flex flex-col">
+      <a href="#ust" className="skip-link">
+        İçeriğe atla
+      </a>
+      <div className="talas-color-filter-target flex-1 flex flex-col">
       {/* Row 1 + Row 2: Two-Tier Centered-Brand Editorial Header (inspired by intaslar.com) */}
       <header className="hc-surface sticky top-0 z-30 bg-white/95 border-b border-[#222321]/10 backdrop-blur-sm">
         {/* Top Row: Left AUX · CENTERED TALAŞ BRAND · Right Account & TP */}
@@ -451,29 +543,69 @@ export default function App() {
           </div>
 
           {/* Right: Global Search + Google Sign-In & Ustalık TP */}
-          <div className="flex items-center justify-end gap-2">
-            <div className="relative hidden lg:block w-56 xl:w-64">
-              <Search className="w-4 h-4 text-[#7A7D76] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <div className="flex items-center justify-end gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => setMobileSearchOpen((v) => !v)}
+              aria-label="Sitede ara"
+              aria-expanded={mobileSearchOpen}
+              className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#222321]/14 text-[#30312E] hover:border-[#D69A4A] cursor-pointer"
+            >
+              <Search className="w-4 h-4" />
+            </button>
+            <div ref={searchContainerRef} className="relative hidden lg:block w-56 xl:w-64">
+              <Search className="w-4 h-4 text-[#595B55] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
+                role="combobox"
+                aria-expanded={globalSearchOpen && globalResults.length > 0}
+                aria-controls="global-search-listbox"
                 value={globalQuery}
-                onChange={(e) => setGlobalQuery(e.target.value)}
+                onFocus={() => setGlobalSearchOpen(true)}
+                onChange={(e) => {
+                  setGlobalQuery(e.target.value);
+                  setGlobalSearchOpen(true);
+                  setActiveResultIdx(-1);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    setGlobalSearchOpen(false);
+                    setActiveResultIdx(-1);
+                  } else if (e.key === 'ArrowDown' && globalResults.length > 0) {
+                    e.preventDefault();
+                    setActiveResultIdx((i) => (i + 1) % globalResults.length);
+                  } else if (e.key === 'ArrowUp' && globalResults.length > 0) {
+                    e.preventDefault();
+                    setActiveResultIdx((i) => (i <= 0 ? globalResults.length - 1 : i - 1));
+                  } else if (e.key === 'Enter' && activeResultIdx >= 0 && globalResults[activeResultIdx]) {
+                    e.preventDefault();
+                    globalResults[activeResultIdx].onClick();
+                  }
+                }}
                 placeholder="Ne aramıştınız? (kerf, raf, testere…)"
                 aria-label="Sitede ara"
-                className="w-full pl-9 pr-3 py-1.5 rounded-full bg-[#F4F3EF] border border-[#222321]/12 text-xs text-[#1E201D] placeholder:text-[#7A7D76] focus:outline-none focus:bg-white focus:border-[#D69A4A]"
+                className="w-full pl-9 pr-3 py-1.5 rounded-full bg-[#F4F3EF] border border-[#222321]/12 text-xs text-[#1E201D] placeholder:text-[#595B55] focus:outline-none focus:bg-white focus:border-[#D69A4A]"
               />
-              {globalResults.length > 0 && (
-                <div className="absolute right-0 mt-2 w-80 bg-white border border-[#222321]/14 rounded-xl shadow-xl z-50 overflow-hidden divide-y divide-[#222321]/8">
+              {globalSearchOpen && globalResults.length > 0 && (
+                <div
+                  id="global-search-listbox"
+                  role="listbox"
+                  className="absolute right-0 mt-2 w-80 bg-white border border-[#222321]/14 rounded-xl shadow-xl z-50 overflow-hidden divide-y divide-[#222321]/8"
+                >
                   {globalResults.map((r, i) => (
                     <button
                       key={i}
                       type="button"
+                      role="option"
+                      aria-selected={i === activeResultIdx}
                       onClick={r.onClick}
-                      className="w-full px-3.5 py-2.5 text-left hover:bg-[#F8F7F4] flex items-center justify-between gap-2 cursor-pointer"
+                      className={`w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 cursor-pointer ${
+                        i === activeResultIdx ? 'bg-[#F4F0E8]' : 'hover:bg-[#F8F7F4]'
+                      }`}
                     >
                       <div className="min-w-0">
                         <div className="text-xs font-semibold text-[#1E201D] truncate">{r.title}</div>
-                        <div className="text-[11px] text-[#6B6E68] truncate">{r.sub}</div>
+                        <div className="text-[11px] text-[#595B55] truncate">{r.sub}</div>
                       </div>
                       <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F4F0E8] text-[#79543B] shrink-0">
                         {r.kind}
@@ -516,6 +648,55 @@ export default function App() {
             </button>
           </div>
         </div>
+
+        {/* Mobile / Tablet Expandable Search Bar */}
+        {mobileSearchOpen && (
+          <div className="lg:hidden border-t border-[#222321]/8 bg-[#FAF8F3] px-4 py-2.5 space-y-2">
+            <div className="relative">
+              <Search className="w-4 h-4 text-[#595B55] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                autoFocus
+                value={globalQuery}
+                onChange={(e) => setGlobalQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setMobileSearchOpen(false);
+                }}
+                placeholder="Cihaz, mobilya veya terim ara…"
+                aria-label="Sitede ara"
+                className="w-full pl-9 pr-9 py-2 rounded-lg bg-white border border-[#222321]/16 text-sm text-[#1E201D] placeholder:text-[#595B55] focus:outline-none focus:border-[#D69A4A]"
+              />
+              <button
+                type="button"
+                onClick={() => setMobileSearchOpen(false)}
+                aria-label="Aramayı kapat"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#595B55] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {globalResults.length > 0 && (
+              <div className="bg-white border border-[#222321]/12 rounded-xl overflow-hidden divide-y divide-[#222321]/8 max-h-64 overflow-y-auto">
+                {globalResults.map((r, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={r.onClick}
+                    className="w-full px-3.5 py-2.5 text-left hover:bg-[#F8F7F4] flex items-center justify-between gap-2 cursor-pointer"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-[#1E201D] truncate">{r.title}</div>
+                      <div className="text-[11px] text-[#595B55] truncate">{r.sub}</div>
+                    </div>
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F4F0E8] text-[#79543B] shrink-0">
+                      {r.kind}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Bottom Row: Centered Spacious Primary Navigation (Desktop) */}
         <nav
@@ -642,7 +823,7 @@ export default function App() {
           </>
         )}
 
-        {route.view === 'sozluk' && <GlossaryView />}
+        {route.view === 'sozluk' && <GlossaryView initialQuery={glossaryInitialQuery} />}
 
         {route.view === 'tasarla' && (
           <AiRoomDesignerView
@@ -665,6 +846,7 @@ export default function App() {
           <FurnitureLibraryView
             ustalik={ustalik}
             experienceMode={experienceMode}
+            a11ySettings={a11y}
             initialCustomDesignId={route.customDesignId ?? null}
             onChangeExperienceMode={handleSelectExperience}
             onSendToWorkbench={(modelId) =>
@@ -948,7 +1130,7 @@ export default function App() {
                 </div>
 
                 {showFilters && (
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
                     <label className="block space-y-1 text-xs text-[#4E504B]">
                       <span>Kategori</span>
                       <select
@@ -960,6 +1142,22 @@ export default function App() {
                         {CATALOG_CATEGORIES.map((c) => (
                           <option key={c.slug} value={c.slug}>
                             {c.number}. {c.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="block space-y-1 text-xs text-[#4E504B]">
+                      <span>Marka</span>
+                      <select
+                        value={selectedBrand}
+                        onChange={(e) => setSelectedBrand(e.target.value)}
+                        className="w-full px-3 py-2.5 rounded-md bg-[#FAF8F3] border border-[#222321]/18 text-sm text-[#222321]"
+                      >
+                        <option value="all">Tüm Markalar</option>
+                        {allBrands.map((brand) => (
+                          <option key={brand} value={brand}>
+                            {brand}
                           </option>
                         ))}
                       </select>
@@ -1111,21 +1309,18 @@ export default function App() {
       </main>
 
       <footer className="bg-[#F8F7F4] border-t border-[#222321]/10 py-6">
-        <div className="max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-12 flex items-center justify-center text-xs text-[#6B6E68]">
+        <div className="max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-12 flex items-center justify-center text-xs text-[#595B55]">
           <span>TALAŞ · 3B Marangozluk ve Mobilya Stüdyosu</span>
         </div>
       </footer>
-
-      <TalasExportModal open={exportOpen} onClose={() => setExportOpen(false)} />
+      </div>
 
       {/* Mobile Bottom Navigation Bar (< md) */}
       <nav
         aria-label="Mobil ana menü"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[#222321]/12 grid grid-cols-5 h-14"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[#222321]/12 grid grid-cols-6 h-14"
       >
-        {navItems
-          .filter((it) => it.id !== 'sozluk')
-          .map((item) => {
+        {navItems.map((item) => {
             const active =
               route.view === item.id ||
               (item.id === 'atolye' && route.view === 'home');
@@ -1139,25 +1334,33 @@ export default function App() {
                     : navigate({view: item.id})
                 }
                 aria-current={active ? 'page' : undefined}
-                className={`flex items-center justify-center text-[11px] font-semibold transition-colors cursor-pointer ${
+                className={`flex items-center justify-center px-1 text-[10.5px] font-semibold transition-colors cursor-pointer ${
                   active
                     ? 'text-[#1C2A24] bg-[#F8F7F4] border-t-2 border-[#D69A4A]'
                     : 'text-[#595B55]'
                 }`}
               >
-                {item.id === 'landing' ? 'Giriş' : item.id === 'tasarla' ? 'Tasarla' : item.label}
+                {item.id === 'landing'
+                  ? 'Giriş'
+                  : item.id === 'tasarla'
+                    ? 'Tasarla'
+                    : item.id === 'sozluk'
+                      ? 'Sözlük'
+                      : item.label}
               </button>
             );
           })}
       </nav>
 
-      {/* Help & Safety Dialog (WCAG 2.2 AA: role=dialog, aria-modal, Escape close) */}
+      {/* Help & Safety Dialog (WCAG 2.2 AA: role=dialog, aria-modal, focus trap, Escape close) */}
       {helpOpen && (
         <div
           className="fixed inset-0 z-50 bg-[#222321]/65 flex items-center justify-center p-4"
-          onClick={() => setHelpOpen(false)}
+          onClick={closeHelp}
         >
           <div
+            ref={helpModalRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-labelledby="help-modal-title"
@@ -1205,35 +1408,7 @@ export default function App() {
           </div>
         </div>
       )}
-      <AccessibilityRuntime settings={a11y} />
-      <AccessibilityPanel
-        open={a11yOpen}
-        settings={a11y}
-        onChange={setA11y}
-        onClose={() => setA11yOpen(false)}
-      />
-      <EquipmentOnboardingModal
-        open={equipmentModalOpen}
-        isFirstTime={equipmentFirstTime}
-        onClose={() => setEquipmentModalOpen(false)}
-      />
-      <DigitalTutorWidget
-        experienceMode={experienceMode}
-        placement={route.view === 'mobilya' ? 'left' : 'right'}
-        onOpenEquipment={() => {
-          setEquipmentFirstTime(false);
-          setEquipmentModalOpen(true);
-        }}
-        activeContextLabel={
-          route.view === 'home'
-            ? 'Makine ve Alet Rehberi'
-            : route.view === 'ogren'
-              ? 'Öğren'
-              : route.view === 'mobilya'
-                ? 'Mobilya Kütüphanesi'
-                : 'Atölye'
-        }
-      />
+      {sharedOverlays}
     </div>
   );
 }

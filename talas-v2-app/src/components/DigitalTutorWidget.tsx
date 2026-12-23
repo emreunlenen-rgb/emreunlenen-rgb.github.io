@@ -98,6 +98,7 @@ export function DigitalTutorWidget({
     },
   ]);
   const listRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const speechSessionRef = useRef(0);
 
   const stopSpeaking = useCallback(() => {
@@ -117,6 +118,22 @@ export function DigitalTutorWidget({
       listRef.current.scrollTop = listRef.current.scrollHeight;
     }
   }, [messages, open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const raf = window.requestAnimationFrame(() => inputRef.current?.focus());
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        stopSpeaking();
+        setOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open, stopSpeaking]);
 
   useEffect(() => {
     const syncTools = () => setOwnedTools(getUserEquipmentNames());
@@ -418,6 +435,7 @@ export function DigitalTutorWidget({
           className="flex gap-1.5"
         >
           <input
+            ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Marangozluk sorusu sor…"

@@ -1,5 +1,6 @@
-import {useEffect, useState} from 'react';
+import {useCallback, useEffect, useState} from 'react';
 import {Check, Wrench, X} from 'lucide-react';
+import {useModalA11y} from '../hooks/useModalA11y';
 import {
   EQUIPMENT_CATALOG,
   EQUIPMENT_PRESETS,
@@ -34,17 +35,12 @@ export function EquipmentOnboardingModal({
     }
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        markEquipmentOnboarded();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  const handleSkip = useCallback(() => {
+    markEquipmentOnboarded();
+    onClose();
+  }, [onClose]);
+
+  const modalRef = useModalA11y(open, handleSkip);
 
   if (!open) return null;
 
@@ -57,17 +53,14 @@ export function EquipmentOnboardingModal({
     onClose();
   };
 
-  const handleSkip = () => {
-    markEquipmentOnboarded();
-    onClose();
-  };
-
   return (
     <div
       className="fixed inset-0 z-50 bg-[#141D18]/70 backdrop-blur-xs flex items-center justify-center p-4"
       onClick={handleSkip}
     >
       <div
+        ref={modalRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="equipment-modal-title"

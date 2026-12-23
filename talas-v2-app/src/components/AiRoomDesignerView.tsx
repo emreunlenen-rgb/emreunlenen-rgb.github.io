@@ -77,6 +77,7 @@ export function AiRoomDesignerView({
   const [ownedTools, setOwnedTools] = useState<string[]>(() => getUserEquipmentNames());
   const [savedDesigns, setSavedDesigns] = useState<SavedCustomDesign[]>(() => loadCustomDesigns());
   const [activeDesignId, setActiveDesignId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [saveToast, setSaveToast] = useState<string | null>(null);
   const [furnitureType, setFurnitureType] = useState<string>('Kitaplık');
   const [widthMm, setWidthMm] = useState<number>(1200);
@@ -212,13 +213,6 @@ export function AiRoomDesignerView({
     recordCustomDesignTp(designId, title, 'review');
     setSavedDesigns(loadCustomDesigns());
     setSaveToast('Tasarımın editör onayına gönderildi (+25 TP). Onay sonrası topluluk kütüphanesinde yayınlanır.');
-  };
-
-  const handleApproveCommunityDemo = (designId: string, title: string) => {
-    updateDesignPublishStatus(designId, 'yayinda');
-    recordCustomDesignTp(designId, title, 'published');
-    setSavedDesigns(loadCustomDesigns());
-    setSaveToast('Tasarımın topluluk kütüphanesinde yayınlandı ve Ustanın Defteri\'ne eklendi (+60 TP).');
   };
 
   const buildPlainShoppingText = (p: GeneratedRoomFurniturePlan) => {
@@ -517,31 +511,46 @@ export function AiRoomDesignerView({
                             </button>
                           )}
                           {d.publishStatus === 'incelemede' && (
-                            <button
-                              type="button"
-                              onClick={() => handleApproveCommunityDemo(d.id, d.plan.title)}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#2E7D5B] hover:underline cursor-pointer"
-                            >
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span>Editör Onayı Ver ve Yayınla (+60 TP)</span>
-                            </button>
+                            <span className="text-xs font-semibold text-[#79543B]">
+                              ⏳ Editör incelemesinde
+                            </span>
                           )}
                           {d.publishStatus === 'yayinda' && (
                             <span className="text-xs font-semibold text-[#2E7D5B]">
                               ✓ Ustanın Defteri'nde yayında
                             </span>
                           )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              deleteCustomDesign(d.id);
-                              setSavedDesigns(loadCustomDesigns());
-                            }}
-                            aria-label="Tasarımı sil"
-                            className="p-1.5 rounded-md text-[#7A7D76] hover:text-[#C8232C] hover:bg-[#FDF2F0] cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          {confirmDeleteId === d.id ? (
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  deleteCustomDesign(d.id);
+                                  setSavedDesigns(loadCustomDesigns());
+                                  setConfirmDeleteId(null);
+                                }}
+                                className="px-2 py-1 rounded bg-[#C8232C] text-white text-[11px] font-bold cursor-pointer"
+                              >
+                                Sil
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="px-2 py-1 rounded border border-[#222321]/20 text-[11px] font-semibold text-[#353733] cursor-pointer"
+                              >
+                                İptal
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(d.id)}
+                              aria-label="Tasarımı sil"
+                              className="p-1.5 rounded-md text-[#595B55] hover:text-[#C8232C] hover:bg-[#FDF2F0] cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                         </div>
                       </div>
                     </article>
@@ -557,38 +566,12 @@ export function AiRoomDesignerView({
             onSubmit={handleGenerate}
             className="lg:col-span-5 rounded-2xl bg-[#F8F7F4] border border-[#222321]/10 p-6 space-y-5"
           >
-            {/* 0. Design Mode Selector */}
-            <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-white border border-[#222321]/12">
-              <button
-                type="button"
-                onClick={() => setDesignMode('redesign')}
-                className={`px-3 py-2.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                  designMode === 'redesign'
-                    ? 'bg-[#1C2A24] text-white'
-                    : 'text-[#4A4C47] hover:text-[#1E201D]'
-                }`}
-              >
-                🪑 Mobilyayı Yeniden Ölçekle
-              </button>
-              <button
-                type="button"
-                onClick={() => setDesignMode('space')}
-                className={`px-3 py-2.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                  designMode === 'space'
-                    ? 'bg-[#1C2A24] text-white'
-                    : 'text-[#4A4C47] hover:text-[#1E201D]'
-                }`}
-              >
-                📐 Boşluğa Özel Tasarla
-              </button>
-            </div>
-
             {/* 1. Photo Capture (100% uncropped object-contain preview!) */}
             <div className="space-y-2">
               <label className="block text-sm font-bold text-[#1E201D]">
                 {designMode === 'redesign'
-                  ? '1. Beğendiğin Mobilyanın Fotoğrafını Yükle'
-                  : '1. Boşluğun Fotoğrafını Çek veya Yükle'}
+                  ? '1. Beğendiğin Mobilyanın Fotoğrafını Yükle (opsiyonel)'
+                  : '1. Boşluğun Fotoğrafını Çek veya Yükle (opsiyonel)'}
               </label>
               <input
                 ref={fileRef}

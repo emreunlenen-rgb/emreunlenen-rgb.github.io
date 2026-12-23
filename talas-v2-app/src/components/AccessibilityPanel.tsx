@@ -1,5 +1,6 @@
 import {useEffect, useState} from 'react';
 import {Accessibility, Check, Eye, RotateCcw, Sparkles, X} from 'lucide-react';
+import {useModalA11y} from '../hooks/useModalA11y';
 
 export type FontScaleMode = 'normal' | 'large' | 'xlarge';
 export type ColorVisionMode = 'normal' | 'protanopia' | 'deuteranopia' | 'tritanopia' | 'achromatopsia';
@@ -175,14 +176,7 @@ export function AccessibilityPanel({
   onChange,
   onClose,
 }: AccessibilityPanelProps) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  const modalRef = useModalA11y(open, onClose);
 
   if (!open) return null;
 
@@ -195,6 +189,8 @@ export function AccessibilityPanel({
       onClick={onClose}
     >
       <div
+        ref={modalRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="a11y-panel-title"
