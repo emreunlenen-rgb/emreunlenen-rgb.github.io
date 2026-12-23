@@ -19,6 +19,11 @@ interface FurnitureLibraryViewProps {
   onOpenTool: (productSlug: string) => void;
 }
 
+function atolyeEmbedUrl(query: string): string {
+  const base = import.meta.env.BASE_URL || './';
+  return new URL(`atolye-v2/index.html${query}`, new URL(base, window.location.href)).href;
+}
+
 export function FurnitureLibraryView({
   experienceMode,
   a11ySettings,
@@ -26,6 +31,11 @@ export function FurnitureLibraryView({
   onOpenTool,
 }: FurnitureLibraryViewProps) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const iframeSrc = atolyeEmbedUrl(
+    `?embed=library&mode=${experienceMode}${
+      initialCustomDesignId ? `&customDesign=${encodeURIComponent(initialCustomDesignId)}` : ''
+    }`
+  );
 
   const postA11yToIframe = () => {
     if (!a11ySettings || !iframeRef.current?.contentWindow) return;
@@ -74,9 +84,7 @@ export function FurnitureLibraryView({
         ref={iframeRef}
         key={initialCustomDesignId || 'catalog'}
         onLoad={postA11yToIframe}
-        src={`./atolye-v2/index.html?embed=library&mode=${experienceMode}${
-          initialCustomDesignId ? `&customDesign=${encodeURIComponent(initialCustomDesignId)}` : ''
-        }`}
+        src={iframeSrc}
         title="TALAŞ Mobilya Kütüphanesi ve 3B Montaj Atölyesi"
         className="w-full h-full border-0 block"
       />

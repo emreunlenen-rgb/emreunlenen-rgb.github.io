@@ -19,13 +19,16 @@ window.TALAS.kutuphaneUI = (function(){
  let sheetPickMeshes = [];
  let hoveredSheetMesh = null;
  /** @type {'cartoon'|'realistic'} */
- let libraryVisualMode = 'cartoon';
+ const LIB_VIS_KEY = 'talas.library.visualMode.v2';
+ let libraryVisualMode = 'realistic';
  try{
-  libraryVisualMode = localStorage.getItem('talas.library.visualMode.v1') === 'realistic' ? 'realistic' : 'cartoon';
+  const stored = localStorage.getItem(LIB_VIS_KEY);
+  if(stored === 'cartoon' || stored === 'realistic') libraryVisualMode = stored;
+  else if(localStorage.getItem('talas.library.visualMode.v1') === 'cartoon') libraryVisualMode = 'cartoon';
  }catch(_){}
 
  function saveLibraryVisualMode(){
-  try{ localStorage.setItem('talas.library.visualMode.v1', libraryVisualMode); }catch(_){}
+  try{ localStorage.setItem(LIB_VIS_KEY, libraryVisualMode); }catch(_){}
  }
 
  function toggleLibraryVisualMode(){

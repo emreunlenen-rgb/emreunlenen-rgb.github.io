@@ -9,6 +9,16 @@ window.TALAS.catalogMedia = (function(){
  const EXT_ORDER = ['.jpg', '.jpeg', '.webp', '.png'];
  const MANIFEST_URL = BASE + 'manifest.json';
 
+ function resolveMediaUrl(rel){
+  if(!rel) return rel;
+  if(/^https?:\/\//i.test(rel) || rel.startsWith('data:') || rel.startsWith('blob:')) return rel;
+  try{
+   return new URL(rel, document.baseURI || window.location.href).href;
+  }catch(_){
+   return rel;
+  }
+ }
+
  /** @type {{ byCode: Record<string,string>, byId: Record<string,string> }|null} */
  let manifestMaps = null;
  let manifestPromise = null;
@@ -75,13 +85,13 @@ window.TALAS.catalogMedia = (function(){
   if(item.id){
    EXT_ORDER.forEach(ext => out.push(BASE + item.id + ext));
   }
-  return out.filter((p, i, a) => a.indexOf(p) === i);
+  return out.filter((p, i, a) => a.indexOf(p) === i).map(resolveMediaUrl);
  }
 
  function loadManifest(){
   if(manifestMaps) return Promise.resolve(manifestMaps);
   if(manifestPromise) return manifestPromise;
-  manifestPromise = fetch(MANIFEST_URL, { cache: 'no-cache' })
+  manifestPromise = fetch(resolveMediaUrl(MANIFEST_URL), { cache: 'no-cache' })
    .then(r => (r.ok ? r.json() : null))
    .then(data => {
     const byCode = {};
@@ -119,7 +129,7 @@ window.TALAS.catalogMedia = (function(){
     '<span style="font-size:11px;color:#6a655c;text-align:center;padding:8px">Fotoğraf bekleniyor<br><strong>'+esc(item.code || item.id)+'</strong></span></div>';
   }
   return '<div class="lib-thumb-studio" style="'+studioStyle+'" data-photo-candidates="'+dataPaths+'" data-item-code="'+esc(item.code || item.id)+'">' +
-   '<img class="lib-thumb-photo" src="'+esc(primary)+'" alt="'+esc(item.name)+'" decoding="async" loading="lazy" ' +
+   '<img class="lib-thumb-photo" src="'+esc(resolveMediaUrl(primary))+'" alt="'+esc(item.name)+'" decoding="async" loading="eager" fetchpriority="high" ' +
     'style="max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain;object-position:center bottom;filter:contrast(1.04) saturate(.94)" ' +
     'data-try-idx="0" onerror="window.TALAS.catalogMedia._imgFallback(this)">' +
    '<div aria-hidden="true" style="position:absolute;left:10%;right:10%;bottom:8px;height:12px;background:radial-gradient(ellipse,rgba(0,0,0,.14),transparent 70%);pointer-events:none"></div>' +
