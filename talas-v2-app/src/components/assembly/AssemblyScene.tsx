@@ -16,9 +16,18 @@ import {
   studioLights,
 } from '../../engine/assembly/materials';
 import {createRoundedBoxGeometry} from '../../engine/assembly/geometry';
+import {compositeRenderWithBookletLabels} from '../../engine/assembly/drawBookletLabels';
+import type {BookletLabelMode} from '../../engine/assembly/exportGuide';
 
 export interface AssemblySceneHandle {
-  capturePng: (opts: {stepIndex: number; explode01: number; width: number; height: number}) => Promise<Blob>;
+  capturePng: (opts: {
+    stepIndex: number;
+    explode01: number;
+    width: number;
+    height: number;
+    booklet?: boolean;
+    labels?: BookletLabelMode;
+  }) => Promise<Blob>;
   exportGlb: () => Promise<Blob>;
   recordWebm: (opts: {stepIndexes: number[]; fps: number}) => Promise<Blob | null>;
   resetCamera: () => void;
@@ -231,7 +240,7 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
       orbitRef.current.phi = stepDef.camera.elevation;
       orbitRef.current.dist = sceneScaleFromMm(stepDef.camera.distMm);
     },
-    capturePng: async ({stepIndex: si, explode01: ex, width, height}) => {
+    capturePng: async ({stepIndex: si, explode01: ex, width, height, booklet, labels}) => {
       const renderer = rendererRef.current;
       const scene = sceneRef.current;
       const camera = cameraRef.current;
@@ -242,10 +251,28 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
       camera.updateProjectionMatrix();
       applyView(si, ex);
       updateCamera();
-      renderer.render(scene, camera);
-      const blob = await new Promise<Blob>((resolve, reject) => {
-        renderer.domElement.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG oluşturulamadı'))), 'image/png');
-      });
+      const labelMode: BookletLabelMode = labels ?? (booklet ? 'step' : 'none');
+      const blob =
+        booklet || labelMode !== 'none'
+          ? await compositeRenderWithBookletLabels({
+              renderer,
+              scene,
+              camera,
+              project: projectRef.current,
+              meshes: meshesRef.current,
+              stepIndex: si,
+              labelMode,
+              width,
+              height,
+              whiteBackground: !!booklet,
+            })
+          : await new Promise<Blob>((resolve, reject) => {
+              renderer.render(scene, camera);
+              renderer.domElement.toBlob(
+                (b) => (b ? resolve(b) : reject(new Error('PNG oluşturulamadı'))),
+                'image/png'
+              );
+            });
       renderer.setSize(prev.x, prev.y, false);
       camera.aspect = prev.x / prev.y;
       camera.updateProjectionMatrix();

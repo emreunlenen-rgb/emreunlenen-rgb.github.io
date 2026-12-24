@@ -1,6 +1,5 @@
-import {PDFDocument, rgb} from 'pdf-lib';
 import JSZip from 'jszip';
-import {embedTurkishPdfFonts} from './pdfFonts';
+import {buildIkeaStyleBookletPdf} from './pdfBooklet';
 import type {AssemblyProject} from './types';
 
 export interface ExportSelection {
@@ -13,10 +12,58 @@ export interface ExportSelection {
   json: boolean;
 }
 
+export type BookletLabelMode = 'all' | 'step' | 'none';
+
 export interface ExportCaptureApi {
-  capturePng: (opts: {stepIndex: number; explode01: number; width: number; height: number}) => Promise<Blob>;
+  capturePng: (opts: {
+    stepIndex: number;
+    explode01: number;
+    width: number;
+    height: number;
+    booklet?: boolean;
+    labels?: BookletLabelMode;
+  }) => Promise<Blob>;
   exportGlb: () => Promise<Blob>;
   recordWebm?: (opts: {stepIndexes: number[]; fps: number}) => Promise<Blob | null>;
+}
+
+const BOOKLET_W = 2560;
+const BOOKLET_H = 1700;
+
+async function captureBookletSet(project: AssemblyProject, capture: ExportCaptureApi) {
+  const coverAssembled = await capture.capturePng({
+    stepIndex: 0,
+    explode01: 0,
+    width: BOOKLET_W,
+    height: BOOKLET_H,
+    booklet: true,
+    labels: 'none',
+  });
+  const exploded = await capture.capturePng({
+    stepIndex: 0,
+    explode01: 0.94,
+    width: BOOKLET_W,
+    height: BOOKLET_H,
+    booklet: true,
+    labels: 'all',
+  });
+  const steps: Blob[] = [];
+  for (let i = 0; i < project.steps.length; i++) {
+    const step = project.steps[i];
+    const labels: BookletLabelMode =
+      step.index === 0 ? 'none' : step.highlightPartIds.length > 0 ? 'step' : 'none';
+    steps.push(
+      await capture.capturePng({
+        stepIndex: i,
+        explode01: 0,
+        width: BOOKLET_W,
+        height: BOOKLET_H,
+        booklet: true,
+        labels,
+      })
+    );
+  }
+  return {coverAssembled, exploded, steps};
 }
 
 function slugSafe(code: string, name: string): string {
@@ -41,64 +88,6 @@ function csvEsc(s: string): string {
   return s;
 }
 
-async function buildPdf(project: AssemblyProject, captures: Blob[]): Promise<Uint8Array> {
-  const pdf = await PDFDocument.create();
-  const {regular: font, bold} = await embedTurkishPdfFonts(pdf);
-
-  const cover = pdf.addPage([841.89, 595.28]);
-  cover.drawText('TALAŞ · Üretim Montaj Kitapçığı', {x: 48, y: 520, size: 22, font: bold, color: rgb(0.12, 0.1, 0.08)});
-  cover.drawText(`${project.furnitureCode} — ${project.name}`, {x: 48, y: 486, size: 16, font});
-  cover.drawText(
-    `Ölçü: ${project.dims.w} × ${project.dims.d} × ${project.dims.h} mm · ${project.source.wood}`,
-    {x: 48, y: 462, size: 11, font}
-  );
-  cover.drawText(`Montaj adımı sayısı: ${project.steps.length}`, {x: 48, y: 442, size: 11, font});
-  if (!project.validation.ok) {
-    cover.drawText('UYARI: Doğrulanmamış veya eksik üretim verisi var.', {x: 48, y: 420, size: 10, font, color: rgb(0.7, 0.2, 0.1)});
-  }
-  if (captures[0]) {
-    const img = await pdf.embedPng(await captures[0].arrayBuffer());
-    const scale = Math.min(520 / img.width, 280 / img.height);
-    cover.drawImage(img, {x: 260, y: 120, width: img.width * scale, height: img.height * scale});
-  }
-
-  let page = pdf.addPage([841.89, 595.28]);
-  let y = 540;
-  page.drawText('Parça listesi', {x: 48, y, size: 14, font: bold});
-  y -= 22;
-  project.source.parts.forEach((p) => {
-    const line = `${p.kod} · ${p.ad} · ${p.adet}× · ${p.boy}×${p.en}×${p.kalinlik} mm`;
-    page.drawText(line, {x: 56, y, size: 10, font});
-    y -= 14;
-    if (y < 72) {
-      page = pdf.addPage([841.89, 595.28]);
-      y = 540;
-    }
-  });
-
-  for (let i = 0; i < project.steps.length; i++) {
-    const step = project.steps[i];
-    const cap = captures[i];
-    const p = pdf.addPage([841.89, 595.28]);
-    p.drawText(`ADIM ${String(step.index + 1).padStart(2, '0')} / ${String(project.steps.length).padStart(2, '0')}`, {
-      x: 48,
-      y: 548,
-      size: 12,
-      font: bold,
-    });
-    p.drawText(step.title, {x: 48, y: 526, size: 16, font: bold});
-    const summary =
-      step.summary.length > 220 ? `${step.summary.slice(0, 217)}...` : step.summary;
-    p.drawText(summary, {x: 48, y: 504, size: 11, font});
-    if (cap) {
-      const img = await pdf.embedPng(await cap.arrayBuffer());
-      const scale = Math.min(420 / img.width, 380 / img.height);
-      p.drawImage(img, {x: 380, y: 100, width: img.width * scale, height: img.height * scale});
-    }
-  }
-
-  return pdf.save();
-}
 
 function buildOfflineHtml(project: AssemblyProject, glbBase64: string | null): string {
   const threeImport =
@@ -221,13 +210,33 @@ export async function buildProductionPackage(
   };
 
   const pngCaptures: Blob[] = [];
+  let bookletSet: Awaited<ReturnType<typeof captureBookletSet>> | null = null;
+
+  if (selection.pdf) {
+    bookletSet = await captureBookletSet(project, capture);
+  }
+
   if (selection.png || selection.pdf) {
     for (let i = 0; i < project.steps.length; i++) {
-      const blob = await capture.capturePng({stepIndex: i, explode01: i === 0 ? 0.15 : 0, width: 1920, height: 1080});
+      const blob =
+        bookletSet?.steps[i] ??
+        (await capture.capturePng({
+          stepIndex: i,
+          explode01: i === 0 ? 0.12 : 0,
+          width: 1920,
+          height: 1080,
+          booklet: true,
+          labels: i === 0 ? 'none' : 'step',
+        }));
       pngCaptures.push(blob);
       if (selection.png) {
         root.folder('03_Adim_Gorselleri')!.file(`step_${String(i + 1).padStart(2, '0')}.png`, blob);
       }
+    }
+    if (bookletSet) {
+      root
+        .folder('03_Adim_Gorselleri')!
+        .file('00_patlatilmis_numarali.png', bookletSet.exploded);
     }
     manifest.exports = {...(manifest.exports as object), png: pngCaptures.length};
   }
@@ -246,8 +255,8 @@ export async function buildProductionPackage(
     if (selection.glb) root.folder('05_3B_Modeller')!.file(`${project.furnitureCode}_assembly.glb`, glbBlob);
   }
 
-  if (selection.pdf) {
-    const pdfBytes = await buildPdf(project, pngCaptures);
+  if (selection.pdf && bookletSet) {
+    const pdfBytes = await buildIkeaStyleBookletPdf(project, bookletSet);
     root.folder('01_Montaj_Kitapcigi')!.file(`${project.furnitureCode}_montaj.pdf`, pdfBytes);
   }
 
