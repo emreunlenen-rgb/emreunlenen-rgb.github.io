@@ -49,7 +49,11 @@ export function getGlossaryAnim(id: string): GlossaryAnimItem | undefined {
 }
 
 export function glossaryAnimAssetUrl(relativePath: string): string {
-  const base = import.meta.env.BASE_URL || '/';
+  const path = `atolye-v2/sozluk/anim/${relativePath.replace(/^\/+/, '')}`;
+  if (typeof document !== 'undefined' && document.baseURI) {
+    return new URL(path, document.baseURI).href;
+  }
+  const base = import.meta.env.BASE_URL || './';
   const root = base.endsWith('/') ? base : `${base}/`;
-  return `${root}atolye-v2/sozluk/anim/${relativePath}`;
+  return `${root}${path}`;
 }

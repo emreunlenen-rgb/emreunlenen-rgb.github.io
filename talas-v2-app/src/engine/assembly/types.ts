@@ -19,7 +19,7 @@ export interface PartInstance {
   position: Vec3;
   rotation: Vec3;
   grain: GrainDirection;
-  materialKey: WoodSpeciesId | 'brace';
+  materialKey: WoodSpeciesId;
   explodeDir: Vec3;
   explodeDistanceMm: number;
   appearsInStep: number;

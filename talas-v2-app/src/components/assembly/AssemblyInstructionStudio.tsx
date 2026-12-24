@@ -143,7 +143,7 @@ export function AssemblyInstructionStudio({furnitureId, a11y, onBack}: AssemblyI
   return (
     <div className="flex flex-col h-[calc(100dvh-118px)] min-h-[560px] bg-[#F5F2EC] text-[#1b1814]">
       <header className="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-[#e2dcd1] bg-[#faf7f2]">
-        <motionButton onClick={onBack} label="Geri" />
+        <StudioButton onClick={onBack} label="Geri" />
         <div className="flex-1 min-w-[200px]">
           <div className="text-xs uppercase tracking-wide text-[#7a6e62]">{project.furnitureCode}</div>
           <h1 className="text-lg font-semibold leading-tight">{project.name}</h1>
@@ -191,7 +191,7 @@ export function AssemblyInstructionStudio({furnitureId, a11y, onBack}: AssemblyI
             explode01={explode01}
             playing={playing}
             playbackSpeed={speed}
-            reducedMotion={!!a11y?.reduceMotion}
+            reducedMotion={!!a11y?.reducedMotion}
           />
         </main>
         <aside className="flex-1 max-w-md border-t lg:border-t-0 lg:border-l border-[#e2dcd1] bg-[#faf7f2] p-4 overflow-auto">
@@ -247,16 +247,16 @@ export function AssemblyInstructionStudio({furnitureId, a11y, onBack}: AssemblyI
           <span className="w-10 text-right tabular-nums">%{explodePct}</span>
         </label>
         <div className="flex flex-wrap items-center gap-2">
-          <motionButton
+          <StudioButton
             label="Önceki"
             onClick={() => setStepIndex((s) => Math.max(0, s - 1))}
             disabled={stepIndex === 0}
           />
-          <motionButton
+          <StudioButton
             label={playing ? 'Duraklat' : 'Oynat'}
             onClick={() => setPlaying((p) => !p)}
           />
-          <motionButton
+          <StudioButton
             label="Sonraki"
             onClick={() => setStepIndex((s) => Math.min(project.steps.length - 1, s + 1))}
             disabled={stepIndex >= project.steps.length - 1}
@@ -273,7 +273,7 @@ export function AssemblyInstructionStudio({furnitureId, a11y, onBack}: AssemblyI
               <option value={1.5}>1.5×</option>
             </select>
           </label>
-          <motionButton label="Kamerayı sıfırla" onClick={() => sceneRef.current?.resetCamera()} />
+          <StudioButton label="Kamerayı sıfırla" onClick={() => sceneRef.current?.resetCamera()} />
         </div>
       </footer>
 
@@ -319,7 +319,7 @@ export function AssemblyInstructionStudio({furnitureId, a11y, onBack}: AssemblyI
   );
 }
 
-function motionButton({
+function StudioButton({
   label,
   onClick,
   disabled,
