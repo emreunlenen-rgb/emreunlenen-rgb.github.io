@@ -1,4 +1,6 @@
 import JSZip from 'jszip';
+import {projectToTalasManual} from './manual/assemblyToTalasManual';
+import {renderTalasManualHtml} from './manual/talasManualEngine';
 import {buildIkeaStyleBookletPdf} from './pdfBooklet';
 import type {AssemblyProject} from './types';
 
@@ -35,6 +37,34 @@ export interface ProductionDownload {
   blob: Blob;
 }
 
+export function buildVectorMontajManualHtml(project: AssemblyProject): string | null {
+  const manual = projectToTalasManual(project);
+  if (!manual) return null;
+  return renderTalasManualHtml(manual, {style: 'ikea_mono', calloutSize: 'xl'});
+}
+
+/** IKEA tarzı izometrik kitapçık — anında HTML (yazdır → PDF). Gerekirse 3B PDF yedeği. */
+export async function buildMontajBookletDownload(
+  project: AssemblyProject,
+  capture?: ExportCaptureApi | null
+): Promise<ProductionDownload> {
+  const html = buildVectorMontajManualHtml(project);
+  if (html) {
+    return {
+      fileName: `${project.furnitureCode}_montaj_kilavuzu.html`,
+      blob: new Blob([html], {type: 'text/html;charset=utf-8'}),
+    };
+  }
+  if (!capture) {
+    throw new Error('Bu model için vektör kitapçık yok; 3B sahne gerekli.');
+  }
+  const pdfBytes = await buildMontajBookletPdf(project, capture);
+  return {
+    fileName: `${project.furnitureCode}_montaj.pdf`,
+    blob: new Blob([pdfBytes as BlobPart], {type: 'application/pdf'}),
+  };
+}
+
 export async function buildMontajBookletPdf(
   project: AssemblyProject,
   capture: ExportCaptureApi
@@ -52,16 +82,12 @@ export async function buildProductionDownloads(
   const files: ProductionDownload[] = [];
 
   let bookletSet: Awaited<ReturnType<typeof captureBookletSet>> | null = null;
-  if (selection.pdf || selection.png) {
+  if (selection.png) {
     bookletSet = await captureBookletSet(project, capture);
   }
 
-  if (selection.pdf && bookletSet) {
-    const pdfBytes = await buildIkeaStyleBookletPdf(project, bookletSet);
-    files.push({
-      fileName: `${prefix}_montaj.pdf`,
-      blob: new Blob([pdfBytes as BlobPart], {type: 'application/pdf'}),
-    });
+  if (selection.pdf) {
+    files.push(await buildMontajBookletDownload(project, capture));
   }
 
   if (selection.png && bookletSet) {

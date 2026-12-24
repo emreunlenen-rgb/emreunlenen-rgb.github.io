@@ -111,11 +111,16 @@ export function AssemblyInstructionStudio({furnitureId, a11y, onBack}: AssemblyI
       setExportMsg(null);
       try {
         const guide = await import('../../engine/assembly/exportGuide');
-        const files = await guide.buildProductionDownloads(
-          project,
-          {...sel, mp4: sel.mp4},
-          sceneRef.current
-        );
+        const files =
+          sel.pdf &&
+          !sel.html &&
+          !sel.png &&
+          !sel.glb &&
+          !sel.mp4 &&
+          !sel.csv &&
+          !sel.json
+            ? [await guide.buildMontajBookletDownload(project, sceneRef.current)]
+            : await guide.buildProductionDownloads(project, {...sel, mp4: sel.mp4}, sceneRef.current);
         if (!files.length) {
           setExportMsg('Seçilen formatlar bu tarayıcıda üretilemedi (ör. video).');
           return;
@@ -192,19 +197,28 @@ export function AssemblyInstructionStudio({furnitureId, a11y, onBack}: AssemblyI
           type="button"
           className="talas-btn-primary text-sm"
           disabled={exportBusy}
-          onClick={() =>
-            runExport({
-              pdf: true,
-              html: false,
-              png: false,
-              glb: false,
-              mp4: false,
-              csv: false,
-              json: false,
-            })
-          }
+          onClick={async () => {
+            if (!project || exportBusy) return;
+            setExportBusy(true);
+            setExportMsg(null);
+            try {
+              const {buildMontajBookletDownload} = await import('../../engine/assembly/exportGuide');
+              const file = await buildMontajBookletDownload(project, sceneRef.current);
+              const url = URL.createObjectURL(file.blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = file.fileName;
+              a.click();
+              URL.revokeObjectURL(url);
+              setExportMsg(`${file.fileName} indirildi — tarayıcıda Ctrl+P ile PDF kaydedebilirsiniz.`);
+            } catch (e) {
+              setExportMsg(e instanceof Error ? e.message : 'Kitapçık oluşturulamadı');
+            } finally {
+              setExportBusy(false);
+            }
+          }}
         >
-          {exportBusy ? 'PDF hazırlanıyor…' : 'PDF kılavuz indir'}
+          {exportBusy ? 'Hazırlanıyor…' : 'Montaj kitapçığı indir'}
         </button>
         <button
           type="button"
