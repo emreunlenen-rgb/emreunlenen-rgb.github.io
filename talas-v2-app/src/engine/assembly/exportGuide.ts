@@ -1,6 +1,5 @@
 import {PDFDocument, StandardFonts, rgb} from 'pdf-lib';
 import JSZip from 'jszip';
-import threeModuleSource from 'three/build/three.module.js?raw';
 import type {AssemblyProject} from './types';
 
 export interface ExportSelection {
@@ -101,8 +100,9 @@ async function buildPdf(project: AssemblyProject, captures: Blob[]): Promise<Uin
   return pdf.save();
 }
 
-function buildOfflineHtml(project: AssemblyProject, glbBase64: string | null, offlineThree: boolean): string {
-  const threeImport = offlineThree ? "import * as THREE from './vendor/three.module.js';" : "import * as THREE from 'https://unpkg.com/three@0.188.0/build/three.module.js';";
+function buildOfflineHtml(project: AssemblyProject, glbBase64: string | null): string {
+  const threeImport =
+    "import * as THREE from 'https://unpkg.com/three@0.188.0/build/three.module.js';";
   const data = JSON.stringify({
     project,
     glbBase64,
@@ -260,8 +260,7 @@ export async function buildProductionPackage(
       for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
       glbB64 = btoa(bin);
     }
-    root.folder('02_Interaktif_Kilavuz')!.folder('vendor')!.file('three.module.js', threeModuleSource);
-    const html = buildOfflineHtml(project, glbB64, true);
+    const html = buildOfflineHtml(project, glbB64);
     root.folder('02_Interaktif_Kilavuz')!.file('index.html', html);
   }
 
