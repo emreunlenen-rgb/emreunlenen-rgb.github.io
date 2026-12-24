@@ -1,5 +1,6 @@
-import {PDFDocument, StandardFonts, rgb} from 'pdf-lib';
+import {PDFDocument, rgb} from 'pdf-lib';
 import JSZip from 'jszip';
+import {embedTurkishPdfFonts} from './pdfFonts';
 import type {AssemblyProject} from './types';
 
 export interface ExportSelection {
@@ -42,8 +43,7 @@ function csvEsc(s: string): string {
 
 async function buildPdf(project: AssemblyProject, captures: Blob[]): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
-  const font = await pdf.embedFont(StandardFonts.Helvetica);
-  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const {regular: font, bold} = await embedTurkishPdfFonts(pdf);
 
   const cover = pdf.addPage([841.89, 595.28]);
   cover.drawText('TALAŞ · Üretim Montaj Kitapçığı', {x: 48, y: 520, size: 22, font: bold, color: rgb(0.12, 0.1, 0.08)});
@@ -88,7 +88,7 @@ async function buildPdf(project: AssemblyProject, captures: Blob[]): Promise<Uin
     });
     p.drawText(step.title, {x: 48, y: 526, size: 16, font: bold});
     const summary =
-      step.summary.length > 220 ? `${step.summary.slice(0, 217)}…` : step.summary;
+      step.summary.length > 220 ? `${step.summary.slice(0, 217)}...` : step.summary;
     p.drawText(summary, {x: 48, y: 504, size: 11, font});
     if (cap) {
       const img = await pdf.embedPng(await cap.arrayBuffer());

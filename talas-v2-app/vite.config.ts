@@ -17,6 +17,7 @@ const MIME_TYPES: Record<string, string> = {
   '.mp4': 'video/mp4',
   '.webm': 'video/webm',
   '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
 };
 
 export default defineConfig(() => {
