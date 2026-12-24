@@ -3,7 +3,7 @@ import {
   buildAssemblyProject,
   rebuildProjectDims,
 } from '../../engine/assembly/buildProject';
-import {EXPORT_FORMATS, buildProductionPackage} from '../../engine/assembly/exportGuide';
+import {EXPORT_FORMATS} from '../../engine/assembly/exportFormats';
 import {patchTalasAgentContext, resetWorkshopAgentContext} from '../../engine/talasAgentContext';
 import type {AssemblyProject} from '../../engine/assembly/types';
 import {AssemblyScene, type AssemblySceneHandle} from './AssemblyScene';
@@ -103,6 +103,7 @@ export function AssemblyInstructionStudio({furnitureId, a11y, onBack}: AssemblyI
     setExportBusy(true);
     setExportMsg(null);
     try {
+      const {buildProductionPackage} = await import('../../engine/assembly/exportGuide');
       const {blob, folderName} = await buildProductionPackage(
         project,
         {...selection, mp4: selection.mp4},
@@ -141,7 +142,7 @@ export function AssemblyInstructionStudio({furnitureId, a11y, onBack}: AssemblyI
   const explode01 = explodePct / 100;
 
   return (
-    <div className="flex flex-col h-[calc(100dvh-118px)] min-h-[560px] bg-[#F5F2EC] text-[#1b1814]">
+    <div className="flex flex-col min-h-[calc(100dvh-118px)] h-[calc(100dvh-118px)] max-h-[calc(100dvh-118px)] bg-[#F5F2EC] text-[#1b1814] overflow-hidden">
       <header className="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-[#e2dcd1] bg-[#faf7f2]">
         <StudioButton onClick={onBack} label="Geri" />
         <div className="flex-1 min-w-[200px]">
@@ -182,8 +183,8 @@ export function AssemblyInstructionStudio({furnitureId, a11y, onBack}: AssemblyI
         </button>
       </header>
 
-      <div className="flex flex-1 min-h-0 flex-col lg:flex-row">
-        <main className="flex-[4] min-h-[320px] relative">
+      <div className="flex flex-1 min-h-[min(52vh,520px)] flex-col lg:flex-row overflow-hidden">
+        <main className="flex-[1.6] min-h-[280px] lg:min-h-0 relative bg-[#ebe6dc]">
           <AssemblyScene
             ref={sceneRef}
             project={project}

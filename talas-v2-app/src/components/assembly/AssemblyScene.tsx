@@ -3,6 +3,7 @@ import {
   useEffect,
   useImperativeHandle,
   useRef,
+  useState,
 } from 'react';
 import * as THREE from 'three';
 import {GLTFExporter} from 'three/examples/jsm/exporters/GLTFExporter.js';
@@ -47,11 +48,17 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
   const dragRef = useRef<{active: boolean; x: number; y: number}>({active: false, x: 0, y: 0});
   const viewRef = useRef({stepIndex, explode01, playing, playbackSpeed});
   viewRef.current = {stepIndex, explode01, playing, playbackSpeed};
+  const projectRef = useRef(project);
+  projectRef.current = project;
+  const [gpuError, setGpuError] = useState<string | null>(null);
+
+  const layoutKey = `${project.furnitureId}:${project.dims.w}:${project.dims.d}:${project.dims.h}`;
 
   const applyView = (step: number, explode: number) => {
-    const stepDef = project.steps[step];
+    const proj = projectRef.current;
+    const stepDef = proj.steps[step];
     if (!stepDef) return;
-    project.instances.forEach((inst) => {
+    proj.instances.forEach((inst) => {
       const mesh = meshesRef.current.get(inst.id);
       if (!mesh) return;
       const visible = step === 0 || inst.appearsInStep <= step;
@@ -93,13 +100,20 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
   useEffect(() => {
     const mount = mountRef.current;
     if (!mount) return;
+    setGpuError(null);
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xf5f2ec);
     sceneRef.current = scene;
     studioLights(scene);
 
-    const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+    } catch {
+      setGpuError('3B görüntüleyici (WebGL) başlatılamadı.');
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, reducedMotion ? 1 : 1.75));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -110,7 +124,8 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
     cameraRef.current = camera;
 
     meshesRef.current.clear();
-    project.instances.forEach((inst, idx) => {
+    const proj = projectRef.current;
+    proj.instances.forEach((inst, idx) => {
       const geo = createRoundedBoxGeometry(
         sceneScaleFromMm(inst.size.x),
         sceneScaleFromMm(inst.size.y),
@@ -137,13 +152,14 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
     scene.add(floor);
 
     const resize = () => {
-      const w = mount.clientWidth;
-      const h = mount.clientHeight;
+      const w = Math.max(1, mount.clientWidth);
+      const h = Math.max(1, mount.clientHeight);
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
     };
     resize();
+    requestAnimationFrame(resize);
     const ro = new ResizeObserver(resize);
     ro.observe(mount);
 
@@ -197,9 +213,11 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
       window.removeEventListener('pointermove', onPointerMove);
       renderer.domElement.removeEventListener('wheel', onWheel);
       renderer.dispose();
-      mount.removeChild(renderer.domElement);
+      if (renderer.domElement.parentElement === mount) {
+        mount.removeChild(renderer.domElement);
+      }
     };
-  }, [project.furnitureId, reducedMotion]);
+  }, [layoutKey, reducedMotion]);
 
   useEffect(() => {
     applyView(stepIndex, explode01);
@@ -291,7 +309,16 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
     },
   }));
 
-  return <div ref={mountRef} className="w-full h-full touch-none" aria-label="3B montaj sahnesi" />;
+  return (
+    <div className="absolute inset-0 w-full h-full min-h-[260px]">
+      {gpuError && (
+        <p className="absolute inset-0 flex items-center justify-center text-sm text-[#5c5248] px-6 text-center z-10">
+          {gpuError}
+        </p>
+      )}
+      <div ref={mountRef} className="absolute inset-0 touch-none" aria-label="3B montaj sahnesi" />
+    </div>
+  );
 });
 
 function wait(ms: number) {

@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   Accessibility,
   ArrowLeft,
@@ -50,7 +50,11 @@ import {AiRoomDesignerView} from './components/AiRoomDesignerView';
 import {AtolyeHubView} from './components/AtolyeHubView';
 import {BoschGts254Studio} from './components/BoschGts254Studio';
 import {CategoryBlueprintVisual} from './components/CategoryBlueprintVisual';
-import {AssemblyInstructionStudio} from './components/assembly/AssemblyInstructionStudio';
+const AssemblyInstructionStudio = lazy(() =>
+  import('./components/assembly/AssemblyInstructionStudio').then((m) => ({
+    default: m.AssemblyInstructionStudio,
+  }))
+);
 import {FurnitureLibraryView} from './components/FurnitureLibraryView';
 import {GlossaryView} from './components/GlossaryView';
 import {LandingPageView} from './components/LandingPageView';
@@ -856,11 +860,19 @@ export default function App() {
         )}
 
         {route.view === 'montaj' && (
-          <AssemblyInstructionStudio
-            furnitureId={route.furnitureId}
-            a11y={a11y}
-            onBack={() => navigate({view: 'mobilya'})}
-          />
+          <Suspense
+            fallback={
+              <div className="flex items-center justify-center min-h-[50vh] text-[#5c5248]">
+                Montaj kılavuzu yükleniyor…
+              </div>
+            }
+          >
+            <AssemblyInstructionStudio
+              furnitureId={route.furnitureId}
+              a11y={a11y}
+              onBack={() => navigate({view: 'mobilya'})}
+            />
+          </Suspense>
         )}
 
         {route.view === 'mobilya' && (
