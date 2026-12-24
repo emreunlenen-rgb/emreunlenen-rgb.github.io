@@ -54,7 +54,13 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
   const meshesRef = useRef<Map<string, THREE.Mesh>>(new Map());
   const animRef = useRef<number>(0);
   const orbitRef = useRef({theta: 0.62, phi: 0.36, dist: 2.3, target: new THREE.Vector3(0, 0.38, 0)});
-  const dragRef = useRef<{active: boolean; x: number; y: number}>({active: false, x: 0, y: 0});
+  const orbitLimitsRef = useRef({minDist: 0.5, maxDist: 8, panMax: 1.2});
+  const dragRef = useRef<{mode: 'none' | 'orbit' | 'pan'; x: number; y: number; button: number}>({
+    mode: 'none',
+    x: 0,
+    y: 0,
+    button: 0,
+  });
   const viewRef = useRef({stepIndex, explode01, playing, playbackSpeed});
   viewRef.current = {stepIndex, explode01, playing, playbackSpeed};
   const projectRef = useRef(project);
@@ -63,7 +69,31 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
 
   const layoutKey = `${project.furnitureId}:${project.dims.w}:${project.dims.d}:${project.dims.h}`;
 
-  const applyView = (step: number, explode: number) => {
+  const refreshOrbitLimits = (proj: AssemblyProject) => {
+    const {w, d, h} = proj.dims;
+    const spanMm = Math.sqrt(w * w + d * d + h * h);
+    const radius = sceneScaleFromMm(spanMm * 0.5);
+    orbitLimitsRef.current = {
+      minDist: Math.max(0.28, radius * 0.22),
+      maxDist: Math.max(10, radius * 7.5),
+      panMax: Math.max(sceneScaleFromMm(Math.max(w, d, h)) * 1.1, 0.6),
+    };
+  };
+
+  const clampOrbit = () => {
+    const lim = orbitLimitsRef.current;
+    const o = orbitRef.current;
+    const phiMin = -1.48;
+    const phiMax = 1.48;
+    o.phi = Math.max(phiMin, Math.min(phiMax, o.phi));
+    o.dist = Math.max(lim.minDist, Math.min(lim.maxDist, o.dist));
+    const pMax = lim.panMax;
+    o.target.x = Math.max(-pMax, Math.min(pMax, o.target.x));
+    o.target.y = Math.max(0.02, Math.min(pMax, o.target.y));
+    o.target.z = Math.max(-pMax, Math.min(pMax, o.target.z));
+  };
+
+  const applyMeshesForStep = (step: number, explode: number) => {
     const proj = projectRef.current;
     const stepDef = proj.steps[step];
     if (!stepDef) return;
@@ -84,6 +114,11 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
           ? createGhostMaterial()
           : baseMat;
     });
+  };
+
+  const applyStepCamera = (step: number) => {
+    const stepDef = projectRef.current.steps[step];
+    if (!stepDef) return;
     const cam = stepDef.camera;
     orbitRef.current.target.set(
       sceneScaleFromMm(cam.target.x),
@@ -93,6 +128,7 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
     orbitRef.current.dist = sceneScaleFromMm(cam.distMm);
     orbitRef.current.theta = cam.azimuth;
     orbitRef.current.phi = cam.elevation;
+    clampOrbit();
   };
 
   const updateCamera = () => {
@@ -129,11 +165,12 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
     rendererRef.current = renderer;
     mount.appendChild(renderer.domElement);
 
-    const camera = new THREE.PerspectiveCamera(42, 1, 0.02, 80);
+    const camera = new THREE.PerspectiveCamera(48, 1, 0.02, 120);
     cameraRef.current = camera;
 
     meshesRef.current.clear();
     const proj = projectRef.current;
+    refreshOrbitLimits(proj);
     proj.instances.forEach((inst, idx) => {
       const geo = createRoundedBoxGeometry(
         sceneScaleFromMm(inst.size.x),
@@ -172,28 +209,65 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
     const ro = new ResizeObserver(resize);
     ro.observe(mount);
 
-    const onPointerDown = (e: PointerEvent) => {
-      dragRef.current = {active: true, x: e.clientX, y: e.clientY};
+    const panCamera = (dx: number, dy: number) => {
+      const o = orbitRef.current;
+      const worldUp = new THREE.Vector3(0, 1, 0);
+      const viewDir = new THREE.Vector3()
+        .subVectors(camera.position, o.target)
+        .normalize();
+      const right = new THREE.Vector3().crossVectors(worldUp, viewDir).normalize();
+      const camUp = new THREE.Vector3().crossVectors(viewDir, right).normalize();
+      const scale = o.dist * 0.0022;
+      o.target.addScaledVector(right, -dx * scale);
+      o.target.addScaledVector(camUp, dy * scale);
+      clampOrbit();
     };
-    const onPointerUp = () => {
-      dragRef.current.active = false;
+
+    const onPointerDown = (e: PointerEvent) => {
+      const pan = e.button === 2 || e.button === 1 || e.shiftKey;
+      dragRef.current = {
+        mode: pan ? 'pan' : 'orbit',
+        x: e.clientX,
+        y: e.clientY,
+        button: e.button,
+      };
+      renderer.domElement.setPointerCapture(e.pointerId);
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      if (dragRef.current.button === e.button) dragRef.current.mode = 'none';
+      try {
+        renderer.domElement.releasePointerCapture(e.pointerId);
+      } catch {
+        /* capture yok */
+      }
     };
     const onPointerMove = (e: PointerEvent) => {
-      if (!dragRef.current.active) return;
+      if (dragRef.current.mode === 'none') return;
       const dx = e.clientX - dragRef.current.x;
       const dy = e.clientY - dragRef.current.y;
       dragRef.current.x = e.clientX;
       dragRef.current.y = e.clientY;
-      orbitRef.current.theta -= dx * 0.005;
-      orbitRef.current.phi = Math.max(0.12, Math.min(1.2, orbitRef.current.phi + dy * 0.004));
+      if (dragRef.current.mode === 'pan') {
+        panCamera(dx, dy);
+        return;
+      }
+      orbitRef.current.theta -= dx * 0.0065;
+      orbitRef.current.phi += dy * 0.0055;
+      clampOrbit();
     };
     const onWheel = (e: WheelEvent) => {
-      orbitRef.current.dist = Math.max(1.1, Math.min(5.5, orbitRef.current.dist + e.deltaY * 0.002));
+      const o = orbitRef.current;
+      const zoom = 1 + e.deltaY * 0.0012;
+      o.dist *= zoom;
+      clampOrbit();
     };
+    const onContextMenu = (e: Event) => e.preventDefault();
     renderer.domElement.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('pointerup', onPointerUp);
+    renderer.domElement.addEventListener('pointerup', onPointerUp);
+    renderer.domElement.addEventListener('pointercancel', onPointerUp);
     window.addEventListener('pointermove', onPointerMove);
     renderer.domElement.addEventListener('wheel', onWheel, {passive: true});
+    renderer.domElement.addEventListener('contextmenu', onContextMenu);
 
     let playT = 0;
     let lastT = performance.now();
@@ -205,9 +279,9 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
       if (v.playing && !reducedMotion) {
         playT += dt * v.playbackSpeed;
         const localExplode = (Math.sin(playT) + 1) * 0.06;
-        applyView(v.stepIndex, Math.min(1, v.explode01 + localExplode));
+        applyMeshesForStep(v.stepIndex, Math.min(1, v.explode01 + localExplode));
       } else {
-        applyView(v.stepIndex, v.explode01);
+        applyMeshesForStep(v.stepIndex, v.explode01);
       }
       updateCamera();
       renderer.render(scene, camera);
@@ -221,6 +295,7 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointermove', onPointerMove);
       renderer.domElement.removeEventListener('wheel', onWheel);
+      renderer.domElement.removeEventListener('contextmenu', onContextMenu);
       renderer.dispose();
       if (renderer.domElement.parentElement === mount) {
         mount.removeChild(renderer.domElement);
@@ -229,16 +304,20 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
   }, [layoutKey, reducedMotion]);
 
   useEffect(() => {
-    applyView(stepIndex, explode01);
+    refreshOrbitLimits(project);
+  }, [project]);
+
+  useEffect(() => {
+    applyMeshesForStep(stepIndex, explode01);
   }, [stepIndex, explode01, project]);
+
+  useEffect(() => {
+    applyStepCamera(stepIndex);
+  }, [stepIndex, layoutKey]);
 
   useImperativeHandle(ref, () => ({
     resetCamera: () => {
-      const stepDef = project.steps[stepIndex];
-      if (!stepDef) return;
-      orbitRef.current.theta = stepDef.camera.azimuth;
-      orbitRef.current.phi = stepDef.camera.elevation;
-      orbitRef.current.dist = sceneScaleFromMm(stepDef.camera.distMm);
+      applyStepCamera(stepIndex);
     },
     capturePng: async ({stepIndex: si, explode01: ex, width, height, booklet, labels}) => {
       const renderer = rendererRef.current;
@@ -249,7 +328,8 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
-      applyView(si, ex);
+      applyMeshesForStep(si, ex);
+      applyStepCamera(si);
       updateCamera();
       const labelMode: BookletLabelMode = labels ?? (booklet ? 'step' : 'none');
       const blob =
@@ -276,7 +356,7 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
       renderer.setSize(prev.x, prev.y, false);
       camera.aspect = prev.x / prev.y;
       camera.updateProjectionMatrix();
-      applyView(stepIndex, explode01);
+      applyMeshesForStep(stepIndex, explode01);
       updateCamera();
       return blob;
     },
@@ -326,7 +406,8 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
       });
       rec.start();
       for (const si of stepIndexes) {
-        applyView(si, si === 0 ? 0.35 : 0);
+        applyMeshesForStep(si, si === 0 ? 0.35 : 0);
+        applyStepCamera(si);
         updateCamera();
         renderer!.render(sceneRef.current!, cameraRef.current!);
         await wait(1000 / fps);
@@ -343,7 +424,11 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
           {gpuError}
         </p>
       )}
-      <div ref={mountRef} className="absolute inset-0 touch-none" aria-label="3B montaj sahnesi" />
+      <div
+        ref={mountRef}
+        className="absolute inset-0 touch-none cursor-grab active:cursor-grabbing"
+        aria-label="3B montaj sahnesi — sürükle: döndür, sağ tık veya Shift+sürükle: kaydır, tekerlek: yakınlaştır"
+      />
     </div>
   );
 });

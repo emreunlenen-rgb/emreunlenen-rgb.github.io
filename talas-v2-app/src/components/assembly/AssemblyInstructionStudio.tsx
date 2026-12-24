@@ -275,6 +275,9 @@ export function AssemblyInstructionStudio({furnitureId, a11y, onBack}: AssemblyI
             </select>
           </label>
           <StudioButton label="Kamerayı sıfırla" onClick={() => sceneRef.current?.resetCamera()} />
+          <p className="text-[11px] text-[#7a6f63] leading-snug">
+            Sürükle: döndür · Sağ tık / Shift: kaydır · Tekerlek: zoom
+          </p>
         </div>
       </footer>
 
