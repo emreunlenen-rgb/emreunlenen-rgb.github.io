@@ -30,12 +30,133 @@ export interface ExportCaptureApi {
 const BOOKLET_W = 2560;
 const BOOKLET_H = 1700;
 
+export interface ProductionDownload {
+  fileName: string;
+  blob: Blob;
+}
+
 export async function buildMontajBookletPdf(
   project: AssemblyProject,
   capture: ExportCaptureApi
 ): Promise<Uint8Array> {
   const bookletSet = await captureBookletSet(project, capture);
   return buildIkeaStyleBookletPdf(project, bookletSet);
+}
+
+export async function buildProductionDownloads(
+  project: AssemblyProject,
+  selection: ExportSelection,
+  capture: ExportCaptureApi
+): Promise<ProductionDownload[]> {
+  const prefix = project.furnitureCode;
+  const files: ProductionDownload[] = [];
+
+  let bookletSet: Awaited<ReturnType<typeof captureBookletSet>> | null = null;
+  if (selection.pdf || selection.png) {
+    bookletSet = await captureBookletSet(project, capture);
+  }
+
+  if (selection.pdf && bookletSet) {
+    const pdfBytes = await buildIkeaStyleBookletPdf(project, bookletSet);
+    files.push({
+      fileName: `${prefix}_montaj.pdf`,
+      blob: new Blob([pdfBytes as BlobPart], {type: 'application/pdf'}),
+    });
+  }
+
+  if (selection.png && bookletSet) {
+    files.push({
+      fileName: `${prefix}_patlatilmis_numarali.png`,
+      blob: bookletSet.exploded,
+    });
+    for (let i = 0; i < project.steps.length; i++) {
+      files.push({
+        fileName: `${prefix}_adim_${String(i + 1).padStart(2, '0')}.png`,
+        blob: bookletSet.steps[i],
+      });
+    }
+  }
+
+  if (selection.csv) {
+    files.push({
+      fileName: `${prefix}_kesim_parca_listesi.csv`,
+      blob: new Blob([productionCsv(project)], {type: 'text/csv;charset=utf-8'}),
+    });
+  }
+
+  if (selection.json) {
+    files.push({
+      fileName: `${prefix}_montaj_proje.json`,
+      blob: new Blob([JSON.stringify(project, null, 2)], {type: 'application/json'}),
+    });
+  }
+
+  let glbBlob: Blob | null = null;
+  if (selection.glb || selection.html) {
+    glbBlob = await capture.exportGlb();
+  }
+  if (selection.glb && glbBlob) {
+    files.push({
+      fileName: `${prefix}_montaj.glb`,
+      blob: glbBlob,
+    });
+  }
+
+  if (selection.html) {
+    let glbB64: string | null = null;
+    if (glbBlob && glbBlob.size < 4_000_000) {
+      const buf = await glbBlob.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      glbB64 = btoa(bin);
+    }
+    files.push({
+      fileName: `${prefix}_interaktif_kilavuz.html`,
+      blob: new Blob([buildOfflineHtml(project, glbB64)], {type: 'text/html;charset=utf-8'}),
+    });
+  }
+
+  if (selection.mp4 && capture.recordWebm) {
+    const webm = await capture.recordWebm({
+      stepIndexes: project.steps.map((s) => s.index),
+      fps: 24,
+    });
+    if (webm) {
+      files.push({
+        fileName: `${prefix}_montaj.webm`,
+        blob: webm,
+      });
+    }
+  }
+
+  return files;
+}
+
+export function downloadBlobsSequentially(
+  items: ProductionDownload[],
+  gapMs = 320
+): Promise<void> {
+  return items.reduce(
+    (chain, item, idx) =>
+      chain.then(
+        () =>
+          new Promise<void>((resolve) => {
+            const url = URL.createObjectURL(item.blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = item.fileName;
+            a.click();
+            URL.revokeObjectURL(url);
+            if (idx < items.length - 1) {
+              window.setTimeout(resolve, gapMs);
+            } else {
+              resolve();
+            }
+          })
+      ),
+    Promise.resolve()
+  );
 }
 
 async function captureBookletSet(project: AssemblyProject, capture: ExportCaptureApi) {
@@ -201,105 +322,23 @@ function buildOfflineHtml(project: AssemblyProject, glbBase64: string | null): s
 </html>`;
 }
 
+/** Eski entegrasyonlar için — arayüz artık doğrudan `buildProductionDownloads` kullanır. */
 export async function buildProductionPackage(
   project: AssemblyProject,
   selection: ExportSelection,
   capture: ExportCaptureApi
 ): Promise<{blob: Blob; folderName: string}> {
-  const zip = new JSZip();
   const folder = slugSafe(project.furnitureCode, project.name);
+  const zip = new JSZip();
   const root = zip.folder(folder)!;
-  const manifest: Record<string, unknown> = {
-    generatedAt: project.generatedAt,
-    furnitureCode: project.furnitureCode,
-    projectVersion: project.projectVersion,
-    validation: project.validation,
-    exports: {},
-  };
-
-  const pngCaptures: Blob[] = [];
-  let bookletSet: Awaited<ReturnType<typeof captureBookletSet>> | null = null;
-
-  if (selection.pdf) {
-    bookletSet = await captureBookletSet(project, capture);
+  const downloads = await buildProductionDownloads(project, selection, capture);
+  for (const f of downloads) {
+    root.file(f.fileName, f.blob);
   }
-
-  if (selection.png || selection.pdf) {
-    for (let i = 0; i < project.steps.length; i++) {
-      const blob =
-        bookletSet?.steps[i] ??
-        (await capture.capturePng({
-          stepIndex: i,
-          explode01: i === 0 ? 0.12 : 0,
-          width: 1920,
-          height: 1080,
-          booklet: true,
-          labels: i === 0 ? 'none' : 'step',
-        }));
-      pngCaptures.push(blob);
-      if (selection.png) {
-        root.folder('03_Adim_Gorselleri')!.file(`step_${String(i + 1).padStart(2, '0')}.png`, blob);
-      }
-    }
-    if (bookletSet) {
-      root
-        .folder('03_Adim_Gorselleri')!
-        .file('00_patlatilmis_numarali.png', bookletSet.exploded);
-    }
-    manifest.exports = {...(manifest.exports as object), png: pngCaptures.length};
-  }
-
-  if (selection.json) {
-    root.folder('08_Proje_Verileri')!.file('assembly_project.json', JSON.stringify(project, null, 2));
-  }
-
-  if (selection.csv) {
-    root.folder('07_Malzeme_ve_Kesim')!.file('kesim_ve_parca_listesi.csv', productionCsv(project));
-  }
-
-  let glbBlob: Blob | null = null;
-  if (selection.glb || selection.html) {
-    glbBlob = await capture.exportGlb();
-    if (selection.glb) root.folder('05_3B_Modeller')!.file(`${project.furnitureCode}_assembly.glb`, glbBlob);
-  }
-
-  if (selection.pdf && bookletSet) {
-    const pdfBytes = await buildIkeaStyleBookletPdf(project, bookletSet);
-    root.folder('01_Montaj_Kitapcigi')!.file(`${project.furnitureCode}_montaj.pdf`, pdfBytes);
-  }
-
-  if (selection.html) {
-    let glbB64: string | null = null;
-    if (glbBlob && glbBlob.size < 4_000_000) {
-      const buf = await glbBlob.arrayBuffer();
-      const bytes = new Uint8Array(buf);
-      let bin = '';
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      glbB64 = btoa(bin);
-    }
-    const html = buildOfflineHtml(project, glbB64);
-    root.folder('02_Interaktif_Kilavuz')!.file('index.html', html);
-  }
-
-  if (selection.mp4 && capture.recordWebm) {
-    const webm = await capture.recordWebm({
-      stepIndexes: project.steps.map((s) => s.index),
-      fps: 24,
-    });
-    if (webm) {
-      root.folder('06_Montaj_Videolari')!.file(`${project.furnitureCode}_montaj.webm`, webm);
-      manifest.exports = {...(manifest.exports as object), video: 'webm'};
-    } else {
-      manifest.exports = {...(manifest.exports as object), video: 'unsupported'};
-    }
-  }
-
   root.file(
     'README.txt',
-    `TALAŞ üretim paketi\n${project.furnitureCode} ${project.name}\nOluşturulma: ${project.generatedAt}\n`
+    `TALAŞ üretim dosyaları\n${project.furnitureCode} ${project.name}\nOluşturulma: ${project.generatedAt}\n`
   );
-  root.file('manifest.json', JSON.stringify(manifest, null, 2));
-
   const blob = await zip.generateAsync({type: 'blob', compression: 'DEFLATE'});
   return {blob, folderName: folder};
 }

@@ -6,5 +6,4 @@ export const EXPORT_FORMATS = [
   {id: 'mp4' as const, label: 'WEBM montaj filmi', supported: true, note: 'Tarayıcı destekliyorsa WebM.'},
   {id: 'csv' as const, label: 'CSV üretim verisi', supported: true},
   {id: 'json' as const, label: 'JSON proje', supported: true},
-  {id: 'zip' as const, label: 'Tam ZIP paketi', supported: true},
 ];
