@@ -30,6 +30,14 @@ export interface ExportCaptureApi {
 const BOOKLET_W = 2560;
 const BOOKLET_H = 1700;
 
+export async function buildMontajBookletPdf(
+  project: AssemblyProject,
+  capture: ExportCaptureApi
+): Promise<Uint8Array> {
+  const bookletSet = await captureBookletSet(project, capture);
+  return buildIkeaStyleBookletPdf(project, bookletSet);
+}
+
 async function captureBookletSet(project: AssemblyProject, capture: ExportCaptureApi) {
   const coverAssembled = await capture.capturePng({
     stepIndex: 0,

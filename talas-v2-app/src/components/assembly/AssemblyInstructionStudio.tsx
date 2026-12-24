@@ -27,13 +27,22 @@ export function AssemblyInstructionStudio({furnitureId, a11y, onBack}: AssemblyI
   const [exportMsg, setExportMsg] = useState<string | null>(null);
   const [selection, setSelection] = useState({
     pdf: true,
-    html: true,
-    png: true,
-    glb: true,
+    html: false,
+    png: false,
+    glb: false,
     mp4: false,
-    csv: true,
-    json: true,
+    csv: false,
+    json: false,
   });
+
+  const pdfOnlyExport =
+    selection.pdf &&
+    !selection.html &&
+    !selection.png &&
+    !selection.glb &&
+    !selection.mp4 &&
+    !selection.csv &&
+    !selection.json;
 
   const project = useMemo(() => {
     const p = buildAssemblyProject(furnitureId, widthMm != null ? {w: widthMm} : undefined);
@@ -103,25 +112,39 @@ export function AssemblyInstructionStudio({furnitureId, a11y, onBack}: AssemblyI
     setExportBusy(true);
     setExportMsg(null);
     try {
-      const {buildProductionPackage} = await import('../../engine/assembly/exportGuide');
-      const {blob, folderName} = await buildProductionPackage(
-        project,
-        {...selection, mp4: selection.mp4},
-        sceneRef.current
-      );
+      const guide = await import('../../engine/assembly/exportGuide');
+      let blob: Blob;
+      let fileName: string;
+      if (pdfOnlyExport) {
+        const pdfBytes = await guide.buildMontajBookletPdf(project, sceneRef.current);
+        blob = new Blob([pdfBytes as BlobPart], {type: 'application/pdf'});
+        fileName = `${project.furnitureCode}_montaj.pdf`;
+      } else {
+        const pack = await guide.buildProductionPackage(
+          project,
+          {...selection, mp4: selection.mp4},
+          sceneRef.current
+        );
+        blob = pack.blob;
+        fileName = `${pack.folderName}_uretim_paketi.zip`;
+      }
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${folderName}_uretim_paketi.zip`;
+      a.download = fileName;
       a.click();
       URL.revokeObjectURL(url);
-      setExportMsg('ZIP indirildi — klasörler manifest.json ile paketlendi.');
+      setExportMsg(
+        pdfOnlyExport
+          ? 'Montaj kitapçığı PDF indirildi.'
+          : 'ZIP indirildi — klasörler manifest.json ile paketlendi.'
+      );
     } catch (e) {
       setExportMsg(e instanceof Error ? e.message : 'Dışa aktarma başarısız');
     } finally {
       setExportBusy(false);
     }
-  }, [project, selection]);
+  }, [project, selection, pdfOnlyExport]);
 
   if (!project) {
     return (
@@ -177,9 +200,37 @@ export function AssemblyInstructionStudio({furnitureId, a11y, onBack}: AssemblyI
         <button
           type="button"
           className="talas-btn-primary text-sm"
-          onClick={() => setExportOpen((v) => !v)}
+          disabled={exportBusy}
+          onClick={async () => {
+            if (!project || !sceneRef.current || exportBusy) return;
+            setExportBusy(true);
+            setExportMsg(null);
+            try {
+              const {buildMontajBookletPdf} = await import('../../engine/assembly/exportGuide');
+              const pdfBytes = await buildMontajBookletPdf(project, sceneRef.current);
+              const blob = new Blob([pdfBytes as BlobPart], {type: 'application/pdf'});
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `${project.furnitureCode}_montaj.pdf`;
+              a.click();
+              URL.revokeObjectURL(url);
+              setExportMsg('Montaj kitapçığı PDF indirildi.');
+            } catch (e) {
+              setExportMsg(e instanceof Error ? e.message : 'PDF oluşturulamadı');
+            } finally {
+              setExportBusy(false);
+            }
+          }}
         >
-          Üretim kılavuzu oluştur
+          {exportBusy ? 'PDF hazırlanıyor…' : 'PDF kılavuz indir'}
+        </button>
+        <button
+          type="button"
+          className="talas-btn-secondary text-sm"
+          onClick={() => setExportOpen(true)}
+        >
+          Tüm formatlar…
         </button>
       </header>
 
@@ -285,7 +336,10 @@ export function AssemblyInstructionStudio({furnitureId, a11y, onBack}: AssemblyI
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4" role="dialog">
           <div className="bg-[#faf7f2] max-w-md w-full rounded-2xl border border-[#ddd5c8] p-5 shadow-xl">
             <h2 className="font-semibold text-lg">Üretim paketi</h2>
-            <p className="text-sm text-[#5c5248] mt-1">Gerçek proje verilerinden ZIP oluşturulur.</p>
+            <p className="text-sm text-[#5c5248] mt-1">
+              Yalnızca PDF seçiliyse doğrudan kitapçık indirilir; birden fazla format seçerseniz hepsi ZIP içinde
+              gelir.
+            </p>
             <div className="mt-3 space-y-2 max-h-48 overflow-auto">
               {EXPORT_FORMATS.filter((f) => f.id !== 'zip').map((f) => (
                 <label key={f.id} className="flex gap-2 text-sm items-start">
@@ -313,7 +367,7 @@ export function AssemblyInstructionStudio({furnitureId, a11y, onBack}: AssemblyI
                 disabled={exportBusy}
                 onClick={onExport}
               >
-                {exportBusy ? 'Oluşturuluyor…' : 'ZIP indir'}
+                {exportBusy ? 'Oluşturuluyor…' : pdfOnlyExport ? 'PDF indir' : 'ZIP indir'}
               </button>
             </div>
           </div>
