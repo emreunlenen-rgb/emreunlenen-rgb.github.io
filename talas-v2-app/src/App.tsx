@@ -98,6 +98,8 @@ type ActiveRoute =
 
 function readInitialRoute(): ActiveRoute {
   if (typeof window === 'undefined') return {view: 'home'};
+  const pathTail = window.location.pathname.split('/').filter(Boolean).pop()?.toLocaleLowerCase('tr-TR');
+  if (pathTail === 'terimler') return {view: 'sozluk'};
   const params = new URLSearchParams(window.location.search);
   const productParam = params.get('product');
   if (productParam && getProductBySlug(productParam)) {
@@ -834,9 +836,7 @@ export default function App() {
           </>
         )}
 
-        {route.view === 'sozluk' && (
-          <GlossaryView initialQuery={glossaryInitialQuery} reduceMotion={a11y.reducedMotion} />
-        )}
+        {route.view === 'sozluk' && <GlossaryView initialQuery={glossaryInitialQuery} />}
 
         {route.view === 'tasarla' && (
           <AiRoomDesignerView

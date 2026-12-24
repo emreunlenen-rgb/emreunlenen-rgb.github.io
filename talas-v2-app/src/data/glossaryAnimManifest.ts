@@ -1,4 +1,4 @@
-/** Sözlük Veo klipleri — `public/atolye-v2/sozluk/anim/` */
+/** Sözlük görselleri — sabit JPEG: `public/atolye-v2/sozluk/still/` (kaynak: Veo poster kareleri) */
 
 export interface GlossaryAnimItem {
   id: string;
@@ -48,8 +48,13 @@ export function getGlossaryAnim(id: string): GlossaryAnimItem | undefined {
   return byId.get(id);
 }
 
+/** Terim kartında kullanılan sabit görsel (.jpeg). */
+export function glossaryStillImagePath(termId: string): string {
+  return `still/${termId}.jpeg`;
+}
+
 export function glossaryAnimAssetUrl(relativePath: string): string {
-  const path = `atolye-v2/sozluk/anim/${relativePath.replace(/^\/+/, '')}`;
+  const path = `atolye-v2/sozluk/${relativePath.replace(/^\/+/, '')}`;
   if (typeof document !== 'undefined' && document.baseURI) {
     return new URL(path, document.baseURI).href;
   }

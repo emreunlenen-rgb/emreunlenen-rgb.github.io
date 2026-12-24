@@ -5,13 +5,7 @@ import {GlossaryTermVisual} from './GlossaryTermVisual';
 
 const CATEGORIES = ['Tümü', 'Kesim', 'Ölçü', 'Birleştirme', 'Ahşap', 'Yüzey', 'Güvenlik'] as const;
 
-export function GlossaryView({
-  initialQuery = '',
-  reduceMotion = false,
-}: {
-  initialQuery?: string;
-  reduceMotion?: boolean;
-}) {
+export function GlossaryView({initialQuery = ''}: {initialQuery?: string}) {
   const [query, setQuery] = useState(initialQuery);
   const [activeCat, setActiveCat] = useState<(typeof CATEGORIES)[number]>('Tümü');
 
@@ -119,7 +113,7 @@ export function GlossaryView({
                 key={item.id}
                 className="rounded-2xl bg-white border border-[#222321]/12 p-6 space-y-3 hover:border-[#D69A4A] hover:shadow-md transition-all flex flex-col justify-between overflow-hidden"
               >
-                <GlossaryTermVisual id={item.id} label={item.visualCaption} reduceMotion={reduceMotion} />
+                <GlossaryTermVisual id={item.id} label={item.visualCaption} />
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="px-2.5 py-0.5 rounded-full bg-[#F4F0E8] text-[#79543B] text-xs font-semibold">

@@ -20,6 +20,7 @@
   display: block;
 }
 
+.glossary-visual--still img,
 .glossary-visual--video video,
 .glossary-visual--video img {
   width: 100%;
