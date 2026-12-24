@@ -18,6 +18,7 @@ import {
 import {createRoundedBoxGeometry} from '../../engine/assembly/geometry';
 import {compositeRenderWithBookletLabels} from '../../engine/assembly/drawBookletLabels';
 import type {BookletLabelMode} from '../../engine/assembly/exportGuide';
+import {fitOrbitToAssembly} from '../../engine/assembly/frameAssemblyCamera';
 
 export interface AssemblySceneHandle {
   capturePng: (opts: {
@@ -117,17 +118,24 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
   };
 
   const applyStepCamera = (step: number) => {
-    const stepDef = projectRef.current.steps[step];
-    if (!stepDef) return;
+    const proj = projectRef.current;
+    const stepDef = proj.steps[step];
+    const camera = cameraRef.current;
+    if (!stepDef || !camera) return;
     const cam = stepDef.camera;
-    orbitRef.current.target.set(
-      sceneScaleFromMm(cam.target.x),
-      sceneScaleFromMm(cam.target.y),
-      sceneScaleFromMm(cam.target.z)
-    );
-    orbitRef.current.dist = sceneScaleFromMm(cam.distMm);
-    orbitRef.current.theta = cam.azimuth;
-    orbitRef.current.phi = cam.elevation;
+    const ex = viewRef.current.explode01;
+    const fit = fitOrbitToAssembly({
+      project: proj,
+      stepIndex: step,
+      explode01: ex,
+      camera,
+      azimuth: cam.azimuth,
+      elevation: cam.elevation,
+    });
+    orbitRef.current.target.copy(fit.target);
+    orbitRef.current.dist = fit.dist;
+    orbitRef.current.theta = fit.theta;
+    orbitRef.current.phi = fit.phi;
     clampOrbit();
   };
 
@@ -160,6 +168,10 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
       return;
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, reducedMotion ? 1 : 1.75));
+    const canvas = renderer.domElement;
+    canvas.style.display = 'block';
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     rendererRef.current = renderer;
@@ -189,8 +201,9 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
       meshesRef.current.set(inst.id, mesh);
     });
 
+    const floorPad = Math.max(sceneScaleFromMm(proj.dims.w), sceneScaleFromMm(proj.dims.d)) * 1.35 + 0.35;
     const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(8, 8),
+      new THREE.PlaneGeometry(floorPad, floorPad),
       new THREE.MeshStandardMaterial({color: 0xefe9df, roughness: 0.95})
     );
     floor.rotation.x = -Math.PI / 2;
@@ -286,6 +299,9 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
       updateCamera();
       renderer.render(scene, camera);
     };
+    applyMeshesForStep(viewRef.current.stepIndex, viewRef.current.explode01);
+    applyStepCamera(viewRef.current.stepIndex);
+    updateCamera();
     animRef.current = requestAnimationFrame(tick);
 
     return () => {
@@ -309,11 +325,8 @@ export const AssemblyScene = forwardRef<AssemblySceneHandle, AssemblySceneProps>
 
   useEffect(() => {
     applyMeshesForStep(stepIndex, explode01);
-  }, [stepIndex, explode01, project]);
-
-  useEffect(() => {
     applyStepCamera(stepIndex);
-  }, [stepIndex, layoutKey]);
+  }, [stepIndex, explode01, layoutKey, project]);
 
   useImperativeHandle(ref, () => ({
     resetCamera: () => {
