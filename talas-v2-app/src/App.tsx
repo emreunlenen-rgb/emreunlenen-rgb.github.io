@@ -887,6 +887,11 @@ export default function App() {
             }
             onOpenTool={(slug) => navigate({view: 'product', productSlug: slug})}
             onOpenAssemblyGuide={(furnitureId) => navigate({view: 'montaj', furnitureId})}
+            onDownloadDesignGuide={async (furnitureId) => {
+              const guide = await import('./engine/assembly/exportGuide');
+              const file = await guide.buildFurnitureGuideDownload(furnitureId);
+              await guide.downloadBlobsSequentially([file]);
+            }}
           />
         )}
 

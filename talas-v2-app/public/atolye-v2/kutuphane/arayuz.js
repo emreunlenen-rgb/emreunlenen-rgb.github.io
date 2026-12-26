@@ -1992,7 +1992,9 @@ window.TALAS.kutuphaneUI = (function(){
        '<div id="lego-action-bar" style="display:flex;flex-direction:column;gap:6px"></div>' +
        '<div class="ws-footer-actions">' +
         '<button type="button" class="btn-sm" id="lib-send-pafta" style="flex:1">📐 2D Pafta</button>' +
-        '<button type="button" class="btn-sm" id="lib-open-assembly" style="flex:1">📦 Üretim Kılavuzu</button>' +
+        '<button type="button" class="btn-sm" id="lib-open-assembly" style="flex:1">' +
+         (item.id === 'ceviz_kanepe' ? '📘 Tasarım Kılavuzu (PDF)' : '📦 Üretim Kılavuzu') +
+        '</button>' +
         '<button type="button" class="btn-sm" id="lib-print">🖨 Yazdır</button>' +
        '</div>' +
       '</div>' +
@@ -2042,7 +2044,8 @@ window.TALAS.kutuphaneUI = (function(){
   if(libAsmBtn){
    libAsmBtn.addEventListener('click', () => {
     try {
-     window.parent.postMessage({ type: 'talas-open-assembly', furnitureId: item.id, code: item.code }, '*');
+     const msgType = item.id === 'ceviz_kanepe' ? 'talas-download-design-guide' : 'talas-open-assembly';
+     window.parent.postMessage({ type: msgType, furnitureId: item.id, code: item.code }, '*');
     } catch (e) {}
     if(window.TALAS.ses) window.TALAS.ses.play('pick');
    });

@@ -1,5 +1,6 @@
 import JSZip from 'jszip';
 import {projectToTalasManual} from './manual/assemblyToTalasManual';
+import {furnitureToTalasManual} from './manual/furnitureToTalasManual';
 import {buildTalasManualPdf, buildTalasManualHtmlFile} from './manual/manualPdfExport';
 import {buildIkeaStyleBookletPdf} from './pdfBooklet';
 import type {AssemblyProject} from './types';
@@ -41,6 +42,22 @@ export function buildVectorMontajManualHtml(project: AssemblyProject): string | 
   const manual = projectToTalasManual(project);
   if (!manual) return null;
   return buildTalasManualHtmlFile(manual);
+}
+
+/** Katalog modeli için tasarım / montaj PDF (3B montaj motoru gerekmez). */
+export async function buildFurnitureGuideDownload(
+  furnitureId: string
+): Promise<ProductionDownload> {
+  const manual = furnitureToTalasManual(furnitureId);
+  if (!manual) {
+    throw new Error('Bu model için tasarım kılavuzu henüz tanımlı değil.');
+  }
+  const pdfBytes = await buildTalasManualPdf(manual);
+  const suffix = manual.guideKind === 'tasarim' ? 'tasarim' : 'montaj';
+  return {
+    fileName: `${manual.sku}_${suffix}.pdf`,
+    blob: new Blob([pdfBytes as BlobPart], {type: 'application/pdf'}),
+  };
 }
 
 /** IKEA çizgi çizim kitapçığı — doğrudan PDF (TM-01 ve uyumlu modeller). */

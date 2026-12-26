@@ -5,6 +5,7 @@ import {
 } from '../../engine/assembly/buildProject';
 import {EXPORT_FORMATS} from '../../engine/assembly/exportFormats';
 import {patchTalasAgentContext, resetWorkshopAgentContext} from '../../engine/talasAgentContext';
+import {furnitureToTalasManual} from '../../engine/assembly/manual/furnitureToTalasManual';
 import type {AssemblyProject} from '../../engine/assembly/types';
 import {AssemblyScene, type AssemblySceneHandle} from './AssemblyScene';
 import type {AccessibilitySettings} from '../AccessibilityPanel';
@@ -39,6 +40,8 @@ export function AssemblyInstructionStudio({furnitureId, a11y, onBack}: AssemblyI
     const p = buildAssemblyProject(furnitureId, widthMm != null ? {w: widthMm} : undefined);
     return p;
   }, [furnitureId, widthMm]);
+
+  const catalogManual = useMemo(() => furnitureToTalasManual(furnitureId), [furnitureId]);
 
   useEffect(() => {
     if (!project) return;
@@ -143,6 +146,59 @@ export function AssemblyInstructionStudio({furnitureId, a11y, onBack}: AssemblyI
   const onExport = useCallback(() => runExport(selection), [runExport, selection]);
 
   if (!project) {
+    if (catalogManual) {
+      return (
+        <div className="p-8 max-w-xl text-[#1b1814]">
+          <p className="text-xs uppercase tracking-wide text-[#7a6e62]">{catalogManual.sku}</p>
+          <h1 className="text-2xl font-semibold mt-1">{catalogManual.name}</h1>
+          <p className="text-[#5c5248] mt-2">
+            Bu model için 3B montaj sahnesi yerine IKEA çizgisi tasarım ve üretim kitapçığı hazır. PDF içinde
+            20 parça listesi, bağlantı elemanları ve 6 montaj adımı yer alır.
+          </p>
+          {catalogManual.designBullets && (
+            <ul className="mt-4 space-y-2 text-sm text-[#4a4036] list-disc pl-5">
+              {catalogManual.designBullets.slice(0, 4).map((b) => (
+                <li key={b.slice(0, 40)}>{b}</li>
+              ))}
+            </ul>
+          )}
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button
+              type="button"
+              className="talas-btn-primary"
+              disabled={exportBusy}
+              onClick={async () => {
+                setExportBusy(true);
+                setExportMsg(null);
+                try {
+                  const guide = await import('../../engine/assembly/exportGuide');
+                  const file = await guide.buildFurnitureGuideDownload(furnitureId);
+                  const url = URL.createObjectURL(file.blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = file.fileName;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                  setExportMsg(`${file.fileName} indirildi.`);
+                } catch (e) {
+                  setExportMsg(e instanceof Error ? e.message : 'PDF oluşturulamadı');
+                } finally {
+                  setExportBusy(false);
+                }
+              }}
+            >
+              {exportBusy ? 'Hazırlanıyor…' : 'Tasarım kılavuzu (PDF) indir'}
+            </button>
+            {onBack && (
+              <button type="button" className="talas-btn-secondary" onClick={onBack}>
+                Kütüphaneye dön
+              </button>
+            )}
+          </div>
+          {exportMsg && <p className="mt-4 text-sm text-[#2d6a4f]">{exportMsg}</p>}
+        </div>
+      );
+    }
     return (
       <div className="p-8 max-w-lg">
         <p className="text-[#4a4036]">

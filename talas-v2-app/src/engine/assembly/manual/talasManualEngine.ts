@@ -3,8 +3,11 @@ import {renderIsometricSvg} from './manualIsoSvg';
 
 export type {EngineOptions, TalasManualInput} from './manualTypes';
 
-const HARDWARE_META: Record<HardwareId, {code: string; name: string; spec: string}> = {
+export const HARDWARE_META: Record<HardwareId, {code: string; name: string; spec: string}> = {
   dowel_8x40: {code: 'D-0840', name: 'Yivli Ahşap Kavela', spec: 'Ø8 × 40 mm · Kayın'},
+  dowel_10x50: {code: 'D-1050', name: 'Yivli Kayın Kavela', spec: 'Ø10 × 50 mm · Kanepe baza'},
+  screw_m8x80: {code: 'V-M880', name: 'Köşe Bağlantı Cıvatası', spec: 'M8 × 80 mm · Alt kiriş'},
+  screw_5x50: {code: 'V-0550', name: 'İç Izgara Vidası', spec: 'Ø5 × 50 mm · Gizli geçme'},
   screw_45x50: {code: 'V-4550', name: 'Köşe Takozu Vidası', spec: 'Ø4,5 × 50 mm · PH2'},
   figure8_fastener: {code: 'B-0800', name: 'Sekiz Biçimli Tabla Bağlantısı', spec: '30 × 16 × 3 mm · Çelik'},
   screw_35x16: {code: 'V-3516', name: 'Tabla Bağlantı Vidası', spec: 'Ø3,5 × 16 mm · PH2'},
@@ -18,6 +21,7 @@ const HARDWARE_META: Record<HardwareId, {code: string; name: string; spec: strin
 
 const TOOL_META: Record<ToolId, {name: string; spec: string}> = {
   dowel_drill_8mm: {name: '8 mm Kavela Matkabı / Freze', spec: 'Derinlik stoperli Ø8 mm uç'},
+  dowel_drill_10mm: {name: '10 mm Kavela Matkabı / Freze', spec: 'Derinlik stoperli Ø10 mm uç'},
   square_ruler: {name: 'Marangoz Gönyesi (90° / 45°)', spec: 'Çerçeve karelik kontrolü'},
   tape_measure: {name: 'Şerit Metre (3 m)', spec: 'AC = BD çapraz ölçüm'},
   rubber_mallet: {name: 'Lastik Tokmak', spec: 'İz bırakmayan kuru prova'},

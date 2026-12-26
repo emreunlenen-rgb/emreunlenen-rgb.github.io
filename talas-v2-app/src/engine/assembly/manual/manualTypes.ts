@@ -1,6 +1,9 @@
 export type HardwareId =
   | 'dowel_8x40'
+  | 'dowel_10x50'
   | 'screw_45x50'
+  | 'screw_m8x80'
+  | 'screw_5x50'
   | 'figure8_fastener'
   | 'screw_35x16'
   | 'cam_lock'
@@ -12,6 +15,7 @@ export type HardwareId =
 
 export type ToolId =
   | 'dowel_drill_8mm'
+  | 'dowel_drill_10mm'
   | 'square_ruler'
   | 'tape_measure'
   | 'rubber_mallet'
@@ -82,6 +86,9 @@ export interface TalasManualInput {
   hardware: {id: HardwareId; qty: number; customCode?: string}[];
   tools: ToolId[];
   steps: ManualStep[];
+  /** Varsayılan: montaj kitapçığı */
+  guideKind?: 'montaj' | 'tasarim';
+  designBullets?: string[];
 }
 
 export interface EngineOptions {

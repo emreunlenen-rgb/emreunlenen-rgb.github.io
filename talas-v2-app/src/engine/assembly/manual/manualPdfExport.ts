@@ -1,7 +1,7 @@
 import {PDFDocument, rgb} from 'pdf-lib';
 import {embedTurkishPdfFonts} from '../pdfFonts';
 import {renderIsometricSvg} from './manualIsoSvg';
-import {renderTalasManualHtml} from './talasManualEngine';
+import {HARDWARE_META, renderTalasManualHtml} from './talasManualEngine';
 import type {EngineOptions, TalasManualInput} from './manualTypes';
 
 const PAGE: [number, number] = [595.28, 841.89];
@@ -43,18 +43,22 @@ export async function buildTalasManualPdf(manual: TalasManualInput): Promise<Uin
   const ink = rgb(0.1, 0.1, 0.1);
   const muted = rgb(0.45, 0.45, 0.45);
 
-  const total = 4 + manual.steps.length;
+  const designExtra = manual.guideKind === 'tasarim' && manual.designBullets?.length ? 1 : 0;
+  const total = 4 + designExtra + manual.steps.length;
   let n = 1;
+  const docLabel = manual.guideKind === 'tasarim' ? 'Tasarım' : 'Montaj';
 
   const footer = (page: ReturnType<PDFDocument['addPage']>) => {
     page.drawText(`${manual.sku} · ${manual.name}`, {x: 40, y: 28, size: 8, font, color: muted});
-    page.drawText(`TALAŞ Montaj · ${n} / ${total}`, {x: PAGE[0] / 2 - 40, y: 28, size: 8, font, color: muted});
+    page.drawText(`TALAŞ ${docLabel} · ${n} / ${total}`, {x: PAGE[0] / 2 - 48, y: 28, size: 8, font, color: muted});
     n++;
   };
 
   const cover = pdf.addPage(PAGE);
   cover.drawText(manual.sku, {x: 40, y: PAGE[1] - 56, size: 11, font: bold, color: ink});
   cover.drawText(manual.name, {x: 40, y: PAGE[1] - 88, size: 22, font: bold, color: ink});
+  const kindLine =
+    manual.guideKind === 'tasarim' ? 'Tasarım ve üretim kılavuzu' : 'Montaj kılavuzu';
   cover.drawText(`${manual.widthMm}×${manual.depthMm}×${manual.heightMm} mm · ${manual.material}`, {
     x: 40,
     y: PAGE[1] - 108,
@@ -62,6 +66,7 @@ export async function buildTalasManualPdf(manual: TalasManualInput): Promise<Uin
     font,
     color: muted,
   });
+  cover.drawText(kindLine, {x: 40, y: PAGE[1] - 124, size: 9, font: bold, color: ink});
   const coverSvg = renderIsometricSvg(manual, 'cover', RENDER_OPTS);
   const coverPng = await svgToPngBytes(coverSvg);
   const coverImg = await pdf.embedPng(coverPng);
@@ -79,6 +84,21 @@ export async function buildTalasManualPdf(manual: TalasManualInput): Promise<Uin
   ty -= 8;
   toolsPage.drawText(manual.safetyWarning.slice(0, 240), {x: 40, y: ty, size: 9, font, color: muted});
   footer(toolsPage);
+
+  if (designExtra) {
+    const designPage = pdf.addPage(PAGE);
+    designPage.drawText('Tasarım özeti', {x: 40, y: PAGE[1] - 48, size: 16, font: bold, color: ink});
+    let dy = PAGE[1] - 78;
+    (manual.designBullets ?? []).slice(0, 8).forEach((line) => {
+      designPage.drawText(`• ${line.slice(0, 96)}`, {x: 48, y: dy, size: 10, font, color: ink});
+      dy -= 16;
+    });
+    if (manual.subtitle) {
+      dy -= 8;
+      designPage.drawText(manual.subtitle.slice(0, 120), {x: 40, y: dy, size: 9, font, color: muted});
+    }
+    footer(designPage);
+  }
 
   const partsPage = pdf.addPage(PAGE);
   partsPage.drawText('Parçalar — patlatılmış görünüm', {x: 40, y: PAGE[1] - 48, size: 16, font: bold, color: ink});
@@ -105,7 +125,11 @@ export async function buildTalasManualPdf(manual: TalasManualInput): Promise<Uin
   hwPage.drawText('Bağlantı elemanları', {x: 40, y: PAGE[1] - 48, size: 16, font: bold, color: ink});
   let hy = PAGE[1] - 78;
   manual.hardware.forEach((h) => {
-    hwPage.drawText(`• ${h.qty}× ${h.id}`, {x: 48, y: hy, size: 10, font, color: ink});
+    const meta = HARDWARE_META[h.id];
+    const line = meta
+      ? `• ${h.qty}× ${meta.name} · ${meta.spec}`
+      : `• ${h.qty}× ${h.id}`;
+    hwPage.drawText(line.slice(0, 92), {x: 48, y: hy, size: 10, font, color: ink});
     hy -= 14;
   });
   footer(hwPage);

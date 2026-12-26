@@ -18,6 +18,7 @@ interface FurnitureLibraryViewProps {
   onSendToWorkbench: (modelId: string) => void;
   onOpenTool: (productSlug: string) => void;
   onOpenAssemblyGuide?: (furnitureId: string) => void;
+  onDownloadDesignGuide?: (furnitureId: string) => void | Promise<void>;
 }
 
 function atolyeEmbedUrl(query: string): string {
@@ -31,6 +32,7 @@ export function FurnitureLibraryView({
   initialCustomDesignId = null,
   onOpenTool,
   onOpenAssemblyGuide,
+  onDownloadDesignGuide,
 }: FurnitureLibraryViewProps) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const iframeSrc = atolyeEmbedUrl(
@@ -75,6 +77,15 @@ export function FurnitureLibraryView({
         onOpenAssemblyGuide(e.data.furnitureId);
         return;
       }
+      if (
+        e.data &&
+        e.data.type === 'talas-download-design-guide' &&
+        typeof e.data.furnitureId === 'string' &&
+        onDownloadDesignGuide
+      ) {
+        void onDownloadDesignGuide(e.data.furnitureId);
+        return;
+      }
       if (e.data && e.data.type === TALAS_WORKSHOP_MESSAGE) {
         const patch = parseWorkshopMessage(e.data);
         if (patch) {
@@ -87,7 +98,7 @@ export function FurnitureLibraryView({
     };
     window.addEventListener('message', onMsg);
     return () => window.removeEventListener('message', onMsg);
-  }, [onOpenTool]);
+  }, [onOpenTool, onOpenAssemblyGuide, onDownloadDesignGuide]);
 
   return (
     <div className="w-full h-[calc(100dvh-120px)] md:h-[calc(100dvh-122px)] min-h-[540px] bg-[#F5F2EC]">

@@ -1,5 +1,6 @@
 import type {AssemblyProject, PartInstance} from '../types';
 import {enumerateNumberedInstances} from '../partNumbering';
+import {buildTk01CevizKanepeManual} from './tk01CevizKanepeManual';
 import {buildTm01KuzeyManual} from './tm01KuzeyManual';
 import type {
   HardwareId,
@@ -56,6 +57,11 @@ function instanceToBox(inst: PartInstance, W: number, D: number) {
 export function projectToTalasManual(project: AssemblyProject): TalasManualInput | null {
   const curated = buildTm01KuzeyManual(project);
   if (curated) return curated;
+
+  const tk01 = buildTk01CevizKanepeManual(project.source);
+  if (tk01 && (project.furnitureId === 'ceviz_kanepe' || project.furnitureCode === 'TK-01')) {
+    return tk01;
+  }
 
   if (!project.instances.length) return null;
 
