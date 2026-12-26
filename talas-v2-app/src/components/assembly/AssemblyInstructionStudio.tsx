@@ -210,7 +210,7 @@ export function AssemblyInstructionStudio({furnitureId, a11y, onBack}: AssemblyI
               a.download = file.fileName;
               a.click();
               URL.revokeObjectURL(url);
-              setExportMsg(`${file.fileName} indirildi — tarayıcıda Ctrl+P ile PDF kaydedebilirsiniz.`);
+              setExportMsg(`${file.fileName} indirildi.`);
             } catch (e) {
               setExportMsg(e instanceof Error ? e.message : 'Kitapçık oluşturulamadı');
             } finally {
@@ -218,7 +218,7 @@ export function AssemblyInstructionStudio({furnitureId, a11y, onBack}: AssemblyI
             }
           }}
         >
-          {exportBusy ? 'Hazırlanıyor…' : 'Montaj kitapçığı indir'}
+          {exportBusy ? 'PDF hazırlanıyor…' : 'PDF montaj kitapçığı'}
         </button>
         <button
           type="button"

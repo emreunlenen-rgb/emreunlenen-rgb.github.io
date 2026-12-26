@@ -21,12 +21,49 @@ function projectIso(x: number, y: number, z: number) {
   return {u: (x - y) * COS30, v: (x + y) * SIN30 - z};
 }
 
+/** Döngüsüz derinlik sıralaması (+1,+1,+1 kamera). */
 function sortBoxesBackToFront(boxes: RenderBox[]): RenderBox[] {
-  return [...boxes].sort((a, b) => {
-    const da = a.x + a.dx / 2 + a.y + a.dy / 2 + a.z + a.dz / 2;
-    const db = b.x + b.dx / 2 + b.y + b.dy / 2 + b.z + b.dz / 2;
-    return da - db;
-  });
+  const n = boxes.length;
+  const eps = 0.5;
+  const adj: number[][] = Array.from({length: n}, () => []);
+  const inDeg = new Array<number>(n).fill(0);
+
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      const a = boxes[i];
+      const b = boxes[j];
+      const aBehindB = a.x + a.dx <= b.x + eps || a.y + a.dy <= b.y + eps || a.z + a.dz <= b.z + eps;
+      const bBehindA = b.x + b.dx <= a.x + eps || b.y + b.dy <= a.y + eps || b.z + b.dz <= a.z + eps;
+      if (aBehindB && !bBehindA) {
+        adj[i].push(j);
+        inDeg[j]++;
+      } else if (bBehindA && !aBehindB) {
+        adj[j].push(i);
+        inDeg[i]++;
+      }
+    }
+  }
+
+  const queue: number[] = [];
+  for (let i = 0; i < n; i++) if (inDeg[i] === 0) queue.push(i);
+  const sorted: RenderBox[] = [];
+  const visited = new Set<number>();
+  const depth = (b: RenderBox) => b.x + b.dx / 2 + b.y + b.dy / 2 + b.z + b.dz / 2;
+
+  while (queue.length > 0) {
+    queue.sort((ia, ib) => depth(boxes[ia]) - depth(boxes[ib]));
+    const curr = queue.shift()!;
+    visited.add(curr);
+    sorted.push(boxes[curr]);
+    for (const next of adj[curr]) {
+      inDeg[next]--;
+      if (inDeg[next] === 0) queue.push(next);
+    }
+  }
+  if (sorted.length < n) {
+    sorted.push(...boxes.filter((_, idx) => !visited.has(idx)).sort((a, b) => depth(a) - depth(b)));
+  }
+  return sorted;
 }
 
 export function renderIsometricSvg(
@@ -116,18 +153,22 @@ export function renderIsometricSvg(
 
   let svgParts = '';
 
+  const lineArt = opts.style === 'ikea_line';
+
   for (const b of sorted) {
     const ctx = mode === 'step' && !b.isFocus;
-    const stroke = ctx ? '#9CA3AF' : '#171717';
-    const sw = ctx ? 1.15 : 1.95;
-    const fills =
-      opts.style === 'atelier_tint'
+    const stroke = ctx ? '#A3A3A3' : '#0A0A0A';
+    const sw = lineArt ? (ctx ? 0.95 : 1.35) : ctx ? 1.15 : 1.95;
+    const fills = lineArt
+      ? ['#FFFFFF', '#FFFFFF', '#FFFFFF']
+      : opts.style === 'atelier_tint'
         ? ctx
           ? ['#FAFAFA', '#F4F4F3', '#ECECEB']
           : ['#F5EFE5', '#E9DFCE', '#DED0BA']
         : ctx
           ? ['#FFFFFF', '#FAFAFA', '#F4F4F4']
           : ['#FFFFFF', '#F8F8F7', '#EFEFED'];
+    const dash = lineArt && ctx ? ' stroke-dasharray="4 3"' : '';
 
     const p100 = toSvg(b.x + b.dx, b.y, b.z);
     const p010 = toSvg(b.x, b.y + b.dy, b.z);
@@ -137,11 +178,14 @@ export function renderIsometricSvg(
     const p011 = toSvg(b.x, b.y + b.dy, b.z + b.dz);
     const p111 = toSvg(b.x + b.dx, b.y + b.dy, b.z + b.dz);
     const poly = (arr: {x: number; y: number}[], fill: string) =>
-      `<polygon points="${arr.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+      `<polygon points="${arr.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"${dash}/>`;
 
     svgParts += poly([p011, p111, p110, p010], fills[1]);
     svgParts += poly([p101, p111, p110, p100], fills[2]);
     svgParts += poly([p001, p101, p111, p011], fills[0]);
+    if (b.isBrace && lineArt) {
+      svgParts += `<line x1="${p011.x.toFixed(1)}" y1="${p011.y.toFixed(1)}" x2="${p101.x.toFixed(1)}" y2="${p101.y.toFixed(1)}" stroke="${stroke}" stroke-width="0.9" stroke-dasharray="3 2"/>`;
+    }
   }
 
   if (step?.showDiagonals) {

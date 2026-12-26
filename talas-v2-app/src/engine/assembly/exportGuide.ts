@@ -1,6 +1,6 @@
 import JSZip from 'jszip';
 import {projectToTalasManual} from './manual/assemblyToTalasManual';
-import {renderTalasManualHtml} from './manual/talasManualEngine';
+import {buildTalasManualPdf, buildTalasManualHtmlFile} from './manual/manualPdfExport';
 import {buildIkeaStyleBookletPdf} from './pdfBooklet';
 import type {AssemblyProject} from './types';
 
@@ -40,19 +40,20 @@ export interface ProductionDownload {
 export function buildVectorMontajManualHtml(project: AssemblyProject): string | null {
   const manual = projectToTalasManual(project);
   if (!manual) return null;
-  return renderTalasManualHtml(manual, {style: 'ikea_mono', calloutSize: 'xl'});
+  return buildTalasManualHtmlFile(manual);
 }
 
-/** IKEA tarzı izometrik kitapçık — anında HTML (yazdır → PDF). Gerekirse 3B PDF yedeği. */
+/** IKEA çizgi çizim kitapçığı — doğrudan PDF (TM-01 ve uyumlu modeller). */
 export async function buildMontajBookletDownload(
   project: AssemblyProject,
   capture?: ExportCaptureApi | null
 ): Promise<ProductionDownload> {
-  const html = buildVectorMontajManualHtml(project);
-  if (html) {
+  const manual = projectToTalasManual(project);
+  if (manual) {
+    const pdfBytes = await buildTalasManualPdf(manual);
     return {
-      fileName: `${project.furnitureCode}_montaj_kilavuzu.html`,
-      blob: new Blob([html], {type: 'text/html;charset=utf-8'}),
+      fileName: `${project.furnitureCode}_montaj.pdf`,
+      blob: new Blob([pdfBytes as BlobPart], {type: 'application/pdf'}),
     };
   }
   if (!capture) {

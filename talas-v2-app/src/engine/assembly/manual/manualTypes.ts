@@ -85,7 +85,7 @@ export interface TalasManualInput {
 }
 
 export interface EngineOptions {
-  style?: 'ikea_mono' | 'atelier_tint';
+  style?: 'ikea_line' | 'ikea_mono' | 'atelier_tint';
   calloutSize?: 'lg' | 'xl' | 'xxl';
   orientation?: 'portrait' | 'landscape';
 }

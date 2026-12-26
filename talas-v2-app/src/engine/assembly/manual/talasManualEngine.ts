@@ -65,7 +65,7 @@ function mmRulerSvg(): string {
 
 export function renderTalasManualHtml(manual: TalasManualInput, options: EngineOptions = {}): string {
   const opts: Required<EngineOptions> = {
-    style: options.style ?? 'ikea_mono',
+    style: options.style ?? 'ikea_line',
     calloutSize: options.calloutSize ?? 'xl',
     orientation: options.orientation ?? 'portrait',
   };

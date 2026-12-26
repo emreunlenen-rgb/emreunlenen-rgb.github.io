@@ -1,5 +1,6 @@
 import type {AssemblyProject, PartInstance} from '../types';
 import {enumerateNumberedInstances} from '../partNumbering';
+import {buildTm01KuzeyManual} from './tm01KuzeyManual';
 import type {
   HardwareId,
   LoupeType,
@@ -37,11 +38,13 @@ function mapHardwareLine(line: string): {id: HardwareId; qty: number} | null {
   return null;
 }
 
-function instanceToBox(inst: PartInstance) {
+function instanceToBox(inst: PartInstance, W: number, D: number) {
   const s = inst.size;
+  const cx = inst.position.x + W / 2;
+  const cy = inst.position.z + D / 2;
   return {
-    x: inst.position.x - s.x / 2,
-    y: inst.position.z - s.z / 2,
+    x: cx - s.x / 2,
+    y: cy - s.z / 2,
     z: inst.position.y - s.y / 2,
     dx: s.x,
     dy: s.z,
@@ -51,6 +54,9 @@ function instanceToBox(inst: PartInstance) {
 }
 
 export function projectToTalasManual(project: AssemblyProject): TalasManualInput | null {
+  const curated = buildTm01KuzeyManual(project);
+  if (curated) return curated;
+
   if (!project.instances.length) return null;
 
   INST_ID_TO_NUM.clear();
@@ -64,7 +70,7 @@ export function projectToTalasManual(project: AssemblyProject): TalasManualInput
     lengthMm: Math.round(instance.size.x),
     widthMm: Math.round(instance.size.z),
     thicknessMm: Math.round(instance.size.y),
-    box: instanceToBox(instance),
+    box: instanceToBox(instance, project.dims.w, project.dims.d),
   }));
 
   const hardwareMap = new Map<HardwareId, number>();

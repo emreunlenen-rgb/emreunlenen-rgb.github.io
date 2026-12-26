@@ -1,9 +1,5 @@
 export const EXPORT_FORMATS = [
-  {
-    id: 'pdf' as const,
-    label: 'Montaj kitapçığı (HTML · Yazdır → PDF)',
-    supported: true,
-  },
+  {id: 'pdf' as const, label: 'PDF montaj kitapçığı (IKEA çizgi)', supported: true},
   {id: 'html' as const, label: 'HTML interaktif kılavuz', supported: true},
   {id: 'png' as const, label: 'PNG adım görselleri', supported: true},
   {id: 'glb' as const, label: 'GLB 3B model', supported: true},
